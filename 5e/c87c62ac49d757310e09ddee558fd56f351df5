@@ -1,0 +1,58 @@
+validation-api/src/main/java/meepio/reconcile/api/model/ObservabilityModels.java
+  h_3407f4a8b1f0e2 193-198,203-206
+validation-api/src/main/java/meepio/reconcile/api/model/StatisticsModels.java
+  h_3407f4a8b1f0e2 1-203
+validation-console-vue/src/features/observability/Dashboard.vue
+  h_3407f4a8b1f0e2 36-43
+validation-console-vue/src/features/observability/api.ts
+  h_3407f4a8b1f0e2 50-51
+validation-console-vue/src/features/observability/state.ts
+  h_3407f4a8b1f0e2 146
+validation-console-vue/src/features/observability/types.ts
+  h_3407f4a8b1f0e2 140-142,145-146
+validation-console-vue/src/main/resources/vue-console-assets/assets/index-BOrNk4r2.js
+  h_3407f4a8b1f0e2 1-2
+validation-console-vue/src/main/resources/vue-console-assets/index.html
+  h_3407f4a8b1f0e2 7
+validation-console-vue/src/main/resources/vue-console-assets/public-assets.txt
+  h_3407f4a8b1f0e2 1
+validation-console-vue/src/main/resources/vue-console-assets/source-digests.json
+  h_3407f4a8b1f0e2 20,24,27-28
+validation-console-vue/tests/observability.test.ts
+  h_3407f4a8b1f0e2 24,87-89,92-93,148,240
+validation-server/src/main/java/meepio/reconcile/server/config/ValidationServerConfiguration.java
+  h_3407f4a8b1f0e2 37
+validation-server/src/main/java/meepio/reconcile/server/controller/ObservabilityController.java
+  h_3407f4a8b1f0e2 40-46
+validation-server/src/main/java/meepio/reconcile/server/service/ObservabilityService.java
+  h_3407f4a8b1f0e2 6,11,25-26,117-119,122-123,188-359,483,485-490,496-506
+validation-server/src/main/java/meepio/reconcile/server/statistics/StatisticsConfiguration.java
+  h_3407f4a8b1f0e2 1-116
+validation-server/src/main/java/meepio/reconcile/server/statistics/StatisticsProperties.java
+  h_3407f4a8b1f0e2 1-76
+validation-server/src/main/java/meepio/reconcile/server/statistics/StatisticsService.java
+  h_3407f4a8b1f0e2 1-297
+validation-server/src/test/java/meepio/reconcile/server/statistics/StatisticsServiceTest.java
+  h_3407f4a8b1f0e2 1-223
+validation-store/src/main/java/meepio/reconcile/store/mapper/StatisticsMapper.java
+  h_3407f4a8b1f0e2 1-103
+validation-store/src/main/resources/mapper/reconcile/StatisticsMapper.xml
+  h_3407f4a8b1f0e2 1-172
+validation-store/src/main/resources/migrations/observability-statistics-mysql.sql
+  h_3407f4a8b1f0e2 1-62
+validation-store/src/main/resources/schema-mysql.sql
+  h_3407f4a8b1f0e2 486-545
+validation-store/src/main/resources/schema.sql
+  h_3407f4a8b1f0e2 542-644
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "5ec87c62ac49d757310e09ddee558fd56f351df5",
+  "prompts": {},
+  "humans": {
+    "h_3407f4a8b1f0e2": {
+      "author": "linzixiang199141 <45085325+linzixiang199141@users.noreply.github.com>"
+    }
+  }
+}
