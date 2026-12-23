@@ -63,5 +63,5 @@ validation:
 # 避免 SQL DEBUG 日志输出完整证据快照。
 logging:
   level:
-    io.reconcile.store.mapper: INFO
+    meepio.reconcile.store.mapper: INFO
     org.mybatis: INFO

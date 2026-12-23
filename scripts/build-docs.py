@@ -65,7 +65,7 @@ for path in sorted((ROOT / 'docs/examples/limit-onboarding').iterdir()):
     if path.suffix in {'.java', '.json', '.xml'}:
         SOURCES[path] = 'example-' + path.name.replace('.', '-').lower() + '.html'
 for relative in [
-    'validation-examples/src/main/java/io/reconcile/examples/BusinessIngressExamples.java',
+    'validation-examples/src/main/java/meepio/reconcile/examples/BusinessIngressExamples.java',
     'validation-examples/src/main/resources/plans/limit-single.json',
     'validation-sdk-python/docs/examples/limit_capture.py',
     'validation-sdk-python/docs/examples/reconcile.json',

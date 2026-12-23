@@ -17,7 +17,7 @@ import (
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/credentials"
 	"google.golang.org/protobuf/types/known/wrapperspb"
-	reconcile "io.reconcile/validation-sdk-go"
+	reconcile "meepio.reconcile/validation-sdk-go"
 	"math/big"
 	"net"
 	"sync"

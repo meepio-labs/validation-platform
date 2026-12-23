@@ -24,7 +24,7 @@ validation:
           mode: DIRECT</code></pre>
 <p>这是单租户示例，计划 sources 还要授权身份上报 BASELINE / CANDIDATE。多租户按 <a href="transports-tenancy.html">租户隔离配置</a> 进行可信 principal 映射，不能信任正文中的 tenantId 自行越权。</p>
 <h2 id="二启动方式">二、启动方式</h2>
-<p>IDEA 启动 io.reconcile.server.ServerApplication；或者使用仅含 HTTP 的发行包：</p>
+<p>IDEA 启动 meepio.reconcile.server.ServerApplication；或者使用仅含 HTTP 的发行包：</p>
 <div class="code-label">bash</div><pre tabindex="0"><code>mvn -s config/maven-settings.xml -pl validation-server-distribution -am package
 java -jar validation-server-distribution/target/validation-server-distribution-1.0.0-SNAPSHOT-exec.jar \
   --spring.config.additional-location=file:/path/to/platform.yml</code></pre>

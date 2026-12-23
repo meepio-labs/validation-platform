@@ -1,1 +1,1 @@
-org.springframework.boot.autoconfigure.EnableAutoConfiguration=io.reconcile.boot.CollectionAutoConfiguration
+org.springframework.boot.autoconfigure.EnableAutoConfiguration=meepio.reconcile.boot.CollectionAutoConfiguration

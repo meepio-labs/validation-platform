@@ -18,7 +18,7 @@
 
 ```xml
 <dependency>
-  <groupId>io.reconcile</groupId>
+  <groupId>meepio.reconcile</groupId>
   <artifactId>validation-spring-boot-starter</artifactId>
   <version>1.0.0-SNAPSHOT</version>
 </dependency>

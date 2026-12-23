@@ -1,4 +1,4 @@
-module io.reconcile/validation-sdk-go
+module meepio.reconcile/validation-sdk-go
 
 go 1.22
 

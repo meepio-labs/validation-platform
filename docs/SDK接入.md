@@ -19,11 +19,11 @@
 
 ## 普通 Spring XML
 
-引入 `io.reconcile:validation-spring:1.0.0-SNAPSHOT`。该模块只依赖采集 SDK 和普通 Spring，不带 Boot、Web 容器、MyBatis 或数据源。
+引入 `meepio.reconcile:validation-spring:1.0.0-SNAPSHOT`。该模块只依赖采集 SDK 和普通 Spring，不带 Boot、Web 容器、MyBatis 或数据源。
 
 ```xml
 <dependency>
-  <groupId>io.reconcile</groupId>
+  <groupId>meepio.reconcile</groupId>
   <artifactId>validation-spring</artifactId>
   <version>1.0.0-SNAPSHOT</version>
 </dependency>
@@ -33,13 +33,13 @@
 
 ```xml
 <bean id="collectionOptions"
-      class="io.reconcile.spring.config.CollectionOptionsLoader"
+      class="meepio.reconcile.spring.config.CollectionOptionsLoader"
       factory-method="load">
   <constructor-arg value="classpath:reconcile.json"/>
 </bean>
 
 <!-- platformClient 为配置好服务地址、应用令牌和超时的 HttpJsonClient。 -->
-<bean id="evidenceTransport" class="io.reconcile.sdk.transport.HttpEvidenceTransport">
+<bean id="evidenceTransport" class="meepio.reconcile.sdk.transport.HttpEvidenceTransport">
   <constructor-arg ref="platformClient"/>
   <constructor-arg value="/evidence"/>
 </bean>
@@ -74,7 +74,7 @@ XML 与 Java 配置选择一种，不要同时导入。兼容性测试使用 JDK
 
 ## Spring Boot
 
-引入 `io.reconcile:validation-spring-boot-starter:1.0.0-SNAPSHOT`，提供一个 EvidenceTransport Bean：
+引入 `meepio.reconcile:validation-spring-boot-starter:1.0.0-SNAPSHOT`，提供一个 EvidenceTransport Bean：
 
 ```yaml
 reconcile:
@@ -123,7 +123,7 @@ public Executor shadowExecutor(@Qualifier("businessExecutor") Executor businessE
 `businessExecutor` 是使用方已有的线程池 Bean，其容量、拒绝策略和关闭由使用方管理。普通 Spring XML 也可以直接构造包装器：
 
 ```xml
-<bean id="shadowExecutor" class="io.reconcile.sdk.context.ContextAwareExecutor">
+<bean id="shadowExecutor" class="meepio.reconcile.sdk.context.ContextAwareExecutor">
     <constructor-arg ref="businessExecutor"/>
 </bean>
 ```

@@ -18,7 +18,7 @@
 
 ```xml
 <dependency>
-  <groupId>io.reconcile</groupId>
+  <groupId>meepio.reconcile</groupId>
   <artifactId>validation-spring</artifactId>
   <version>1.0.0-SNAPSHOT</version>
 </dependency>
@@ -31,9 +31,9 @@
 ```java
 package example.reporting;
 
-import io.reconcile.spring.config.CollectionConfiguration;
-import io.reconcile.spring.config.CollectionOptions;
-import io.reconcile.spring.config.CollectionOptionsLoader;
+import meepio.reconcile.spring.config.CollectionConfiguration;
+import meepio.reconcile.spring.config.CollectionOptions;
+import meepio.reconcile.spring.config.CollectionOptionsLoader;
 import java.io.IOException;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -67,15 +67,15 @@ public class CollectionSetup {
                            http://www.springframework.org/schema/context https://www.springframework.org/schema/context/spring-context.xsd">
   <!-- 若业务父容器已有占位符处理器，复用已有处理器。环境变量或 JVM -D 提供配置。 -->
   <context:property-placeholder/>
-  <bean id="collectionOptions" class="io.reconcile.spring.config.CollectionOptionsLoader" factory-method="load">
+  <bean id="collectionOptions" class="meepio.reconcile.spring.config.CollectionOptionsLoader" factory-method="load">
     <constructor-arg value="classpath:reconcile.json"/>
   </bean>
-  <bean id="platformClient" class="io.reconcile.api.http.HttpJsonClient">
+  <bean id="platformClient" class="meepio.reconcile.api.http.HttpJsonClient">
     <constructor-arg index="0" value="${RECONCILE_PLATFORM_URL}"/>
     <constructor-arg index="1" value="${RECONCILE_APP_TOKEN}"/>
     <constructor-arg index="2" value="1000"/>
   </bean>
-  <bean id="evidenceTransport" class="io.reconcile.sdk.transport.HttpEvidenceTransport">
+  <bean id="evidenceTransport" class="meepio.reconcile.sdk.transport.HttpEvidenceTransport">
     <constructor-arg ref="platformClient"/>
     <constructor-arg value="/evidence"/>
   </bean>
@@ -96,7 +96,7 @@ public LimitResult check(LimitRequest request) {
 }
 ```
 
-注解位于 io.reconcile.spring.annotation.ReconcileCapture；使用真实业务类型。返回时采集快照，旧逻辑和新逻辑的调用、灰度决策、影子写隔离仍由业务流程控制。
+注解位于 meepio.reconcile.spring.annotation.ReconcileCapture；使用真实业务类型。返回时采集快照，旧逻辑和新逻辑的调用、灰度决策、影子写隔离仍由业务流程控制。
 
 不能改方法注解时，在 reconcile.json 的 methods 中配置完整类名#方法(参数类型) 与 binding；私有/final 方法、同 Bean 自调用不能依赖代理采集。特殊时机调用 Collector.capture。
 

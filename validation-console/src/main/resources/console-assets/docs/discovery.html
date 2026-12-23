@@ -120,7 +120,7 @@ public class ReportingConfiguration {
         return new RpcEvidenceTransport(client, principal, secret);
     }
 }</code></pre>
-<p>上述类来自 <code>io.reconcile.rpc.discovery</code>、<code>io.reconcile.discovery</code>、<code>io.reconcile.discovery.spring</code>、<code>io.reconcile.rpc</code>、<code>io.reconcile.api.transport</code> 及 Spring 标准包。使用 <code>DiscoveryBindings</code> 时显式引入 <code>validation-discovery-spring</code>；不使用 Spring 绑定也可手动构造 <code>DiscoveryOptions</code>。</p>
+<p>上述类来自 <code>meepio.reconcile.rpc.discovery</code>、<code>meepio.reconcile.discovery</code>、<code>meepio.reconcile.discovery.spring</code>、<code>meepio.reconcile.rpc</code>、<code>meepio.reconcile.api.transport</code> 及 Spring 标准包。使用 <code>DiscoveryBindings</code> 时显式引入 <code>validation-discovery-spring</code>；不使用 Spring 绑定也可手动构造 <code>DiscoveryOptions</code>。</p>
 <p>直连配置：</p>
 <div class="code-label">yaml</div><pre tabindex="0"><code>report:
   principal: source

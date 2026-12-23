@@ -11,7 +11,7 @@ java -jar validation-server-distribution/target/validation-server-distribution-1
   --spring.config.additional-location=file:/path/to/platform.yml</code></pre>
 <p>已有平台应用可添加以下依赖；Boot 通过模块 spring.factories 自动发现配置，普通 Spring 5 平台显式 @Import(SofaEvidenceServerConfiguration.class)，并具备 ValidationService 等平台基础 Bean。此入口不是业务 SDK 的依赖。</p>
 <div class="code-label">xml</div><pre tabindex="0"><code>&lt;dependency&gt;
-  &lt;groupId&gt;io.reconcile&lt;/groupId&gt;
+  &lt;groupId&gt;meepio.reconcile&lt;/groupId&gt;
   &lt;artifactId&gt;validation-transport-sofa-server&lt;/artifactId&gt;
   &lt;version&gt;1.0.0-SNAPSHOT&lt;/version&gt;
 &lt;/dependency&gt;</code></pre>

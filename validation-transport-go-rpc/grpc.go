@@ -10,7 +10,7 @@ import (
 	"google.golang.org/grpc/status"
 	"google.golang.org/protobuf/proto"
 	"google.golang.org/protobuf/types/known/wrapperspb"
-	reconcile "io.reconcile/validation-sdk-go"
+	reconcile "meepio.reconcile/validation-sdk-go"
 	"sync"
 )
 

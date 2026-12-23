@@ -3,14 +3,14 @@
 <p>可选开启 <a href="file-buffer.html">文件缓冲与异步补传</a>：断网保留冻结事件，重启恢复，不建业务消息表。</p>
 <p>公共组件包装、HTTP/gRPC 自动采集适配和源消息接入见 <a href="low-intrusion.html">低侵入数据采集</a>。</p>
 <p>新增统一客户端入口，复用原有协议和采集配置；最小代码、资源所有权与四步向导见 <a href="quick-onboarding.html">简化接入</a>。</p>
-<p>独立 Go module <code>io.reconcile/validation-sdk-go</code>，包名 <code>reconcile</code>。核心采集/投递包运行时只使用 Go 标准库；可选 httpcapture 包使用 httpsnoop 保持 HTTP 接口行为，不依赖 Spring、Java、本地数据库或业务 RuleValidator。go.mod 声明 Go 1.22，当前本机使用 Go 1.27.3 验收；其他版本尚未执行兼容矩阵。</p>
+<p>独立 Go module <code>meepio.reconcile/validation-sdk-go</code>，包名 <code>reconcile</code>。核心采集/投递包运行时只使用 Go 标准库；可选 httpcapture 包使用 httpsnoop 保持 HTTP 接口行为，不依赖 Spring、Java、本地数据库或业务 RuleValidator。go.mod 声明 Go 1.22，当前本机使用 Go 1.27.3 验收；其他版本尚未执行兼容矩阵。</p>
 <h2 id="一安装与模块边界">一、安装与模块边界</h2>
 <p>当前为本地源码模块，尚未发布到公共仓库。在接入方 go.mod 中添加依赖和本地路径映射：</p>
-<div class="code-label">go</div><pre tabindex="0"><code>require io.reconcile/validation-sdk-go v0.0.0
+<div class="code-label">go</div><pre tabindex="0"><code>require meepio.reconcile/validation-sdk-go v0.0.0
 
-replace io.reconcile/validation-sdk-go =&gt; /你的本地路径/validation-platform/validation-sdk-go</code></pre>
+replace meepio.reconcile/validation-sdk-go =&gt; /你的本地路径/validation-platform/validation-sdk-go</code></pre>
 <p>然后业务代码导入：</p>
-<div class="code-label">go</div><pre tabindex="0"><code>import reconcile &quot;io.reconcile/validation-sdk-go&quot;</code></pre>
+<div class="code-label">go</div><pre tabindex="0"><code>import reconcile &quot;meepio.reconcile/validation-sdk-go&quot;</code></pre>
 <p>这里的 module 名称是本地引用标识，不是一个已经上线的下载地址。发布到公司代码仓库时再统一调整 module 路径和引用。业务项目在自己的 Go module 内执行 go mod tidy，不需要把整个 Java 工程加到构建中。</p>
 <div class="table-wrap"><table><thead><tr><th>文件或目录</th><th>能力</th></tr></thead><tbody><tr><td>collector.go</td><td>读取 bindings，采样、取值、采集真实结果与依据</td></tr><tr><td>correlation.go</td><td>RULE 字段映射及 context.Context 关联</td></tr><tr><td>event.go</td><td>事件校验、冻结快照和回执模型</td></tr><tr><td>publisher.go</td><td>有界队列、固定 worker、重试、指标与关闭</td></tr><tr><td>transport.go</td><td>HTTP/HTTPS 通道及可扩展 EvidenceTransport 接口</td></tr><tr><td>internal/jsonvalue</td><td>有界 JSON、精确数字及 Java 兼容关联键编码</td></tr><tr><td>internal/javabridge</td><td>验收程序，由 Java 测试启动，业务不用接入</td></tr><tr><td>docs/examples</td><td>可运行限额采集样例和配置</td></tr></tbody></table></div>
 <h2 id="二平台配置与双方关联">二、平台配置与双方关联</h2>

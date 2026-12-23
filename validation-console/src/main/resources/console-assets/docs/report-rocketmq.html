@@ -7,7 +7,7 @@
 <p>本仓库的 Maven 构件需先发布到团队制品库；本机联调用根目录的 <code>mvn -s config/maven-settings.xml -DskipTests install</code>。下文凭据均由部署环境注入。</p>
 <h2 id="二依赖与平台分配参数">二、依赖与平台分配参数</h2>
 <div class="code-label">xml</div><pre tabindex="0"><code>&lt;dependency&gt;
-  &lt;groupId&gt;io.reconcile&lt;/groupId&gt;
+  &lt;groupId&gt;meepio.reconcile&lt;/groupId&gt;
   &lt;artifactId&gt;validation-transport-rocketmq&lt;/artifactId&gt;
   &lt;version&gt;1.0.0-SNAPSHOT&lt;/version&gt;
 &lt;/dependency&gt;</code></pre>
@@ -16,13 +16,13 @@
 <h2 id="三spring-bean-与-http-降级">三、Spring Bean 与 HTTP 降级</h2>
 <div class="code-label">java</div><pre tabindex="0"><code>package example.onboarding;
 
-import io.reconcile.api.http.HttpJsonClient;
-import io.reconcile.api.transport.EvidenceTransport;
-import io.reconcile.rocketmq.producer.RocketMqSender;
-import io.reconcile.rocketmq.transport.RocketMqEvidenceTransport;
-import io.reconcile.sdk.capture.DeliveryMetrics;
-import io.reconcile.sdk.transport.FallbackEvidenceTransport;
-import io.reconcile.sdk.transport.HttpEvidenceTransport;
+import meepio.reconcile.api.http.HttpJsonClient;
+import meepio.reconcile.api.transport.EvidenceTransport;
+import meepio.reconcile.rocketmq.producer.RocketMqSender;
+import meepio.reconcile.rocketmq.transport.RocketMqEvidenceTransport;
+import meepio.reconcile.sdk.capture.DeliveryMetrics;
+import meepio.reconcile.sdk.transport.FallbackEvidenceTransport;
+import meepio.reconcile.sdk.transport.HttpEvidenceTransport;
 import org.apache.rocketmq.client.producer.DefaultMQProducer;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
@@ -64,9 +64,9 @@ public class RocketMqCollectionConfiguration {
 <p>同时依赖 <code>validation-spring</code>。在管理业务 Bean 的主容器导入本页通道配置类和 <code>CollectionConfiguration</code>，提供 <code>CollectionOptions</code>：</p>
 <div class="code-label">java</div><pre tabindex="0"><code>package example.reporting;
 
-import io.reconcile.spring.config.CollectionConfiguration;
-import io.reconcile.spring.config.CollectionOptions;
-import io.reconcile.spring.config.CollectionOptionsLoader;
+import meepio.reconcile.spring.config.CollectionConfiguration;
+import meepio.reconcile.spring.config.CollectionOptions;
+import meepio.reconcile.spring.config.CollectionOptionsLoader;
 import java.io.IOException;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;

@@ -20,7 +20,7 @@
 
 ```xml
 <dependency>
-  <groupId>io.reconcile</groupId>
+  <groupId>meepio.reconcile</groupId>
   <artifactId>validation-sdk</artifactId>
   <version>1.0.0-SNAPSHOT</version>
 </dependency>
@@ -33,9 +33,9 @@
 ```java
 package example.onboarding;
 
-import io.reconcile.api.http.HttpJsonClient;
-import io.reconcile.api.transport.EvidenceTransport;
-import io.reconcile.sdk.transport.HttpEvidenceTransport;
+import meepio.reconcile.api.http.HttpJsonClient;
+import meepio.reconcile.api.transport.EvidenceTransport;
+import meepio.reconcile.sdk.transport.HttpEvidenceTransport;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -64,9 +64,9 @@ public class HttpCollectionConfiguration {
 ```java
 package example.reporting;
 
-import io.reconcile.spring.config.CollectionConfiguration;
-import io.reconcile.spring.config.CollectionOptions;
-import io.reconcile.spring.config.CollectionOptionsLoader;
+import meepio.reconcile.spring.config.CollectionConfiguration;
+import meepio.reconcile.spring.config.CollectionOptions;
+import meepio.reconcile.spring.config.CollectionOptionsLoader;
 import java.io.IOException;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -104,12 +104,12 @@ reconcile:
 已有固定 EvidenceEvent 时可以同步发送；此方式不会经过 AOP、采样或 Publisher 隔离：
 
 ```java
-import io.reconcile.api.http.HttpJsonClient;
-import io.reconcile.api.model.Models.EvidenceEvent;
-import io.reconcile.api.model.Models.Receipt;
-import io.reconcile.api.support.Json;
-import io.reconcile.api.transport.EvidenceTransport;
-import io.reconcile.sdk.transport.HttpEvidenceTransport;
+import meepio.reconcile.api.http.HttpJsonClient;
+import meepio.reconcile.api.model.Models.EvidenceEvent;
+import meepio.reconcile.api.model.Models.Receipt;
+import meepio.reconcile.api.support.Json;
+import meepio.reconcile.api.transport.EvidenceTransport;
+import meepio.reconcile.sdk.transport.HttpEvidenceTransport;
 
 // snapshotJson 是已冻结的采集事件 JSON，不是规则计划。
 EvidenceEvent event = Json.read(snapshotJson, EvidenceEvent.class);

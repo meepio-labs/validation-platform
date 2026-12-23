@@ -51,7 +51,7 @@ validation:
 @Import({
     org.springframework.boot.autoconfigure.http.HttpMessageConvertersAutoConfiguration.class,
     org.springframework.cloud.openfeign.FeignAutoConfiguration.class,
-    io.reconcile.openfeign.OpenFeignTransportAutoConfiguration.class
+    meepio.reconcile.openfeign.OpenFeignTransportAutoConfiguration.class
 })
 public class FeignReportingConfiguration {
     // Environment 中提供上面的 validation.transport.* 属性。
@@ -67,18 +67,18 @@ public class FeignReportingConfiguration {
 <div class="code-label">java</div><pre tabindex="0"><code>@Configuration
 public class RpcReportingConfiguration {
     @Bean(destroyMethod = &quot;close&quot;)
-    public io.reconcile.dubbo.DubboEvidenceClient evidenceRpc(
+    public meepio.reconcile.dubbo.DubboEvidenceClient evidenceRpc(
             @Value(&quot;${report.dubbo-url}&quot;) String url,
             @Value(&quot;${report.group}&quot;) String group) {
-        return io.reconcile.dubbo.DubboEvidenceClient.connect(url, group, 3000);
+        return meepio.reconcile.dubbo.DubboEvidenceClient.connect(url, group, 3000);
     }
 
     @Bean
-    public io.reconcile.api.transport.EvidenceTransport evidenceTransport(
-            io.reconcile.dubbo.DubboEvidenceClient client,
+    public meepio.reconcile.api.transport.EvidenceTransport evidenceTransport(
+            meepio.reconcile.dubbo.DubboEvidenceClient client,
             @Value(&quot;${report.principal}&quot;) String principal,
             @Value(&quot;${report.secret}&quot;) String secret) {
-        return new io.reconcile.rpc.RpcEvidenceTransport(client, principal, secret);
+        return new meepio.reconcile.rpc.RpcEvidenceTransport(client, principal, secret);
     }
 }</code></pre>
 <p>普通 Spring 导入此配置并沿用已有采集组件；Boot 导入此配置，设置 <code>reconcile.enabled=true</code>，采集 starter 自动使用这个 <code>EvidenceTransport</code>。业务方不实现比对规则执行器。</p>

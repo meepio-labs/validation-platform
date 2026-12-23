@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
-<mapper namespace="io.reconcile.store.mapper.ObservabilityMapper">
+<mapper namespace="meepio.reconcile.store.mapper.ObservabilityMapper">
   <!-- 与实例详情一致：归属应用、管理员、已注册数据来源或实际执行任务主体可读。 -->
   <sql id="authorized">
     (#{principal} = 'admin' OR c.app_id = #{principal}
@@ -11,7 +11,7 @@
     c.case_id,c.app_id,c.scene_id,c.plan_id,c.run_id,c.stage,c.match_key,c.validation_type,
     c.status,c.created_at,c.updated_at,c.deadline_at,f.resolution,f.owner
   </sql>
-  <select id="cases" resultType="io.reconcile.api.model.ObservabilityModels$CaseRow" timeout="5">
+  <select id="cases" resultType="meepio.reconcile.api.model.ObservabilityModels$CaseRow" timeout="5">
     SELECT <include refid="columns"/> FROM validation_case c
     LEFT JOIN validation_finding f ON f.case_id = c.case_id
     WHERE c.app_id = #{q.appId} AND c.scene_id = #{q.sceneId}
@@ -37,11 +37,11 @@
     </if>
     ORDER BY c.created_at DESC,c.case_id DESC LIMIT #{rowLimit}
   </select>
-  <select id="summary" resultType="io.reconcile.api.model.ObservabilityModels$CaseRow" timeout="5">
+  <select id="summary" resultType="meepio.reconcile.api.model.ObservabilityModels$CaseRow" timeout="5">
     SELECT <include refid="columns"/> FROM validation_case c
     LEFT JOIN validation_finding f ON f.case_id = c.case_id WHERE c.case_id = #{caseId}
   </select>
-  <select id="failures" resultType="io.reconcile.api.model.ObservabilityModels$FailureRow" timeout="5">
+  <select id="failures" resultType="meepio.reconcile.api.model.ObservabilityModels$FailureRow" timeout="5">
     SELECT r.case_id,c.plan_id,r.check_id,r.reason_code,r.status,b.required_flag AS required
     FROM validation_check_result r JOIN validation_case c ON c.case_id = r.case_id
     JOIN scene_plan_rule b ON b.plan_key = c.plan_key AND b.check_id = r.check_id

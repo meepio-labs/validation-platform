@@ -64,10 +64,10 @@
 <p>平台规则分别读取 /results/BASELINE/result/allowed 与 /results/CANDIDATE/result/pass。两侧直接 HTTP 样例共享明文 matchKey；SDK RULE 按配置生成摘要键，不与明文样例混合拼一组。</p>
 <h2 id="三通过选定通道提交">三、通过选定通道提交</h2>
 <p>HTTP / OpenFeign 传原始 EvidenceEvent；RPC 由 RpcEvidenceTransport 签名封装，RocketMQ 由 RocketMqSender 签名封装。平台收到后统一执行授权、计划校验、幂等、存储和调度。</p>
-<div class="code-label">java</div><pre tabindex="0"><code>import io.reconcile.api.model.Models.EvidenceEvent;
-import io.reconcile.api.model.Models.Receipt;
-import io.reconcile.api.support.Json;
-import io.reconcile.api.transport.EvidenceTransport;
+<div class="code-label">java</div><pre tabindex="0"><code>import meepio.reconcile.api.model.Models.EvidenceEvent;
+import meepio.reconcile.api.model.Models.Receipt;
+import meepio.reconcile.api.support.Json;
+import meepio.reconcile.api.transport.EvidenceTransport;
 
 // evidenceTransport 是各客户端模块配置好的 Bean。
 // evidenceJson 是本侧的固定事件 JSON，来源可为上方样例文件。

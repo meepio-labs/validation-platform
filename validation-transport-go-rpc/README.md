@@ -4,7 +4,7 @@
 
 新增统一客户端入口，复用原有协议和采集配置；最小代码、资源所有权与四步向导见 [简化接入](../docs/简化接入与平台演进.md)。
 
-独立可选 Go module `io.reconcile/validation-transport-go-rpc`，包名 `evidencerpc`。通过 gRPC 或 Thrift 将 Go SDK 的冻结事件上报到现有 Java 平台；平台统一认证、关联、比对和存储。业务不需要实现 RuleValidator，不建本地消息表。
+独立可选 Go module `meepio.reconcile/validation-transport-go-rpc`，包名 `evidencerpc`。通过 gRPC 或 Thrift 将 Go SDK 的冻结事件上报到现有 Java 平台；平台统一认证、关联、比对和存储。业务不需要实现 RuleValidator，不建本地消息表。
 
 ## 一、依赖与安装
 
@@ -14,11 +14,11 @@
 
 ```go
 require (
-    io.reconcile/validation-sdk-go v0.0.0
-    io.reconcile/validation-transport-go-rpc v0.0.0
+    meepio.reconcile/validation-sdk-go v0.0.0
+    meepio.reconcile/validation-transport-go-rpc v0.0.0
 )
-replace io.reconcile/validation-sdk-go => /你的路径/validation-platform/validation-sdk-go
-replace io.reconcile/validation-transport-go-rpc => /你的路径/validation-platform/validation-transport-go-rpc
+replace meepio.reconcile/validation-sdk-go => /你的路径/validation-platform/validation-sdk-go
+replace meepio.reconcile/validation-transport-go-rpc => /你的路径/validation-platform/validation-transport-go-rpc
 ```
 
 在业务项目内执行 go mod tidy。依赖版本由本模块 go.mod/go.sum 固定，升级需重跑互通测试。
@@ -30,8 +30,8 @@ import (
     "context"
     "os"
     "time"
-    reconcile "io.reconcile/validation-sdk-go"
-    rpc "io.reconcile/validation-transport-go-rpc"
+    reconcile "meepio.reconcile/validation-sdk-go"
+    rpc "meepio.reconcile/validation-transport-go-rpc"
 )
 
 // 以下放在应用初始化函数中；端口与服务端实际监听一致。

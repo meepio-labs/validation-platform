@@ -4,7 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
-	"io.reconcile/validation-sdk-go/internal/jsonvalue"
+	"meepio.reconcile/validation-sdk-go/internal/jsonvalue"
 	"math"
 	"strconv"
 	"unicode/utf16"

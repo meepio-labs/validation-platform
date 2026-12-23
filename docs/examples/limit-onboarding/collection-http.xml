@@ -6,15 +6,15 @@
                            http://www.springframework.org/schema/context https://www.springframework.org/schema/context/spring-context.xsd">
   <!-- 若业务父容器已有占位符处理器，复用已有处理器。环境变量或 JVM -D 提供配置。 -->
   <context:property-placeholder/>
-  <bean id="collectionOptions" class="io.reconcile.spring.config.CollectionOptionsLoader" factory-method="load">
+  <bean id="collectionOptions" class="meepio.reconcile.spring.config.CollectionOptionsLoader" factory-method="load">
     <constructor-arg value="classpath:reconcile.json"/>
   </bean>
-  <bean id="platformClient" class="io.reconcile.api.http.HttpJsonClient">
+  <bean id="platformClient" class="meepio.reconcile.api.http.HttpJsonClient">
     <constructor-arg index="0" value="${RECONCILE_PLATFORM_URL}"/>
     <constructor-arg index="1" value="${RECONCILE_APP_TOKEN}"/>
     <constructor-arg index="2" value="1000"/>
   </bean>
-  <bean id="evidenceTransport" class="io.reconcile.sdk.transport.HttpEvidenceTransport">
+  <bean id="evidenceTransport" class="meepio.reconcile.sdk.transport.HttpEvidenceTransport">
     <constructor-arg ref="platformClient"/>
     <constructor-arg value="/evidence"/>
   </bean>

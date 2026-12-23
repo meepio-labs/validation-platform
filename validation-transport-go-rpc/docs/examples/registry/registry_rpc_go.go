@@ -5,8 +5,8 @@ import (
 	"context"
 	"flag"
 	"fmt"
-	reconcile "io.reconcile/validation-sdk-go"
-	rpc "io.reconcile/validation-transport-go-rpc"
+	reconcile "meepio.reconcile/validation-sdk-go"
+	rpc "meepio.reconcile/validation-transport-go-rpc"
 	"os"
 	"time"
 )

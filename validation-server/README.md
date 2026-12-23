@@ -33,7 +33,7 @@ validation:
 
 ## 二、启动方式
 
-IDEA 启动 io.reconcile.server.ServerApplication；或者使用仅含 HTTP 的发行包：
+IDEA 启动 meepio.reconcile.server.ServerApplication；或者使用仅含 HTTP 的发行包：
 
 ```bash
 mvn -s config/maven-settings.xml -pl validation-server-distribution -am package

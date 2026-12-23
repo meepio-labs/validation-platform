@@ -6,21 +6,21 @@
 <div class="table-wrap"><table><thead><tr><th>方式</th><th>使用方修改</th><th>适用位置</th></tr></thead><tbody><tr><td>注解 AOP</td><td>公共入口加作用域注解，双边方法加采集注解</td><td>Spring 管理的限额限次方法</td></tr><tr><td>配置式 AOP</td><td>配置类名、方法签名、绑定；业务方法不加注解</td><td>能定位稳定 Bean 方法的现有系统</td></tr><tr><td>显式 SDK</td><td>调用 Collector.capture</td><td>需要额外计算依据、非 Spring 或特殊时机</td></tr><tr><td>已有消息</td><td>消费端把消息映射为结果事件，保留稳定消息 ID</td><td>复用现有 ROCKETMQ 数据，避免主流程改造</td></tr><tr><td>已有查询/批量结果</td><td>调用方取数后逐条 capture</td><td>回填与补偿；SDK 不主动扫业务库</td></tr><tr><td>直接 RocketMQ/HTTP</td><td>按 EvidenceEvent 协议上报</td><td>不希望引入采集 AOP 的应用</td></tr></tbody></table></div>
 <p>关联键获取支持 CONTEXT 和 RULE；比对规则在平台配置。注解采集不会自动调用新逻辑，也不会自动隔离写操作。</p>
 <h2 id="普通-spring-xml">普通 Spring XML</h2>
-<p>引入 <code>io.reconcile:validation-spring:1.0.0-SNAPSHOT</code>。该模块只依赖采集 SDK 和普通 Spring，不带 Boot、Web 容器、MyBatis 或数据源。</p>
+<p>引入 <code>meepio.reconcile:validation-spring:1.0.0-SNAPSHOT</code>。该模块只依赖采集 SDK 和普通 Spring，不带 Boot、Web 容器、MyBatis 或数据源。</p>
 <div class="code-label">xml</div><pre tabindex="0"><code>&lt;dependency&gt;
-  &lt;groupId&gt;io.reconcile&lt;/groupId&gt;
+  &lt;groupId&gt;meepio.reconcile&lt;/groupId&gt;
   &lt;artifactId&gt;validation-spring&lt;/artifactId&gt;
   &lt;version&gt;1.0.0-SNAPSHOT&lt;/version&gt;
 &lt;/dependency&gt;</code></pre>
 <p>在业务父工程用 dependencyManagement 固定现有 Spring 全家桶版本。提供 <code>reconcile.json</code>，格式见 <code>validation-examples/src/main/resources/reconcile.json</code>。</p>
 <div class="code-label">xml</div><pre tabindex="0"><code>&lt;bean id=&quot;collectionOptions&quot;
-      class=&quot;io.reconcile.spring.config.CollectionOptionsLoader&quot;
+      class=&quot;meepio.reconcile.spring.config.CollectionOptionsLoader&quot;
       factory-method=&quot;load&quot;&gt;
   &lt;constructor-arg value=&quot;classpath:reconcile.json&quot;/&gt;
 &lt;/bean&gt;
 
 &lt;!-- platformClient 为配置好服务地址、应用令牌和超时的 HttpJsonClient。 --&gt;
-&lt;bean id=&quot;evidenceTransport&quot; class=&quot;io.reconcile.sdk.transport.HttpEvidenceTransport&quot;&gt;
+&lt;bean id=&quot;evidenceTransport&quot; class=&quot;meepio.reconcile.sdk.transport.HttpEvidenceTransport&quot;&gt;
   &lt;constructor-arg ref=&quot;platformClient&quot;/&gt;
   &lt;constructor-arg value=&quot;/evidence&quot;/&gt;
 &lt;/bean&gt;
@@ -45,7 +45,7 @@ public class AppCollectionConfiguration {
 }</code></pre>
 <p>XML 与 Java 配置选择一种，不要同时导入。兼容性测试使用 JDK 8；为了允许 Spring 3.2 扫描，Spring 接入模块编译为 Java 7 字节码，但整个 SDK 运行环境仍要求 Java 8。</p>
 <h2 id="spring-boot">Spring Boot</h2>
-<p>引入 <code>io.reconcile:validation-spring-boot-starter:1.0.0-SNAPSHOT</code>，提供一个 EvidenceTransport Bean：</p>
+<p>引入 <code>meepio.reconcile:validation-spring-boot-starter:1.0.0-SNAPSHOT</code>，提供一个 EvidenceTransport Bean：</p>
 <div class="code-label">yaml</div><pre tabindex="0"><code>reconcile:
   enabled: true
   config: classpath:reconcile.json</code></pre>
@@ -75,7 +75,7 @@ public Executor shadowExecutor(@Qualifier(&quot;businessExecutor&quot;) Executor
     return new ContextAwareExecutor(businessExecutor);
 }</code></pre>
 <p><code>businessExecutor</code> 是使用方已有的线程池 Bean，其容量、拒绝策略和关闭由使用方管理。普通 Spring XML 也可以直接构造包装器：</p>
-<div class="code-label">xml</div><pre tabindex="0"><code>&lt;bean id=&quot;shadowExecutor&quot; class=&quot;io.reconcile.sdk.context.ContextAwareExecutor&quot;&gt;
+<div class="code-label">xml</div><pre tabindex="0"><code>&lt;bean id=&quot;shadowExecutor&quot; class=&quot;meepio.reconcile.sdk.context.ContextAwareExecutor&quot;&gt;
     &lt;constructor-arg ref=&quot;businessExecutor&quot;/&gt;
 &lt;/bean&gt;</code></pre>
 <p>需要 <code>submit/Callable/Future</code> 时使用 TTL 的 ExecutorService 包装入口：</p>

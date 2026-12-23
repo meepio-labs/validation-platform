@@ -140,8 +140,8 @@ Thrift改为THRIFT，注册服务自动使用thrift目录，且必须plaintext=t
 import (
     "os"
     "time"
-    reconcile "io.reconcile/validation-sdk-go"
-    rpc "io.reconcile/validation-transport-go-rpc"
+    reconcile "meepio.reconcile/validation-sdk-go"
+    rpc "meepio.reconcile/validation-transport-go-rpc"
 )
 
 transport, err := rpc.New("GRPC", rpc.Options{

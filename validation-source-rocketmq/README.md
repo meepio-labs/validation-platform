@@ -41,7 +41,7 @@ export RECONCILE_TOKEN='<该数据侧生产者令牌>'
 export RECONCILE_TIMEOUT_MS=3000
 
 java -cp 'validation-source-rocketmq/target/*:validation-source-rocketmq/target/dependency/*' \
-  io.reconcile.source.SourceApplication
+  meepio.reconcile.source.SourceApplication
 ```
 
 普通 Spring 宿主可 `@Import(SourceConfiguration.class)`，但必须单独运行采集应用，不能占用业务原消费组。部署默认 HTTP 向平台提交；程序装配 SourceProcessor 可注入其他 EvidenceTransport，必须返回持久确认。BROKER_ACCEPTED 不被认作平台持久确认。

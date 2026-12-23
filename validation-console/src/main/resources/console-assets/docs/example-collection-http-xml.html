@@ -7,15 +7,15 @@
                            http://www.springframework.org/schema/context https://www.springframework.org/schema/context/spring-context.xsd&quot;&gt;
   &lt;!-- 若业务父容器已有占位符处理器，复用已有处理器。环境变量或 JVM -D 提供配置。 --&gt;
   &lt;context:property-placeholder/&gt;
-  &lt;bean id=&quot;collectionOptions&quot; class=&quot;io.reconcile.spring.config.CollectionOptionsLoader&quot; factory-method=&quot;load&quot;&gt;
+  &lt;bean id=&quot;collectionOptions&quot; class=&quot;meepio.reconcile.spring.config.CollectionOptionsLoader&quot; factory-method=&quot;load&quot;&gt;
     &lt;constructor-arg value=&quot;classpath:reconcile.json&quot;/&gt;
   &lt;/bean&gt;
-  &lt;bean id=&quot;platformClient&quot; class=&quot;io.reconcile.api.http.HttpJsonClient&quot;&gt;
+  &lt;bean id=&quot;platformClient&quot; class=&quot;meepio.reconcile.api.http.HttpJsonClient&quot;&gt;
     &lt;constructor-arg index=&quot;0&quot; value=&quot;${RECONCILE_PLATFORM_URL}&quot;/&gt;
     &lt;constructor-arg index=&quot;1&quot; value=&quot;${RECONCILE_APP_TOKEN}&quot;/&gt;
     &lt;constructor-arg index=&quot;2&quot; value=&quot;1000&quot;/&gt;
   &lt;/bean&gt;
-  &lt;bean id=&quot;evidenceTransport&quot; class=&quot;io.reconcile.sdk.transport.HttpEvidenceTransport&quot;&gt;
+  &lt;bean id=&quot;evidenceTransport&quot; class=&quot;meepio.reconcile.sdk.transport.HttpEvidenceTransport&quot;&gt;
     &lt;constructor-arg ref=&quot;platformClient&quot;/&gt;
     &lt;constructor-arg value=&quot;/evidence&quot;/&gt;
   &lt;/bean&gt;

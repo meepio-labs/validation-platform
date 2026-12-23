@@ -63,7 +63,7 @@ client = ReconcileClient.from_rpc_config(
 <div class="code-label">go</div><pre tabindex="0"><code>import (
     &quot;context&quot;
     &quot;os&quot;
-    reconcile &quot;io.reconcile/validation-sdk-go&quot;
+    reconcile &quot;meepio.reconcile/validation-sdk-go&quot;
 )
 
 // 以下代码位于返回 error 的应用初始化函数中；客户端存为应用级对象。
@@ -83,7 +83,7 @@ _ = accepted
 err = client.Close(context.Background())</code></pre>
 <p>可选 RPC 模块新增 <code>evidencerpc.NewClient(configPath, protocol, connection, delivery)</code>：沿用原有 Options，自动拥有并关闭 RPC 通道。核心采集包不引入 gRPC/Thrift；可选 httpcapture 包使用 httpsnoop。</p>
 <h2 id="五java普通-spring-和-boot">五、Java、普通 Spring 和 Boot</h2>
-<p>依赖、通道 Bean 和配置文件加载沿用原有接入文档。普通 Spring Java 配置、XML 和 Boot starter 现在都会提供 <code>io.reconcile.sdk.client.ReconcileClient</code> Bean，与 AOP 共用同一个 Collector、Publisher 和指标。</p>
+<p>依赖、通道 Bean 和配置文件加载沿用原有接入文档。普通 Spring Java 配置、XML 和 Boot starter 现在都会提供 <code>meepio.reconcile.sdk.client.ReconcileClient</code> Bean，与 AOP 共用同一个 Collector、Publisher 和指标。</p>
 <div class="code-label">java</div><pre tabindex="0"><code>@Autowired
 private ReconcileClient reconcileClient;
 
@@ -99,4 +99,4 @@ boolean accepted = reconcileClient.capture(
 <h2 id="七能力边界">七、能力边界</h2>
 <p>向导完成的是配置生成与样例试算，不能自动部署采集点、保证全量无遗漏或替代真实业务验收。已有消息订阅、CDC、权威清单、持续窗口与增量统计的当前状态统一见 <a href="reliability.html">可靠性与演进</a>。第一次操作从 <a href="quickstart.html">快速开始</a> 开始。</p>
 <h2 id="八关键代码位置">八、关键代码位置</h2>
-<div class="table-wrap"><table><thead><tr><th>位置</th><th>作用</th></tr></thead><tbody><tr><td>validation-sdk-python/src/reconcile_sdk/client.py</td><td>Python HTTP/RPC 门面与资源所有权</td></tr><tr><td>validation-sdk-go/client.go</td><td>Go 核心门面与有界关闭</td></tr><tr><td>validation-transport-go-rpc/client.go</td><td>Go 可选 RPC 的一站装配</td></tr><tr><td>validation-sdk/src/main/java/io/reconcile/sdk/client/ReconcileClient.java</td><td>Java 显式采集入口</td></tr><tr><td>validation-console-vue/src/features/onboarding</td><td>四步页面、样例检查与 Design 草稿构造</td></tr><tr><td>validation-console-vue/src/state/workbench.ts</td><td>调用真实后端试算及已有保存、发布、下载</td></tr><tr><td>validation-examples/src/test/java/io/reconcile/QuickOnboardingTest.java</td><td>与前端共用草稿的真实规则引擎契约测试</td></tr></tbody></table></div><nav class="reading-links" aria-label="继续阅读"><a href="sdk.html">上一篇：Java SDK 详解</a><a href="cross-language.html">下一篇：Python / Go 接入</a></nav><footer>来源：docs/简化接入与平台演进.md · 随平台构建更新 · <a href="index.html">返回文档首页</a></footer></main></div></body></html>
+<div class="table-wrap"><table><thead><tr><th>位置</th><th>作用</th></tr></thead><tbody><tr><td>validation-sdk-python/src/reconcile_sdk/client.py</td><td>Python HTTP/RPC 门面与资源所有权</td></tr><tr><td>validation-sdk-go/client.go</td><td>Go 核心门面与有界关闭</td></tr><tr><td>validation-transport-go-rpc/client.go</td><td>Go 可选 RPC 的一站装配</td></tr><tr><td>validation-sdk/src/main/java/meepio/reconcile/sdk/client/ReconcileClient.java</td><td>Java 显式采集入口</td></tr><tr><td>validation-console-vue/src/features/onboarding</td><td>四步页面、样例检查与 Design 草稿构造</td></tr><tr><td>validation-console-vue/src/state/workbench.ts</td><td>调用真实后端试算及已有保存、发布、下载</td></tr><tr><td>validation-examples/src/test/java/meepio/reconcile/QuickOnboardingTest.java</td><td>与前端共用草稿的真实规则引擎契约测试</td></tr></tbody></table></div><nav class="reading-links" aria-label="继续阅读"><a href="sdk.html">上一篇：Java SDK 详解</a><a href="cross-language.html">下一篇：Python / Go 接入</a></nav><footer>来源：docs/简化接入与平台演进.md · 随平台构建更新 · <a href="index.html">返回文档首页</a></footer></main></div></body></html>

@@ -7,26 +7,26 @@
 <p>本仓库的 Maven 构件需先发布到团队制品库；本机联调用根目录的 <code>mvn -s config/maven-settings.xml -DskipTests install</code>。下文凭据均由部署环境注入。</p>
 <h2 id="二依赖">二、依赖</h2>
 <div class="code-label">xml</div><pre tabindex="0"><code>&lt;dependency&gt;
-  &lt;groupId&gt;io.reconcile&lt;/groupId&gt;
+  &lt;groupId&gt;meepio.reconcile&lt;/groupId&gt;
   &lt;artifactId&gt;validation-transport-http-discovery&lt;/artifactId&gt;
   &lt;version&gt;1.0.0-SNAPSHOT&lt;/version&gt;
 &lt;/dependency&gt;
 &lt;dependency&gt;
-  &lt;groupId&gt;io.reconcile&lt;/groupId&gt;
+  &lt;groupId&gt;meepio.reconcile&lt;/groupId&gt;
   &lt;artifactId&gt;validation-discovery-spring&lt;/artifactId&gt;
   &lt;version&gt;1.0.0-SNAPSHOT&lt;/version&gt;
 &lt;/dependency&gt;
 &lt;dependency&gt;
-  &lt;groupId&gt;io.reconcile&lt;/groupId&gt;
+  &lt;groupId&gt;meepio.reconcile&lt;/groupId&gt;
   &lt;artifactId&gt;validation-discovery-consul&lt;/artifactId&gt;
   &lt;version&gt;1.0.0-SNAPSHOT&lt;/version&gt;
 &lt;/dependency&gt;</code></pre>
 <h2 id="三bean-与地址配置">三、Bean 与地址配置</h2>
 <div class="code-label">java</div><pre tabindex="0"><code>package example.reporting;
 
-import io.reconcile.discovery.TransportProtocol;
-import io.reconcile.discovery.spring.DiscoveryBindings;
-import io.reconcile.http.discovery.DiscoveryHttpEvidenceTransport;
+import meepio.reconcile.discovery.TransportProtocol;
+import meepio.reconcile.discovery.spring.DiscoveryBindings;
+import meepio.reconcile.http.discovery.DiscoveryHttpEvidenceTransport;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.core.env.Environment;
@@ -63,9 +63,9 @@ public class HttpDiscoveryReportingConfiguration {
 <p>同时依赖 <code>validation-spring</code>。在管理业务 Bean 的主容器导入本页通道配置类和 <code>CollectionConfiguration</code>，提供 <code>CollectionOptions</code>：</p>
 <div class="code-label">java</div><pre tabindex="0"><code>package example.reporting;
 
-import io.reconcile.spring.config.CollectionConfiguration;
-import io.reconcile.spring.config.CollectionOptions;
-import io.reconcile.spring.config.CollectionOptionsLoader;
+import meepio.reconcile.spring.config.CollectionConfiguration;
+import meepio.reconcile.spring.config.CollectionOptions;
+import meepio.reconcile.spring.config.CollectionOptionsLoader;
 import java.io.IOException;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;

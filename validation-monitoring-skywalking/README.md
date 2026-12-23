@@ -13,7 +13,7 @@
 ```bash
 java -javaagent:/opt/skywalking-agent/skywalking-agent.jar \
   -Dskywalking.agent.service_name=validation-monitoring-probe \
-  -cp "${PROBE_CLASSPATH}" io.reconcile.monitoring.skywalking.SkyWalkingAgentProbe
+  -cp "${PROBE_CLASSPATH}" meepio.reconcile.monitoring.skywalking.SkyWalkingAgentProbe
 ```
 
 看到 `SKYWALKING_AGENT_PROBE_OK` 表示本地 Agent 增强及计数验证通过，不代表 OAP 已接收。使用独立 JVM，勿对生产应用执行测试探针。
