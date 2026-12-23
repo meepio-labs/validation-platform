@@ -115,6 +115,10 @@ public class ComplexCollectionPlatformTest {
                 .run(
                     "--server.port=0",
                     "--server.address=127.0.0.1",
+                    "--validation.server.initialize-schema=true",
+                    "--validation.server.schema=/schema.sql",
+                    "--validation.server.db-user=sa",
+                    "--validation.server.db-password=",
                     "--validation.server.jdbc-url=jdbc:h2:mem:catalog-"
                         + UUID.randomUUID()
                         + ";DB_CLOSE_DELAY=-1",

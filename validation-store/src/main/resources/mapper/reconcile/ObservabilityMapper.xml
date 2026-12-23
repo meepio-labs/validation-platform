@@ -49,4 +49,27 @@
     <foreach collection="ids" item="id" open="(" close=")" separator=",">#{id}</foreach>
     LIMIT #{rowLimit}
   </select>
+  <select id="coverageEvents" resultType="meepio.reconcile.api.model.ObservabilityModels$CoverageEventRow" timeout="5">
+    SELECT i.case_id,
+           MAX(CASE WHEN i.event_type = 'OPEN' THEN 1 ELSE 0 END) AS declared
+    FROM evidence_inbox i
+    WHERE i.case_id IN
+    <foreach collection="ids" item="id" open="(" close=")" separator=",">#{id}</foreach>
+    GROUP BY i.case_id
+  </select>
+  <select id="resultSides" resultType="meepio.reconcile.api.model.ObservabilityModels$SideSampleRow" timeout="5">
+    SELECT DISTINCT i.case_id, i.side
+    FROM evidence_inbox i
+    WHERE i.event_type = 'RESULT' AND i.case_id IN
+    <foreach collection="ids" item="id" open="(" close=")" separator=",">#{id}</foreach>
+    LIMIT #{rowLimit}
+  </select>
+  <select id="expectedSides" resultType="meepio.reconcile.api.model.ObservabilityModels$SideSampleRow" timeout="5">
+    SELECT c.case_id, s.side
+    FROM validation_case c
+    JOIN scene_plan_source s ON s.plan_key = c.plan_key
+    WHERE c.case_id IN
+    <foreach collection="ids" item="id" open="(" close=")" separator=",">#{id}</foreach>
+    LIMIT #{rowLimit}
+  </select>
 </mapper>

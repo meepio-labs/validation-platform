@@ -92,6 +92,18 @@ function overview(): Overview {
     validationTypes: {},
     resolutions: {},
     buckets: [],
+    coverage: {
+      declaredCases: 0,
+      reportedCases: 0,
+      declaredWithoutResult: 0,
+      undeclaredWithResult: 0,
+      expectedSideSamples: 0,
+      reportedSideSamples: 0,
+      missingSideSamples: 0,
+      caseCoverageRate: null,
+      coverageRate: null,
+      sides: {},
+    },
     failures: [],
   };
 }
@@ -207,6 +219,7 @@ describe("结果工作区", () => {
       props: { data: overview(), busy: false },
     });
     expect(wrapper.text()).toContain("不代表质量已经通过");
+    expect(wrapper.text()).toContain("未声明但已上报");
     expect(wrapper.text()).not.toContain("0.00%");
     await wrapper
       .findAll("button")

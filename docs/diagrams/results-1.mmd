@@ -1,5 +1,6 @@
 flowchart LR
   A[业务 SDK / RPC / ROCKETMQ 采集] --> B[平台接收证据]
+  B --> I[(evidence_inbox)]
   B --> E[(validation_evidence)]
   B --> C[(validation_case)]
   B --> R[平台执行规则]
@@ -7,6 +8,7 @@ flowchart LR
   R --> C
   R --> F[(validation_finding)]
   C --> Q[有权限的场景和时间窗查询]
+  I --> Q
   F --> Q
   T --> Q
   Q --> L[对账结果列表]

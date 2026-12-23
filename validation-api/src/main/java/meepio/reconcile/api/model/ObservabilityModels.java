@@ -136,6 +136,56 @@ public final class ObservabilityModels {
     public long cases;
   }
 
+  /** 覆盖率内部投影：一个实例是否存在 OPEN 声明；不暴露给页面单独请求。 */
+  public static class CoverageEventRow {
+    /** 对账实例标识。 */
+    public String caseId;
+    /** 存在至少一条 OPEN 事件时为 true。 */
+    public boolean declared;
+  }
+
+  /** 覆盖率内部投影：实例与数据侧的组合。 */
+  public static class SideSampleRow {
+    /** 对账实例标识。 */
+    public String caseId;
+    /** 数据侧角色，例如 BASELINE 或 CANDIDATE。 */
+    public String side;
+  }
+
+  /** 单个数据侧在声明实例上的覆盖计数。 */
+  public static class SideCoverage {
+    /** 声明实例中该侧应报样本数。 */
+    public long expected;
+    /** 声明实例中该侧已报样本数。 */
+    public long reported;
+    /** expected - reported。 */
+    public long missing;
+  }
+
+  /** 基于显式 OPEN 声明的采集覆盖统计；未声明实例不进入覆盖率分母。 */
+  public static class Coverage {
+    /** 存在 OPEN 声明的实例数。 */
+    public long declaredCases;
+    /** 收到至少一侧 RESULT 的实例数，不要求所有侧齐全。 */
+    public long reportedCases;
+    /** 有 OPEN 声明但未收到任何 RESULT 的实例数。 */
+    public long declaredWithoutResult;
+    /** 未 OPEN 声明但直接收到 RESULT 的实例数。 */
+    public long undeclaredWithResult;
+    /** 声明实例按计划应报的数据侧样本数。 */
+    public long expectedSideSamples;
+    /** 声明实例实际到达的数据侧样本数，按 caseId + side 去重。 */
+    public long reportedSideSamples;
+    /** expectedSideSamples - reportedSideSamples。 */
+    public long missingSideSamples;
+    /** 收到任一侧 RESULT 的声明实例 / declaredCases；无声明时为 null。 */
+    public Double caseCoverageRate;
+    /** reportedSideSamples / expectedSideSamples；无应报样本时为 null。 */
+    public Double coverageRate;
+    /** 各数据侧覆盖明细。 */
+    public Map<String, SideCoverage> sides = new LinkedHashMap<>();
+  }
+
   /** 有界实时查询得到的分析；超出容量整体拒绝，绝不将截断结果标为全量。 */
   public static class Overview {
     /** 服务端开始读取本次快照的时间。 */
@@ -158,6 +208,8 @@ public final class ObservabilityModels {
     public Double differenceRate;
     /** 时间窗内按创建时间分段的当前状态分布。 */
     public List<Bucket> buckets = new ArrayList<>();
+    /** 基于显式 OPEN 声明的采集覆盖统计。 */
+    public Coverage coverage;
     /** 异常原因分组，按影响实例数降序，包含非必选规则。 */
     public List<FailureGroup> failures = new ArrayList<>();
   }

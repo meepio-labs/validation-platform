@@ -147,6 +147,78 @@ public class ObservabilityTest {
     assertEquals(1, read.list("admin", q).rows.size());
   }
 
+  /** 覆盖率只以显式 OPEN 声明为分母；直接上报的数据不能伪装成完整业务量。 */
+  @Test
+  public void coverageUsesExplicitOpenDeclarationsAsDenominator() {
+    p.plan();
+    EvidenceEvent declared = LimitExample.evidence("coverage-declared", "PASS");
+    p.service.openCase(declared.appId, declared);
+    declared.eventId = UUID.randomUUID().toString();
+    p.service.submitEvidence(declared.appId, declared);
+
+    EvidenceEvent missing = LimitExample.evidence("coverage-missing", "PASS");
+    p.service.openCase(missing.appId, missing);
+    p.submit("REJECT");
+
+    Overview o = read.overview("admin", query());
+    Coverage c = o.coverage;
+    assertEquals(3, o.total);
+    assertEquals(2, c.declaredCases);
+    assertEquals(2, c.reportedCases);
+    assertEquals(1, c.declaredWithoutResult);
+    assertEquals(1, c.undeclaredWithResult);
+    assertEquals(2, c.expectedSideSamples);
+    assertEquals(1, c.reportedSideSamples);
+    assertEquals(1, c.missingSideSamples);
+    assertEquals(0.5, c.caseCoverageRate, 0.0001);
+    assertEquals(0.5, c.coverageRate, 0.0001);
+    assertEquals(2, c.sides.get("CANDIDATE").expected);
+    assertEquals(1, c.sides.get("CANDIDATE").reported);
+    assertEquals(1, c.sides.get("CANDIDATE").missing);
+  }
+
+  /** 双边场景按声明实例 * 应报侧计算样本覆盖率，实例覆盖与数据侧覆盖分开表达。 */
+  @Test
+  public void pairCoverageCountsEachExpectedSide() {
+    ScenePlan pair = LimitExample.plan("unused");
+    pair.validationType = ValidationType.PAIR_COMPARE;
+    pair.sources.put("BASELINE", pair.appId);
+    p.service.registerScene("admin", pair);
+    EvidenceEvent event = LimitExample.evidence("pair-coverage", "PASS");
+    p.service.openCase(event.appId, event);
+    event.eventId = UUID.randomUUID().toString();
+    p.service.submitEvidence(event.appId, event);
+
+    Overview o = read.overview("admin", query());
+    Coverage c = o.coverage;
+    assertEquals(1, c.declaredCases);
+    assertEquals(1, c.reportedCases);
+    assertEquals(0, c.declaredWithoutResult);
+    assertEquals(0, c.undeclaredWithResult);
+    assertEquals(2, c.expectedSideSamples);
+    assertEquals(1, c.reportedSideSamples);
+    assertEquals(1, c.missingSideSamples);
+    assertEquals(1.0, c.caseCoverageRate, 0.0001);
+    assertEquals(0.5, c.coverageRate, 0.0001);
+    assertEquals(1, c.sides.get("BASELINE").missing);
+    assertEquals(0, c.sides.get("CANDIDATE").missing);
+  }
+
+  /** 没有 OPEN 声明时没有完整性分母，覆盖率必须返回空而不是 0%。 */
+  @Test
+  public void coverageWithoutDeclarationHasNoDenominator() {
+    p.plan();
+    p.submit("PASS");
+    Coverage c = read.overview("admin", query()).coverage;
+    assertEquals(0, c.declaredCases);
+    assertEquals(1, c.reportedCases);
+    assertEquals(0, c.declaredWithoutResult);
+    assertEquals(1, c.undeclaredWithResult);
+    assertEquals(0, c.expectedSideSamples);
+    assertNull(c.caseCoverageRate);
+    assertNull(c.coverageRate);
+  }
+
   /** 展示实际/预期值；FIXED 沿用服务端同业务键重验要求，不能手工掩盖原始差异。 */
   @Test
   public void handlingRequiresPassingRevalidation() {

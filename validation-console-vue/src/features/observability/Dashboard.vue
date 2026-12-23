@@ -20,6 +20,10 @@ function height(value: number) {
 function bucketLabel(b: Bucket) {
   return `${time(b.fromAt)} 至 ${time(b.toAt)}：${b.total} 个实例，差异 ${b.statuses.DIFF || 0} 个`;
 }
+/** 覆盖率为 null 表示没有可用分母，不显示成 0%。 */
+function percent(value: number | null) {
+  return value === null ? "—" : (value * 100).toFixed(2) + "%";
+}
 </script>
 <template>
   <section class="panel">
@@ -64,6 +68,57 @@ function bucketLabel(b: Bucket) {
     <p v-if="!data.total" class="notice">
       此范围暂无可见实例，差异率为“—”，不代表质量已经通过。
     </p>
+    <h3>采集覆盖</h3>
+    <p class="hint">
+      覆盖率只统计显式 OPEN 声明的实例；未声明但已上报的数据单独展示，不用收到的数据冒充完整业务量。
+    </p>
+    <div class="obs-kpis">
+      <article>
+        <span>声明实例</span><strong>{{ data.coverage.declaredCases }}</strong
+        ><small>存在 OPEN 事件</small>
+      </article>
+      <article>
+        <span>已上报实例</span><strong>{{ data.coverage.reportedCases }}</strong
+        ><small>至少一侧 RESULT</small>
+      </article>
+      <article>
+        <span>声明后未上报</span
+        ><strong>{{ data.coverage.declaredWithoutResult }}</strong
+        ><small>没有任何结果事件</small>
+      </article>
+      <article>
+        <span>未声明但已上报</span
+        ><strong>{{ data.coverage.undeclaredWithResult }}</strong
+        ><small>不进入覆盖率分母</small>
+      </article>
+      <article>
+        <span>实例覆盖率</span
+        ><strong>{{ percent(data.coverage.caseCoverageRate) }}</strong
+        ><small>收到任一侧 / 声明实例</small>
+      </article>
+      <article>
+        <span>数据侧覆盖率</span
+        ><strong>{{ percent(data.coverage.coverageRate) }}</strong
+        ><small>已到数据侧 / 应到数据侧</small>
+      </article>
+    </div>
+    <details>
+      <summary>查看数据侧覆盖明细</summary>
+      <div class="obs-table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>数据侧</th><th>应报样本</th><th>已报样本</th><th>未报样本</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr v-for="(side, key) in data.coverage.sides" :key="key">
+              <td>{{ key }}</td><td>{{ side.expected }}</td><td>{{ side.reported }}</td><td>{{ side.missing }}</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </details>
     <h3>当前结果分布 · 点击查看实例</h3>
     <div class="obs-distribution">
       <button

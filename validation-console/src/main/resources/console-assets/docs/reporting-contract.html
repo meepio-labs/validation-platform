@@ -80,7 +80,7 @@ Receipt receipt = evidenceTransport.send(event);</code></pre>
 <h2 id="五完整联调">五、完整联调</h2>
 <ol><li>在工作台创建、试算并发布场景，下载两侧采集配置；协议实验也可由平台负责人注册固定示例计划，见 <a href="onboarding.html">业务接入指南</a>。</li><li>选择一个通道先发一致数据；HTTP/RPC 比较两侧回执中的 caseId，RocketMQ 按场景/runId/关联键在结果页定位实例。</li><li>等待平台执行得到 MATCH。新 runId、eventId 下改为 allowed=true、pass=false，确认 DIFF 与具体字段差异。</li><li>新一轮只发一侧，等待计划截止和调度后确认 MISSING；不要要求恰在截止毫秒立即显示。</li><li>重发完全相同事件确认去重；若内容变化复用 eventId 应拒绝，不覆盖历史快照。</li><li>验证错误身份、未授权 side、错误字段路径；不能把传输成功视为规则通过。</li></ol>
 <p>两个系统若不能透传上下文，使用 RULE 从同义字段生成键；能透传时在分流前建立上下文并显式跨线程/中间件传播。单边验证只上报计划要求的 CANDIDATE，但必须提供可验证的独立规则与当时依据。</p>
-<p>两边都未上报且未声明实例时，平台无法知道该请求存在。需要检测全部缺失时由计划归属方通过 /cases/open 预声明独立事件，同一归组键；当前 AOP 不自动做该声明。</p>
+<p>两边都未上报且未声明实例时，平台无法知道该请求存在。需要检测全部缺失时由计划归属方通过 /cases/open 预声明独立事件，同一归组键；当前 AOP 不自动做该声明。<code>OPEN</code> 会写入 <code>evidence_inbox</code>，结果看板按声明实例统计实例覆盖率和数据侧覆盖率；<code>OPEN</code> 与 <code>RESULT</code> 使用不同 eventId。</p>
 <h2 id="六投递和结果问题分别排查">六、投递和结果问题分别排查</h2>
 <p>SDK 看 captureFailed、dropped、timedOut、failed、fallback；RocketMQ 再看积压与死信；注册模式看目录与刷新状态；平台看实例状态、规则执行和差异。重试保持原观测时间和结果，不重新读当前次数伪造原快照。</p>
 <p>完整事务、线程池和兼容性说明见 <a href="sdk.html">SDK 接入</a>，结果页操作见 <a href="results.html">对账结果与异常分析</a>。</p><nav class="reading-links" aria-label="继续阅读"><a href="results.html">上一篇：结果、异常与看板</a><a href="faq.html">下一篇：常见问题</a></nav><footer>来源：docs/上报事件与联调.md · 随平台构建更新 · <a href="index.html">返回文档首页</a></footer></main></div></body></html>

@@ -118,6 +118,7 @@ server := grpc.NewServer(grpc.ChainUnaryInterceptor(capture))</code></pre>
 <p>CDC 当前处理 Debezium MySQL JSON 行事件，<code>c/u</code> 使用 after，<code>d</code> 使用 before，默认关闭 d/r；必须有明确的一次业务操作键。binlog 位点用于 eventId 去重，不能当双方业务 matchKey。</p>
 <p><strong>当前平台的一侧事实不可覆盖。</strong> 同一条业务记录反复更新时，keyPaths 必须加入两边共同的业务操作号/修订号，或只采集一份确定的最终事实。不能仅按客户 ID 或长期不变的记录主键把所有变更写进同一实例。没有共同修订号时，持续状态窗口对账属于后续能力。</p>
 <h2 id="六可观察性与验收">六、可观察性与验收</h2>
+<p>需要验证“应报而未报”时，由计划归属方在业务执行前发送 <code>OPEN</code> 声明，并使用独立 eventId；随后正常采集上报 <code>RESULT</code>。结果看板基于显式 <code>OPEN</code> 统计声明实例、已上报实例、声明后未上报、未声明但已上报、实例覆盖率和数据侧覆盖率。没有 <code>OPEN</code> 声明的请求，即使完全丢失也无法从平台侧发现。</p>
 <div class="table-wrap"><table><thead><tr><th>位置</th><th>指标/行为</th></tr></thead><tbody><tr><td>Python / Go 采集器</td><td>原有 captureFailed、queued、delivered、dropped、retried；新增 adapterSkipped、adapterRejected（Go 为对应导出字段）</td></tr><tr><td>外部源处理器</td><td>acknowledged、skipped、retries 原子计数及 failureCounts() 固定原因分类；可由宿主监控采集，当前未另开 Prometheus HTTP 端点</td></tr><tr><td>Broker</td><td>独立组积压、重投、死信；采集器停止后恢复消费依赖 Broker 保留期</td></tr><tr><td>平台</td><td>原有认证、幂等、差异、缺边与查询监控</td></tr></tbody></table></div>
 <p>上线验收覆盖：实际结果不变、业务异常不变、超限整条拒绝、重投同事件同正文、平台失败不 ACK、双边映射一致、差异能够在平台查到。两边都没有数据且未预登记的操作，平台仍无法发现；采集覆盖率不能只看 DIFF 数量。</p>
 <h2 id="七实现与部署边界">七、实现与部署边界</h2>

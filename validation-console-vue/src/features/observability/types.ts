@@ -115,6 +115,25 @@ export interface Bucket {
   /** 该段创建的实例数。 */ total: number;
   /** 当前状态分布。 */ statuses: Record<string, number>;
 }
+/** 单个数据侧的覆盖计数。 */
+export interface SideCoverage {
+  /** 声明实例中该侧应报样本数。 */ expected: number;
+  /** 声明实例中该侧已报样本数。 */ reported: number;
+  /** 应报减已报。 */ missing: number;
+}
+/** 基于显式 OPEN 声明的采集覆盖统计。 */
+export interface Coverage {
+  /** 有 OPEN 声明的实例数。 */ declaredCases: number;
+  /** 收到至少一侧 RESULT 的实例数。 */ reportedCases: number;
+  /** 有声明但没有任何结果。 */ declaredWithoutResult: number;
+  /** 没有声明但直接上报。 */ undeclaredWithResult: number;
+  /** 声明实例应报的数据侧样本数。 */ expectedSideSamples: number;
+  /** 声明实例实际到达的数据侧样本数。 */ reportedSideSamples: number;
+  /** 应报减已报。 */ missingSideSamples: number;
+  /** 收到任一侧结果的声明实例比例。 */ caseCoverageRate: number | null;
+  /** 数据侧样本覆盖率。 */ coverageRate: number | null;
+  /** 各数据侧明细。 */ sides: Record<string, SideCoverage>;
+}
 /** 看板与异常分析共享的精确统计响应。 */
 export interface Overview {
   /** 平台读取快照时间。 */ generatedAt: number;
@@ -127,6 +146,7 @@ export interface Overview {
   /** MATCH/PASS/DIFF 合计。 */ compared: number;
   /** DIFF/compared；无有效样本时为 null。 */ differenceRate: number | null;
   /** 创建时间分段。 */ buckets: Bucket[];
+  /** 采集覆盖统计。 */ coverage: Coverage;
   /** 异常规则影响排行。 */ failures: FailureGroup[];
 }
 /** 人工处理命令，FIXED 必须提供同业务键且通过的另一个实例。 */

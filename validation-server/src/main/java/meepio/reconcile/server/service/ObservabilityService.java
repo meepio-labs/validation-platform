@@ -20,6 +20,8 @@ public final class ObservabilityService {
   public static final int MAX_FAILURES = 20000;
   /** 最长在线时间跨度，单位毫秒。 */
   private static final long MAX_WINDOW = 7L * 24 * 60 * 60 * 1000;
+  /** 覆盖率数据侧投影上限；5000 实例最多允许 16 侧，另留容量边界。 */
+  private static final int MAX_SIDE_SAMPLES = 100000;
   /** 只读事务和 Mapper 所属数据源。 */
   private final Database db;
   /** 复用现有实例读取授权。 */
@@ -132,6 +134,7 @@ public final class ObservabilityService {
                 count(o.statuses, "MATCH") + count(o.statuses, "PASS") + count(o.statuses, "DIFF");
             o.differenceRate =
                 o.compared == 0 ? null : (double) count(o.statuses, "DIFF") / o.compared;
+            o.coverage = coverage(mapper, rows);
             if (!ids.isEmpty()) {
               List<FailureRow> failures = mapper.failures(ids, MAX_FAILURES + 1);
               if (failures.size() > MAX_FAILURES)
@@ -171,6 +174,75 @@ public final class ObservabilityService {
     } finally {
       analysisSlots.release();
     }
+  }
+
+  /**
+   * 计算显式声明实例的采集覆盖率。OPEN 是完整性分母；RESULT 只代表实际到达，
+   * 未声明但已上报的数据单独计数，不用收到的数据冒充完整业务量。
+   */
+  private Coverage coverage(ObservabilityMapper mapper, List<CaseRow> rows) {
+    Coverage coverage = new Coverage();
+    if (rows.isEmpty()) return coverage;
+    List<String> ids = new ArrayList<>();
+    for (CaseRow row : rows) ids.add(row.caseId);
+
+    Set<String> declaredCases = new HashSet<>();
+    for (CoverageEventRow event : mapper.coverageEvents(ids))
+      if (event.declared) declaredCases.add(event.caseId);
+    coverage.declaredCases = declaredCases.size();
+
+    List<SideSampleRow> resultSides = mapper.resultSides(ids, MAX_SIDE_SAMPLES + 1);
+    if (resultSides.size() > MAX_SIDE_SAMPLES)
+      throw new ProtocolException(422, "采集覆盖数据侧记录超过 100000 条，请缩小时间范围或增加筛选条件");
+    Map<String, Set<String>> actualSides = new HashMap<>();
+    for (SideSampleRow row : resultSides) {
+      if (row.side == null) continue;
+      actualSides.computeIfAbsent(row.caseId, k -> new HashSet<>()).add(row.side);
+    }
+    coverage.reportedCases = actualSides.size();
+
+    List<SideSampleRow> expectedSides = mapper.expectedSides(ids, MAX_SIDE_SAMPLES + 1);
+    if (expectedSides.size() > MAX_SIDE_SAMPLES)
+      throw new ProtocolException(422, "采集覆盖数据侧记录超过 100000 条，请缩小时间范围或增加筛选条件");
+    Map<String, Set<String>> expectedByCase = new HashMap<>();
+    for (SideSampleRow row : expectedSides) {
+      if (!declaredCases.contains(row.caseId) || row.side == null) continue;
+      expectedByCase.computeIfAbsent(row.caseId, k -> new HashSet<>()).add(row.side);
+      coverage.expectedSideSamples++;
+      side(coverage, row.side).expected++;
+    }
+
+    long declaredWithResult = 0;
+    for (String caseId : declaredCases) {
+      Set<String> actual = actualSides.get(caseId);
+      if (actual == null || actual.isEmpty()) continue;
+      declaredWithResult++;
+      Set<String> expected = expectedByCase.getOrDefault(caseId, Collections.emptySet());
+      for (String side : actual) {
+        if (!expected.contains(side)) continue;
+        coverage.reportedSideSamples++;
+        side(coverage, side).reported++;
+      }
+    }
+    coverage.declaredWithoutResult = coverage.declaredCases - declaredWithResult;
+    coverage.undeclaredWithResult = coverage.reportedCases - declaredWithResult;
+    for (SideCoverage side : coverage.sides.values()) side.missing = side.expected - side.reported;
+    coverage.missingSideSamples =
+        coverage.expectedSideSamples - coverage.reportedSideSamples;
+    coverage.caseCoverageRate =
+        coverage.declaredCases == 0
+            ? null
+            : (double) declaredWithResult / coverage.declaredCases;
+    coverage.coverageRate =
+        coverage.expectedSideSamples == 0
+            ? null
+            : (double) coverage.reportedSideSamples / coverage.expectedSideSamples;
+    return coverage;
+  }
+
+  /** 获取或初始化一个数据侧的计数器，保持输出顺序稳定。 */
+  private static SideCoverage side(Coverage coverage, String side) {
+    return coverage.sides.computeIfAbsent(side, k -> new SideCoverage());
   }
 
   /** 复制并校验所有输入，筛选值始终参数绑定；不修改调用方原始对象。 */
