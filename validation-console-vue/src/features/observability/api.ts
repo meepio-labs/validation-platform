@@ -47,6 +47,8 @@ export function createObservabilityApi(
       post<Detail>("/observability/detail", { id }),
     /** 读取有界看板及规则异常统计。 */ overview: (q: Query) =>
       post<Overview>("/observability/overview", q),
+    /** 读取小时级预聚合并板；复杂筛选由服务端回退精确统计。 */ statistics: (q: Query) =>
+      post<Overview>("/observability/statistics", q),
     /** 复用已有处理接口；后端强制验证修复关联。 */ handle: (h: Handling) =>
       post<unknown>("/findings/handle", h),
     /** 销毁页面时取消所有未完成请求。 */ cancel: () => {

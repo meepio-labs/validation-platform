@@ -137,8 +137,13 @@ export interface Coverage {
 /** 看板与异常分析共享的精确统计响应。 */
 export interface Overview {
   /** 平台读取快照时间。 */ generatedAt: number;
+  /** AGGREGATE 为小时预聚合，PRECISE 为在线精确统计。 */ statisticsSource: "AGGREGATE" | "PRECISE";
+  /** 聚合是否覆盖整个查询窗口。 */ statisticsReady: boolean;
+  /** 聚合已包含的数据时间上界，包含该毫秒。 */ readyThrough: number;
   /** 统计窗口起点。 */ fromAt: number;
   /** 统计窗口终点。 */ toAt: number;
+  /** 用户请求的原始窗口起点。 */ requestedFromAt: number;
+  /** 用户请求的原始窗口终点。 */ requestedToAt: number;
   /** 去重实例数量。 */ total: number;
   /** 当前状态分布。 */ statuses: Record<string, number>;
   /** 校验类型分布。 */ validationTypes: Record<string, number>;

@@ -33,6 +33,14 @@ function percent(value: number | null) {
         time(data.generatedAt)
       }}；时区采用浏览器本地时区。
     </p>
+    <p v-if="data.statisticsSource === 'AGGREGATE'" class="hint">
+      当前使用小时级预聚合数据，统计窗口已扩展到整点；聚合已完成至
+      {{ time(data.readyThrough + 1) }}
+      <template v-if="!data.statisticsReady">
+        ，本窗口尾部数据仍在补充，数字会随后台聚合更新
+      </template>
+      。
+    </p>
     <div class="obs-kpis">
       <article>
         <span>实例总数</span><strong>{{ data.total }}</strong

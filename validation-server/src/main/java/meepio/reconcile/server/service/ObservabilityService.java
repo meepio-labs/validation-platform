@@ -3,10 +3,12 @@ package meepio.reconcile.server.service;
 import meepio.reconcile.api.exception.ProtocolException;
 import meepio.reconcile.api.model.Models.*;
 import meepio.reconcile.api.model.ObservabilityModels.*;
+import meepio.reconcile.api.model.StatisticsModels.*;
 import meepio.reconcile.api.support.Json;
 import meepio.reconcile.server.monitoring.PlatformMetrics.Operation;
 import meepio.reconcile.store.Database;
 import meepio.reconcile.store.mapper.ObservabilityMapper;
+import meepio.reconcile.store.mapper.StatisticsMapper;
 import meepio.reconcile.store.repository.RelationalStore;
 import java.util.*;
 import java.util.concurrent.Semaphore;
@@ -20,6 +22,8 @@ public final class ObservabilityService {
   public static final int MAX_FAILURES = 20000;
   /** 最长在线时间跨度，单位毫秒。 */
   private static final long MAX_WINDOW = 7L * 24 * 60 * 60 * 1000;
+  /** 小时聚合桶宽度，单位毫秒。 */
+  private static final long HOUR_MS = 3600000L;
   /** 覆盖率数据侧投影上限；5000 实例最多允许 16 侧，另留容量边界。 */
   private static final int MAX_SIDE_SAMPLES = 100000;
   /** 只读事务和 Mapper 所属数据源。 */
@@ -110,8 +114,13 @@ public final class ObservabilityService {
               throw new ProtocolException(422, "时间窗内实例超过 5000 条，请缩小时间范围或增加筛选条件");
             Overview o = new Overview();
             o.generatedAt = System.currentTimeMillis();
+            o.statisticsSource = "PRECISE";
+            o.statisticsReady = true;
+            o.readyThrough = q.toAt - 1L;
             o.fromAt = q.fromAt;
             o.toAt = q.toAt;
+            o.requestedFromAt = q.fromAt;
+            o.requestedToAt = q.toAt;
             o.total = rows.size();
             long width = Math.max(1, (q.toAt - q.fromAt + 23) / 24);
             for (long start = q.fromAt; start < q.toAt; start += width) {
@@ -174,6 +183,178 @@ public final class ObservabilityService {
     } finally {
       analysisSlots.release();
     }
+  }
+
+  /** 优先读取小时级预聚合；聚合表无法精确表达的筛选自动回退在线精确统计。 */
+  public Overview statisticsOverview(String principal, Query input) {
+    return service
+        .operationalMetrics()
+        .measure(Operation.RESULT_ANALYSIS, () -> statisticsOverviewInternal(principal, input));
+  }
+
+  /** 只读聚合表并保持原有授权语义；时间边界按小时扩展，响应会同时返回原始边界。 */
+  private Overview statisticsOverviewInternal(String principal, Query input) {
+    Query q = validate(principal, input);
+    q.beforeCreatedAt = null;
+    q.beforeCaseId = null;
+    if (q.matchKey != null || q.stage != null || q.status != null || q.resolution != null
+        || q.findingsOnly || q.checkId != null || q.reasonCode != null || q.checkStatus != null
+        || q.reasonCodeMissing)
+      return overviewInternal(principal, q);
+
+    return db.read(
+        c -> {
+          StatisticsMapper mapper = db.mapper(StatisticsMapper.class);
+          long requestedFromAt = q.fromAt;
+          long requestedToAt = q.toAt;
+          long fromAt = hourFloor(q.fromAt);
+          long toAt = hourCeil(q.toAt);
+          JobState job = mapper.findJob(meepio.reconcile.server.statistics.StatisticsService.JOB_ID);
+          long readyThrough = job == null ? 0L : job.completedThrough;
+          List<String> authorized =
+              "admin".equals(principal) || principal.equals(q.appId)
+                  ? null
+                  : mapper.authorizedPlanKeys(
+                      principal, q.appId, q.sceneId, fromAt, toAt);
+          if (authorized != null && authorized.isEmpty())
+            return emptyStatistics(fromAt, toAt, requestedFromAt, requestedToAt, readyThrough);
+
+          List<CaseStatRow> caseRows =
+              mapper.queryCaseRows(q.appId, q.sceneId, fromAt, toAt, authorized);
+          Set<String> selectedPlanKeys = new LinkedHashSet<>();
+          for (CaseStatRow row : caseRows) {
+            if (q.planId == null || q.planId.equals(row.planId))
+              selectedPlanKeys.add(row.planKey);
+          }
+          List<String> planKeys = null;
+          if (authorized != null || q.planId != null) {
+            planKeys = new ArrayList<>(selectedPlanKeys);
+            if (planKeys.isEmpty())
+              return emptyStatistics(fromAt, toAt, requestedFromAt, requestedToAt, readyThrough);
+          }
+
+          Overview o = new Overview();
+          o.generatedAt = System.currentTimeMillis();
+          o.statisticsSource = "AGGREGATE";
+          o.statisticsReady = job != null && toAt <= job.completedThrough + 1L;
+          o.readyThrough = readyThrough;
+          o.fromAt = fromAt;
+          o.toAt = toAt;
+          o.requestedFromAt = requestedFromAt;
+          o.requestedToAt = requestedToAt;
+
+          Map<Long, Bucket> buckets = new LinkedHashMap<>();
+          for (long bucketAt = fromAt; bucketAt < toAt; bucketAt += 3600000L) {
+            Bucket bucket = new Bucket();
+            bucket.fromAt = bucketAt;
+            bucket.toAt = bucketAt + 3600000L;
+            buckets.put(bucketAt, bucket);
+          }
+          for (CaseStatRow row : caseRows) {
+            if (q.planId != null && !q.planId.equals(row.planId)) continue;
+            o.total += row.caseCount;
+            increment(o.statuses, row.status, row.caseCount);
+            increment(o.validationTypes, row.validationType, row.caseCount);
+            if (!row.resolution.isEmpty()) increment(o.resolutions, row.resolution, row.caseCount);
+            Bucket bucket = buckets.get(row.bucketAt);
+            if (bucket != null) {
+              bucket.total += row.caseCount;
+              increment(bucket.statuses, row.status, row.caseCount);
+            }
+          }
+          o.buckets.addAll(buckets.values());
+          o.compared =
+              count(o.statuses, "MATCH") + count(o.statuses, "PASS") + count(o.statuses, "DIFF");
+          o.differenceRate =
+              o.compared == 0 ? null : (double) count(o.statuses, "DIFF") / o.compared;
+
+          o.coverage = aggregateCoverage(
+              mapper.queryCoverageRows(q.appId, q.sceneId, fromAt, toAt, planKeys));
+          List<CheckStatRow> checks =
+              mapper.queryCheckRows(q.appId, q.sceneId, fromAt, toAt, planKeys);
+          Map<List<Object>, FailureGroup> groups = new LinkedHashMap<>();
+          for (CheckStatRow row : checks) {
+            String reason = row.reasonCode == null || row.reasonCode.isEmpty()
+                ? null : row.reasonCode;
+            List<Object> key =
+                Arrays.asList(row.planId, row.checkId, reason, row.status, row.required);
+            FailureGroup group = groups.get(key);
+            if (group == null) {
+              group = new FailureGroup();
+              group.planId = row.planId;
+              group.checkId = row.checkId;
+              group.reasonCode = reason;
+              group.status = row.status;
+              group.required = row.required;
+              groups.put(key, group);
+            }
+            group.checks += row.checkCount;
+            group.cases += row.caseCount;
+          }
+          o.failures.addAll(groups.values());
+          o.failures.sort(
+              Comparator.comparingLong((FailureGroup g) -> g.cases)
+                  .reversed()
+                  .thenComparing(g -> g.planId)
+                  .thenComparing(g -> g.checkId)
+                  .thenComparing(g -> Objects.toString(g.reasonCode, ""))
+                  .thenComparing(g -> g.status));
+          return o;
+        });
+  }
+
+  /** 汇总覆盖聚合行；每个计划的数据侧在SQL层已按计划键过滤。 */
+  private static Coverage aggregateCoverage(List<CoverageStatRow> rows) {
+    Coverage coverage = new Coverage();
+    Map<String, SideCoverage> sides = new LinkedHashMap<>();
+    for (CoverageStatRow row : rows) {
+      if ("CASE".equals(row.coverageLevel)) {
+        coverage.declaredCases += row.declaredCases;
+        coverage.reportedCases += row.reportedCases;
+        coverage.declaredWithoutResult += row.declaredWithoutResult;
+        coverage.undeclaredWithResult += row.undeclaredWithResult;
+      } else if ("SIDE".equals(row.coverageLevel)) {
+        SideCoverage side = sides.get(row.side);
+        if (side == null) {
+          side = new SideCoverage();
+          sides.put(row.side, side);
+        }
+        side.expected += row.expectedSideSamples;
+        side.reported += row.reportedSideSamples;
+        coverage.expectedSideSamples += row.expectedSideSamples;
+        coverage.reportedSideSamples += row.reportedSideSamples;
+      }
+    }
+    coverage.sides.putAll(sides);
+    for (SideCoverage side : coverage.sides.values()) side.missing = side.expected - side.reported;
+    coverage.missingSideSamples =
+        coverage.expectedSideSamples - coverage.reportedSideSamples;
+    coverage.caseCoverageRate =
+        coverage.declaredCases == 0
+            ? null
+            : (double) (coverage.declaredCases - coverage.declaredWithoutResult)
+                / coverage.declaredCases;
+    coverage.coverageRate =
+        coverage.expectedSideSamples == 0
+            ? null
+            : (double) coverage.reportedSideSamples / coverage.expectedSideSamples;
+    return coverage;
+  }
+
+  /** 构造无权限或无数据的聚合响应，不把空结果伪装成完整统计。 */
+  private static Overview emptyStatistics(
+      long fromAt, long toAt, long requestedFromAt, long requestedToAt, long readyThrough) {
+    Overview o = new Overview();
+    o.generatedAt = System.currentTimeMillis();
+    o.statisticsSource = "AGGREGATE";
+    o.statisticsReady = toAt <= readyThrough + 1L;
+    o.readyThrough = readyThrough;
+    o.fromAt = fromAt;
+    o.toAt = toAt;
+    o.requestedFromAt = requestedFromAt;
+    o.requestedToAt = requestedToAt;
+    o.coverage = new Coverage();
+    return o;
   }
 
   /**
@@ -299,12 +480,28 @@ public final class ObservabilityService {
   private static void require(boolean ok, String message) {
     if (!ok) throw new ProtocolException(422, message);
   }
-  /** 增加分组计数。 */
+  /** 精确统计每行代表一个实例，增加一分组计数。 */
   private static void increment(Map<String, Long> counts, String key) {
-    counts.put(key, count(counts, key) + 1);
+    increment(counts, key, 1L);
+  }
+
+  /** 聚合统计一行包含多个实例，按行内计数增加分组值。 */
+  private static void increment(Map<String, Long> counts, String key, long delta) {
+    counts.put(key, count(counts, key) + delta);
   }
   /** 未出现的状态返回零，避免将缺项当作统计异常。 */
   private static long count(Map<String, Long> counts, String key) {
     return counts.getOrDefault(key, 0L);
+  }
+
+  /** 取得聚合查询的包含性小时下界。 */
+  private static long hourFloor(long value) {
+    return value / HOUR_MS * HOUR_MS;
+  }
+
+  /** 将右开时间上界扩展到整小时；聚合SQL按 bucket_at 小于该值过滤。 */
+  private static long hourCeil(long value) {
+    long floor = hourFloor(value);
+    return value == floor ? value : floor + HOUR_MS;
   }
 }

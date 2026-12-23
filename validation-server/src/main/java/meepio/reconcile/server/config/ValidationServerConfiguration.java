@@ -34,6 +34,7 @@ import org.springframework.context.annotation.*;
   ObservabilityService.class,
   meepio.reconcile.server.service.WorkOperationsService.class,
   ManagedDesignService.class,
+  meepio.reconcile.server.statistics.StatisticsConfiguration.class,
   ValidationJsonConfiguration.class,
   meepio.reconcile.server.tenant.TenantServerConfiguration.class,
   RuleOperatorConfiguration.class,
