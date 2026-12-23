@@ -1,0 +1,68 @@
+docs/diagrams/results-1.mmd
+  h_3407f4a8b1f0e2 3,11
+docs/上报事件与联调.md
+  h_3407f4a8b1f0e2 134
+docs/业务系统接入指南.md
+  h_3407f4a8b1f0e2 355-356
+docs/低侵入数据采集.md
+  h_3407f4a8b1f0e2 186-187
+docs/可靠上报与问题处理路线.md
+  h_3407f4a8b1f0e2 13,77
+docs/对账结果与异常分析.md
+  h_3407f4a8b1f0e2 13,22,30,88-95,162
+validation-api/src/main/java/meepio/reconcile/api/model/ObservabilityModels.java
+  h_3407f4a8b1f0e2 139-188,211-212
+validation-console-vue/src/features/observability/Dashboard.vue
+  h_3407f4a8b1f0e2 23-26,71-121
+validation-console-vue/src/features/observability/types.ts
+  h_3407f4a8b1f0e2 118-136,149
+validation-console-vue/src/main/resources/vue-console-assets/assets/index-B0ynkJzo.js
+  h_3407f4a8b1f0e2 1-2
+validation-console-vue/src/main/resources/vue-console-assets/index.html
+  h_3407f4a8b1f0e2 7
+validation-console-vue/src/main/resources/vue-console-assets/public-assets.txt
+  h_3407f4a8b1f0e2 1
+validation-console-vue/src/main/resources/vue-console-assets/source-digests.json
+  h_3407f4a8b1f0e2 20,28
+validation-console-vue/tests/observability.test.ts
+  h_3407f4a8b1f0e2 95-106,222
+validation-console/src/main/resources/console-assets/docs/diagram-results-1-19692a2665a9.svg
+  h_3407f4a8b1f0e2 1,29-50,52-53,56-57,60-69,72-77,80-85,88-89,92-97,100-105,108-109,112-113,116-117,120-121,124-125,128-129,132-137
+validation-console/src/main/resources/console-assets/docs/low-intrusion.html
+  h_3407f4a8b1f0e2 121
+validation-console/src/main/resources/console-assets/docs/onboarding.html
+  h_3407f4a8b1f0e2 188
+validation-console/src/main/resources/console-assets/docs/reliability.html
+  h_3407f4a8b1f0e2 6,36
+validation-console/src/main/resources/console-assets/docs/reporting-contract.html
+  h_3407f4a8b1f0e2 83
+validation-console/src/main/resources/console-assets/docs/results.html
+  h_3407f4a8b1f0e2 5,8,10,18,50-51,78
+validation-console/src/main/resources/console-assets/public-assets.txt
+  h_3407f4a8b1f0e2 47
+validation-examples/src/test/java/meepio/reconcile/ComplexCollectionPlatformTest.java
+  h_3407f4a8b1f0e2 118-121
+validation-examples/src/test/java/meepio/reconcile/DesignerPlatformTest.java
+  h_3407f4a8b1f0e2 284-287
+validation-examples/src/test/java/meepio/reconcile/ManagedConfigTest.java
+  h_3407f4a8b1f0e2 490-493
+validation-examples/src/test/java/meepio/reconcile/ObservabilityTest.java
+  h_3407f4a8b1f0e2 150-221
+validation-server/src/main/java/meepio/reconcile/server/service/ObservabilityService.java
+  h_3407f4a8b1f0e2 23-24,137,179-247
+validation-store/src/main/java/meepio/reconcile/store/mapper/ObservabilityMapper.java
+  h_3407f4a8b1f0e2 18-25
+validation-store/src/main/resources/mapper/reconcile/ObservabilityMapper.xml
+  h_3407f4a8b1f0e2 52-74
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "60ce010a23fa4fbedf4af51486bafde390ab00f3",
+  "prompts": {},
+  "humans": {
+    "h_3407f4a8b1f0e2": {
+      "author": "linzixiang199141 <45085325+linzixiang199141@users.noreply.github.com>"
+    }
+  }
+}
