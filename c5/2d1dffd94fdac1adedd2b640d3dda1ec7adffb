@@ -1,0 +1,1286 @@
+docs/Python-Go注册发现.md
+  h_3407f4a8b1f0e2 143-144
+docs/ROCKETMQ接入.md
+  h_3407f4a8b1f0e2 5,58
+docs/SDK接入.md
+  h_3407f4a8b1f0e2 22,26,36,42,77,126
+docs/examples/limit-onboarding/HttpCollectionConfiguration.java
+  h_3407f4a8b1f0e2 3-5
+docs/examples/limit-onboarding/RocketMqCollectionConfiguration.java
+  h_3407f4a8b1f0e2 3-9
+docs/examples/limit-onboarding/collection-http.xml
+  h_3407f4a8b1f0e2 9,12,17
+docs/上报事件与联调.md
+  h_3407f4a8b1f0e2 99-102
+docs/业务系统接入指南.md
+  h_3407f4a8b1f0e2 59,101,127-129,153,193,213,254,282
+docs/代码包结构.md
+  h_3407f4a8b1f0e2 3,34-39,67-68,76
+docs/低侵入数据采集.md
+  h_3407f4a8b1f0e2 119
+docs/多协议接入与租户隔离.md
+  h_3407f4a8b1f0e2 85,118,121,125-126,129
+docs/存储设计.md
+  h_3407f4a8b1f0e2 302-306,308
+docs/对账结果与异常分析.md
+  h_3407f4a8b1f0e2 160
+docs/文件缓冲与异步补传.md
+  h_3407f4a8b1f0e2 167-170
+docs/本地MySQL运行.md
+  h_3407f4a8b1f0e2 32
+docs/模块能力介绍.md
+  h_3407f4a8b1f0e2 158
+docs/注册中心与直连接入.md
+  h_3407f4a8b1f0e2 185
+docs/监控平台接入.md
+  h_3407f4a8b1f0e2 157,159,432
+docs/简化接入与平台演进.md
+  h_3407f4a8b1f0e2 111,135,175,178
+docs/部署与运行.md
+  h_3407f4a8b1f0e2 33
+docs/验证结果.md
+  h_3407f4a8b1f0e2 32
+pom.xml
+  h_3407f4a8b1f0e2 4
+scripts/build-docs.py
+  h_3407f4a8b1f0e2 68
+scripts/run-example.sh
+  h_3407f4a8b1f0e2 6
+scripts/run-platform-example.sh
+  h_3407f4a8b1f0e2 6
+scripts/run-server.sh
+  h_3407f4a8b1f0e2 6
+scripts/run-single-example.sh
+  h_3407f4a8b1f0e2 6
+validation-api/pom.xml
+  h_3407f4a8b1f0e2 5
+validation-api/src/main/java/meepio/reconcile/api/exception/ProtocolException.java
+  h_3407f4a8b1f0e2 1
+validation-api/src/main/java/meepio/reconcile/api/exception/package-info.java
+  h_3407f4a8b1f0e2 4
+validation-api/src/main/java/meepio/reconcile/api/http/HttpJsonClient.java
+  h_3407f4a8b1f0e2 1,3-4
+validation-api/src/main/java/meepio/reconcile/api/http/HttpJsonServer.java
+  h_3407f4a8b1f0e2 1,4-5
+validation-api/src/main/java/meepio/reconcile/api/http/package-info.java
+  h_3407f4a8b1f0e2 4
+validation-api/src/main/java/meepio/reconcile/api/model/IsolationProfile.java
+  h_3407f4a8b1f0e2 1
+validation-api/src/main/java/meepio/reconcile/api/model/Models.java
+  h_3407f4a8b1f0e2 1
+validation-api/src/main/java/meepio/reconcile/api/model/NotificationModels.java
+  h_3407f4a8b1f0e2 1
+validation-api/src/main/java/meepio/reconcile/api/model/ObservabilityModels.java
+  h_3407f4a8b1f0e2 1,3
+validation-api/src/main/java/meepio/reconcile/api/model/WorkOperationsModels.java
+  h_3407f4a8b1f0e2 1
+validation-api/src/main/java/meepio/reconcile/api/model/package-info.java
+  h_3407f4a8b1f0e2 4
+validation-api/src/main/java/meepio/reconcile/api/security/Signatures.java
+  h_3407f4a8b1f0e2 1,3-4
+validation-api/src/main/java/meepio/reconcile/api/security/TenantContext.java
+  h_3407f4a8b1f0e2 1,3-4
+validation-api/src/main/java/meepio/reconcile/api/security/package-info.java
+  h_3407f4a8b1f0e2 4
+validation-api/src/main/java/meepio/reconcile/api/support/Json.java
+  h_3407f4a8b1f0e2 1
+validation-api/src/main/java/meepio/reconcile/api/support/package-info.java
+  h_3407f4a8b1f0e2 4
+validation-api/src/main/java/meepio/reconcile/api/transport/BatchEvidenceTransport.java
+  h_3407f4a8b1f0e2 1
+validation-api/src/main/java/meepio/reconcile/api/transport/EvidenceBatch.java
+  h_3407f4a8b1f0e2 1,3-4
+validation-api/src/main/java/meepio/reconcile/api/transport/EvidenceTransport.java
+  h_3407f4a8b1f0e2 1,3
+validation-api/src/main/java/meepio/reconcile/api/transport/ValidationGateway.java
+  h_3407f4a8b1f0e2 1,3
+validation-api/src/main/java/meepio/reconcile/api/transport/package-info.java
+  h_3407f4a8b1f0e2 4
+validation-console-vue/pom.xml
+  h_3407f4a8b1f0e2 3
+validation-console/pom.xml
+  h_3407f4a8b1f0e2 4
+validation-console/src/main/resources/console-assets/docs/cross-language-discovery.html
+  h_3407f4a8b1f0e2 94-95
+validation-console/src/main/resources/console-assets/docs/deployment.html
+  h_3407f4a8b1f0e2 16
+validation-console/src/main/resources/console-assets/docs/discovery.html
+  h_3407f4a8b1f0e2 123
+validation-console/src/main/resources/console-assets/docs/example-businessingressexamples-java.html
+  h_3407f4a8b1f0e2 2,4,26
+validation-console/src/main/resources/console-assets/docs/example-collection-http-xml.html
+  h_3407f4a8b1f0e2 10,13,18
+validation-console/src/main/resources/console-assets/docs/example-httpcollectionconfiguration-java.html
+  h_3407f4a8b1f0e2 4-6
+validation-console/src/main/resources/console-assets/docs/example-limit_go-go.html
+  h_3407f4a8b1f0e2 9
+validation-console/src/main/resources/console-assets/docs/example-limit_rpc_go-go.html
+  h_3407f4a8b1f0e2 9-10
+validation-console/src/main/resources/console-assets/docs/example-registry_rpc_go-go.html
+  h_3407f4a8b1f0e2 9-10
+validation-console/src/main/resources/console-assets/docs/example-rocketmqcollectionconfiguration-java.html
+  h_3407f4a8b1f0e2 4-10
+validation-console/src/main/resources/console-assets/docs/file-buffer.html
+  h_3407f4a8b1f0e2 90-93
+validation-console/src/main/resources/console-assets/docs/local-mysql.html
+  h_3407f4a8b1f0e2 21
+validation-console/src/main/resources/console-assets/docs/low-intrusion.html
+  h_3407f4a8b1f0e2 74
+validation-console/src/main/resources/console-assets/docs/module-boot.html
+  h_3407f4a8b1f0e2 12
+validation-console/src/main/resources/console-assets/docs/module-spring-example-collectionsetup.html
+  h_3407f4a8b1f0e2 4-6
+validation-console/src/main/resources/console-assets/docs/module-spring.html
+  h_3407f4a8b1f0e2 12,20-22,50,53,58,71
+validation-console/src/main/resources/console-assets/docs/modules.html
+  h_3407f4a8b1f0e2 72
+validation-console/src/main/resources/console-assets/docs/monitoring-otlp.html
+  h_3407f4a8b1f0e2 34
+validation-console/src/main/resources/console-assets/docs/monitoring-skywalking.html
+  h_3407f4a8b1f0e2 10
+validation-console/src/main/resources/console-assets/docs/monitoring.html
+  h_3407f4a8b1f0e2 102-103,231
+validation-console/src/main/resources/console-assets/docs/onboarding.html
+  h_3407f4a8b1f0e2 30,45,59-61,79,106,117,134
+validation-console/src/main/resources/console-assets/docs/packages.html
+  h_3407f4a8b1f0e2 3,10-15,23,27
+validation-console/src/main/resources/console-assets/docs/quick-onboarding.html
+  h_3407f4a8b1f0e2 66,86,102
+validation-console/src/main/resources/console-assets/docs/report-brpc-example-brpcreportingconfiguration.html
+  h_3407f4a8b1f0e2 4-10
+validation-console/src/main/resources/console-assets/docs/report-brpc.html
+  h_3407f4a8b1f0e2 10,15,23-29,74,101-103
+validation-console/src/main/resources/console-assets/docs/report-dubbo-example-dubboreportingconfiguration.html
+  h_3407f4a8b1f0e2 4-10
+validation-console/src/main/resources/console-assets/docs/report-dubbo.html
+  h_3407f4a8b1f0e2 10,15,23-29,74,101-103
+validation-console/src/main/resources/console-assets/docs/report-grpc-example-grpcreportingconfiguration.html
+  h_3407f4a8b1f0e2 4-10
+validation-console/src/main/resources/console-assets/docs/report-grpc.html
+  h_3407f4a8b1f0e2 10,15,23-29,74,101-103
+validation-console/src/main/resources/console-assets/docs/report-http-discovery-example-httpdiscoveryreportingconfiguration.html
+  h_3407f4a8b1f0e2 4-6
+validation-console/src/main/resources/console-assets/docs/report-http-discovery.html
+  h_3407f4a8b1f0e2 10,15,20,27-29,66-68
+validation-console/src/main/resources/console-assets/docs/report-http.html
+  h_3407f4a8b1f0e2 13,21-23,45-47,73-78
+validation-console/src/main/resources/console-assets/docs/report-openfeign.html
+  h_3407f4a8b1f0e2 10,15,99,119
+validation-console/src/main/resources/console-assets/docs/report-rocketmq.html
+  h_3407f4a8b1f0e2 10,19-25,67-69
+validation-console/src/main/resources/console-assets/docs/report-rpc.html
+  h_3407f4a8b1f0e2 13-20,32-34
+validation-console/src/main/resources/console-assets/docs/report-sofa-example-sofareportingconfiguration.html
+  h_3407f4a8b1f0e2 4-10
+validation-console/src/main/resources/console-assets/docs/report-sofa.html
+  h_3407f4a8b1f0e2 10,15,23-29,74,106-108
+validation-console/src/main/resources/console-assets/docs/report-tars-example-tarsreportingconfiguration.html
+  h_3407f4a8b1f0e2 4-10
+validation-console/src/main/resources/console-assets/docs/report-tars.html
+  h_3407f4a8b1f0e2 10,15,23-29,74,114-116
+validation-console/src/main/resources/console-assets/docs/report-thrift-example-thriftreportingconfiguration.html
+  h_3407f4a8b1f0e2 4-10
+validation-console/src/main/resources/console-assets/docs/report-thrift.html
+  h_3407f4a8b1f0e2 10,15,23-29,74,101-103
+validation-console/src/main/resources/console-assets/docs/reporting-contract.html
+  h_3407f4a8b1f0e2 67-70
+validation-console/src/main/resources/console-assets/docs/results.html
+  h_3407f4a8b1f0e2 79
+validation-console/src/main/resources/console-assets/docs/rocketmq.html
+  h_3407f4a8b1f0e2 4,39
+validation-console/src/main/resources/console-assets/docs/sdk-go-rpc.html
+  h_3407f4a8b1f0e2 5,10-11,13-14,21-22
+validation-console/src/main/resources/console-assets/docs/sdk-go.html
+  h_3407f4a8b1f0e2 6,9,11,13
+validation-console/src/main/resources/console-assets/docs/sdk.html
+  h_3407f4a8b1f0e2 9,11,17,23,48,78
+validation-console/src/main/resources/console-assets/docs/server-brpc.html
+  h_3407f4a8b1f0e2 14
+validation-console/src/main/resources/console-assets/docs/server-dubbo.html
+  h_3407f4a8b1f0e2 14
+validation-console/src/main/resources/console-assets/docs/server-grpc.html
+  h_3407f4a8b1f0e2 14
+validation-console/src/main/resources/console-assets/docs/server-http.html
+  h_3407f4a8b1f0e2 27
+validation-console/src/main/resources/console-assets/docs/server-rocketmq.html
+  h_3407f4a8b1f0e2 11
+validation-console/src/main/resources/console-assets/docs/server-sofa.html
+  h_3407f4a8b1f0e2 14
+validation-console/src/main/resources/console-assets/docs/server-tars.html
+  h_3407f4a8b1f0e2 14
+validation-console/src/main/resources/console-assets/docs/server-thrift.html
+  h_3407f4a8b1f0e2 14
+validation-console/src/main/resources/console-assets/docs/source-rocketmq.html
+  h_3407f4a8b1f0e2 33
+validation-console/src/main/resources/console-assets/docs/storage.html
+  h_3407f4a8b1f0e2 159
+validation-console/src/main/resources/console-assets/docs/transports-tenancy.html
+  h_3407f4a8b1f0e2 54,70,73,77-78,81
+validation-console/src/main/resources/console-assets/docs/verification-history.html
+  h_3407f4a8b1f0e2 9
+validation-contract/pom.xml
+  h_3407f4a8b1f0e2 4
+validation-designer/pom.xml
+  h_3407f4a8b1f0e2 3,7-8
+validation-designer/src/main/java/meepio/reconcile/designer/DesignService.java
+  h_3407f4a8b1f0e2 1,3,7-17
+validation-designer/src/main/java/meepio/reconcile/designer/RuleDraftValidator.java
+  h_3407f4a8b1f0e2 1,3,7-12
+validation-designer/src/main/java/meepio/reconcile/designer/model/DesignModels.java
+  h_3407f4a8b1f0e2 1,5-6,14,16-17
+validation-designer/src/main/java/meepio/reconcile/designer/model/package-info.java
+  h_3407f4a8b1f0e2 4
+validation-discovery-consul/pom.xml
+  h_3407f4a8b1f0e2 5,12
+validation-discovery-consul/src/main/java/meepio/reconcile/discovery/consul/ConsulRegistryProvider.java
+  h_3407f4a8b1f0e2 1,3,6-7
+validation-discovery-consul/src/main/resources/META-INF/services/meepio.reconcile.discovery.RegistryProvider
+  h_3407f4a8b1f0e2 1
+validation-discovery-consul/src/test/java/meepio/reconcile/discovery/consul/ConsulContractTest.java
+  h_3407f4a8b1f0e2 1,7-8,33
+validation-discovery-etcd/pom.xml
+  h_3407f4a8b1f0e2 5,12
+validation-discovery-etcd/src/main/java/meepio/reconcile/discovery/etcd/EtcdRegistryProvider.java
+  h_3407f4a8b1f0e2 1,3,6-7
+validation-discovery-etcd/src/main/resources/META-INF/services/meepio.reconcile.discovery.RegistryProvider
+  h_3407f4a8b1f0e2 1
+validation-discovery-etcd/src/test/java/meepio/reconcile/discovery/etcd/EtcdContractTest.java
+  h_3407f4a8b1f0e2 1,7-8,33
+validation-discovery-eureka/pom.xml
+  h_3407f4a8b1f0e2 5,12
+validation-discovery-eureka/src/main/java/meepio/reconcile/discovery/eureka/EurekaRegistryProvider.java
+  h_3407f4a8b1f0e2 1,3,6-7
+validation-discovery-eureka/src/main/resources/META-INF/services/meepio.reconcile.discovery.RegistryProvider
+  h_3407f4a8b1f0e2 1
+validation-discovery-eureka/src/test/java/meepio/reconcile/discovery/eureka/EurekaContractTest.java
+  h_3407f4a8b1f0e2 1,7-8,33
+validation-discovery-nacos/pom.xml
+  h_3407f4a8b1f0e2 5,12
+validation-discovery-nacos/src/main/java/meepio/reconcile/discovery/nacos/NacosRegistryProvider.java
+  h_3407f4a8b1f0e2 1,6-7
+validation-discovery-nacos/src/main/resources/META-INF/services/meepio.reconcile.discovery.RegistryProvider
+  h_3407f4a8b1f0e2 1
+validation-discovery-nacos/src/test/java/meepio/reconcile/discovery/nacos/NacosRegistryTest.java
+  h_3407f4a8b1f0e2 1,7
+validation-discovery-sofa/pom.xml
+  h_3407f4a8b1f0e2 5
+validation-discovery-sofa/src/main/java/meepio/reconcile/discovery/sofa/package-info.java
+  h_3407f4a8b1f0e2 2
+validation-discovery-spring/pom.xml
+  h_3407f4a8b1f0e2 5,12,26
+validation-discovery-spring/src/main/java/meepio/reconcile/discovery/spring/DiscoveryBindings.java
+  h_3407f4a8b1f0e2 1,3
+validation-discovery-spring/src/main/java/meepio/reconcile/discovery/spring/IngressRegistration.java
+  h_3407f4a8b1f0e2 1,3
+validation-discovery-spring/src/test/java/meepio/reconcile/discovery/spring/RegistrationLifecycleTest.java
+  h_3407f4a8b1f0e2 1,6
+validation-discovery-zookeeper/pom.xml
+  h_3407f4a8b1f0e2 5,12
+validation-discovery-zookeeper/src/main/java/meepio/reconcile/discovery/zookeeper/ZookeeperRegistryProvider.java
+  h_3407f4a8b1f0e2 1,3-4
+validation-discovery-zookeeper/src/main/resources/META-INF/services/meepio.reconcile.discovery.RegistryProvider
+  h_3407f4a8b1f0e2 1
+validation-discovery-zookeeper/src/test/java/meepio/reconcile/discovery/zookeeper/ZookeeperRegistryTest.java
+  h_3407f4a8b1f0e2 1,5
+validation-discovery/pom.xml
+  h_3407f4a8b1f0e2 5,12
+validation-discovery/src/main/java/meepio/reconcile/discovery/DiscoveryMode.java
+  h_3407f4a8b1f0e2 1
+validation-discovery/src/main/java/meepio/reconcile/discovery/DiscoveryOptions.java
+  h_3407f4a8b1f0e2 1
+validation-discovery/src/main/java/meepio/reconcile/discovery/DiscoverySupport.java
+  h_3407f4a8b1f0e2 1
+validation-discovery/src/main/java/meepio/reconcile/discovery/InstanceDirectory.java
+  h_3407f4a8b1f0e2 1
+validation-discovery/src/main/java/meepio/reconcile/discovery/Registries.java
+  h_3407f4a8b1f0e2 1
+validation-discovery/src/main/java/meepio/reconcile/discovery/RegistryClient.java
+  h_3407f4a8b1f0e2 1
+validation-discovery/src/main/java/meepio/reconcile/discovery/RegistryHttp.java
+  h_3407f4a8b1f0e2 1,4,57
+validation-discovery/src/main/java/meepio/reconcile/discovery/RegistryProvider.java
+  h_3407f4a8b1f0e2 1
+validation-discovery/src/main/java/meepio/reconcile/discovery/RegistryType.java
+  h_3407f4a8b1f0e2 1
+validation-discovery/src/main/java/meepio/reconcile/discovery/ServiceInstance.java
+  h_3407f4a8b1f0e2 1
+validation-discovery/src/main/java/meepio/reconcile/discovery/ServiceRegistration.java
+  h_3407f4a8b1f0e2 1
+validation-discovery/src/main/java/meepio/reconcile/discovery/TransportProtocol.java
+  h_3407f4a8b1f0e2 1
+validation-discovery/src/main/java/meepio/reconcile/discovery/package-info.java
+  h_3407f4a8b1f0e2 2
+validation-discovery/src/test/java/meepio/reconcile/discovery/DiscoveryTest.java
+  h_3407f4a8b1f0e2 1
+validation-engine/pom.xml
+  h_3407f4a8b1f0e2 5,12,17
+validation-engine/src/main/java/meepio/reconcile/engine/RuleEngine.java
+  h_3407f4a8b1f0e2 1,3-7,21,24
+validation-engine/src/main/java/meepio/reconcile/engine/RuleEvaluation.java
+  h_3407f4a8b1f0e2 1,4-6
+validation-engine/src/main/java/meepio/reconcile/engine/executor/BuiltinRules.java
+  h_3407f4a8b1f0e2 1,5-8
+validation-engine/src/main/java/meepio/reconcile/engine/executor/ConfiguredRuleExecutor.java
+  h_3407f4a8b1f0e2 1,3-14
+validation-engine/src/main/java/meepio/reconcile/engine/executor/package-info.java
+  h_3407f4a8b1f0e2 4
+validation-engine/src/main/java/meepio/reconcile/engine/mode/AggregateCompareHandler.java
+  h_3407f4a8b1f0e2 1,5-6
+validation-engine/src/main/java/meepio/reconcile/engine/mode/AssertionHandler.java
+  h_3407f4a8b1f0e2 1,5-6
+validation-engine/src/main/java/meepio/reconcile/engine/mode/CompletenessHandler.java
+  h_3407f4a8b1f0e2 1,5-6
+validation-engine/src/main/java/meepio/reconcile/engine/mode/FieldCompareHandler.java
+  h_3407f4a8b1f0e2 1,5-6
+validation-engine/src/main/java/meepio/reconcile/engine/mode/RuleModeHandler.java
+  h_3407f4a8b1f0e2 1,4-5
+validation-engine/src/main/java/meepio/reconcile/engine/model/ValidationContext.java
+  h_3407f4a8b1f0e2 1,4
+validation-engine/src/main/java/meepio/reconcile/engine/model/package-info.java
+  h_3407f4a8b1f0e2 4
+validation-engine/src/main/java/meepio/reconcile/engine/script/LuaProcessExecutor.java
+  h_3407f4a8b1f0e2 1,3-5
+validation-engine/src/main/java/meepio/reconcile/engine/script/LuaWorkerMain.java
+  h_3407f4a8b1f0e2 1,4-5
+validation-engine/src/main/java/meepio/reconcile/engine/script/package-info.java
+  h_3407f4a8b1f0e2 4
+validation-engine/src/main/java/meepio/reconcile/engine/spi/EvidenceProvider.java
+  h_3407f4a8b1f0e2 1,4
+validation-engine/src/main/java/meepio/reconcile/engine/spi/RuleExecutor.java
+  h_3407f4a8b1f0e2 1,3
+validation-engine/src/main/java/meepio/reconcile/engine/spi/RuleValidator.java
+  h_3407f4a8b1f0e2 1,3-4
+validation-engine/src/main/java/meepio/reconcile/engine/spi/package-info.java
+  h_3407f4a8b1f0e2 4
+validation-examples/pom.xml
+  h_3407f4a8b1f0e2 5,11-13,16,20,25,31,36,41
+validation-examples/src/main/java/meepio/reconcile/examples/BusinessIngressExamples.java
+  h_3407f4a8b1f0e2 1,3
+validation-examples/src/main/java/meepio/reconcile/examples/PlatformRulesExample.java
+  h_3407f4a8b1f0e2 1,4-15
+validation-examples/src/main/java/meepio/reconcile/examples/PlatformSingleRulesExample.java
+  h_3407f4a8b1f0e2 1,3-14
+validation-examples/src/test/java/meepio/reconcile/BootCollectionTest.java
+  h_3407f4a8b1f0e2 1,5-15,77,80-82
+validation-examples/src/test/java/meepio/reconcile/BuiltinRulesTest.java
+  h_3407f4a8b1f0e2 1,6-9
+validation-examples/src/test/java/meepio/reconcile/BusinessMetricsTest.java
+  h_3407f4a8b1f0e2 1,3,6-11,288
+validation-examples/src/test/java/meepio/reconcile/CollectionAndRulesTest.java
+  h_3407f4a8b1f0e2 1,7-25
+validation-examples/src/test/java/meepio/reconcile/CollectionIsolationTest.java
+  h_3407f4a8b1f0e2 1,6-20
+validation-examples/src/test/java/meepio/reconcile/ComplexCollectionPlatformTest.java
+  h_3407f4a8b1f0e2 1,7-17
+validation-examples/src/test/java/meepio/reconcile/ContextPropagationTest.java
+  h_3407f4a8b1f0e2 1,5-13
+validation-examples/src/test/java/meepio/reconcile/CrossLanguageContractTest.java
+  h_3407f4a8b1f0e2 1,6-13,112
+validation-examples/src/test/java/meepio/reconcile/CrossLanguageDiscoveryIT.java
+  h_3407f4a8b1f0e2 1
+validation-examples/src/test/java/meepio/reconcile/CrossLanguageRpcIT.java
+  h_3407f4a8b1f0e2 1
+validation-examples/src/test/java/meepio/reconcile/DesignerPlatformTest.java
+  h_3407f4a8b1f0e2 1,7-25,235
+validation-examples/src/test/java/meepio/reconcile/FileBufferTest.java
+  h_3407f4a8b1f0e2 1,5-10,214,537-538,543-544,547-548,550-551,642-643
+validation-examples/src/test/java/meepio/reconcile/FlatStorageTest.java
+  h_3407f4a8b1f0e2 1,6-12
+validation-examples/src/test/java/meepio/reconcile/LifecycleTest.java
+  h_3407f4a8b1f0e2 1,5-17,338
+validation-examples/src/test/java/meepio/reconcile/ManagedConfigTest.java
+  h_3407f4a8b1f0e2 1,6-23,145-147,162,167,175-177
+validation-examples/src/test/java/meepio/reconcile/MonitoringBackendTest.java
+  h_3407f4a8b1f0e2 1,6-9,63
+validation-examples/src/test/java/meepio/reconcile/MonitoringHttpTest.java
+  h_3407f4a8b1f0e2 1,5-8,74-75,77
+validation-examples/src/test/java/meepio/reconcile/MonitoringPushTest.java
+  h_3407f4a8b1f0e2 1,5
+validation-examples/src/test/java/meepio/reconcile/NotificationTest.java
+  h_3407f4a8b1f0e2 1,5-17,229,231-232,457,551,570-571,584,586,589
+validation-examples/src/test/java/meepio/reconcile/ObservabilityTest.java
+  h_3407f4a8b1f0e2 1,6-16,341-342,350
+validation-examples/src/test/java/meepio/reconcile/OperatorModuleCompatibilityTest.java
+  h_3407f4a8b1f0e2 1,7-8
+validation-examples/src/test/java/meepio/reconcile/OtlpPrometheusIntegrationTest.java
+  h_3407f4a8b1f0e2 1,6-7
+validation-examples/src/test/java/meepio/reconcile/PlatformMonitoringTest.java
+  h_3407f4a8b1f0e2 1,5-13,123
+validation-examples/src/test/java/meepio/reconcile/PlatformSingleRulesTest.java
+  h_3407f4a8b1f0e2 1,5-9
+validation-examples/src/test/java/meepio/reconcile/PlatformTest.java
+  h_3407f4a8b1f0e2 1,5-18
+validation-examples/src/test/java/meepio/reconcile/QueryContractTest.java
+  h_3407f4a8b1f0e2 1,6-11
+validation-examples/src/test/java/meepio/reconcile/QuickOnboardingTest.java
+  h_3407f4a8b1f0e2 1,6-10
+validation-examples/src/test/java/meepio/reconcile/ReconcileClientTest.java
+  h_3407f4a8b1f0e2 1,5-10
+validation-examples/src/test/java/meepio/reconcile/RegistryTestIngress.java
+  h_3407f4a8b1f0e2 1,4-6
+validation-examples/src/test/java/meepio/reconcile/RpcTestIngress.java
+  h_3407f4a8b1f0e2 1,3-5
+validation-examples/src/test/java/meepio/reconcile/RuleOperatorTest.java
+  h_3407f4a8b1f0e2 1,7-23
+validation-examples/src/test/java/meepio/reconcile/SourcePlatformTest.java
+  h_3407f4a8b1f0e2 1,5-10
+validation-examples/src/test/java/meepio/reconcile/SpringIntegrationTest.java
+  h_3407f4a8b1f0e2 1,5-16,107
+validation-examples/src/test/java/meepio/reconcile/SpringMvcContractTest.java
+  h_3407f4a8b1f0e2 1,8-11
+validation-examples/src/test/java/meepio/reconcile/TenantHttpTest.java
+  h_3407f4a8b1f0e2 1,5-11,72-73,84-86,88,98
+validation-examples/src/test/java/meepio/reconcile/TenantIsolationTest.java
+  h_3407f4a8b1f0e2 1,5-14,145-146,148-149
+validation-examples/src/test/java/meepio/reconcile/WorkOperationsTest.java
+  h_3407f4a8b1f0e2 1,6-17,247
+validation-examples/src/test/java/meepio/reconcile/WorkSchedulingTest.java
+  h_3407f4a8b1f0e2 1,5-12,296,301
+validation-examples/src/test/java/meepio/reconcile/remotecompat/LimitAcceptanceService.java
+  h_3407f4a8b1f0e2 1,3-4
+validation-examples/src/test/java/meepio/reconcile/remotecompat/LimitDecisionValidator.java
+  h_3407f4a8b1f0e2 1,3-6
+validation-examples/src/test/java/meepio/reconcile/remotecompat/LimitExample.java
+  h_3407f4a8b1f0e2 1,3-9
+validation-examples/src/test/java/meepio/reconcile/remotecompat/WorkerApplication.java
+  h_3407f4a8b1f0e2 1
+validation-monitoring-api/pom.xml
+  h_3407f4a8b1f0e2 4
+validation-monitoring-api/src/main/java/meepio/reconcile/monitoring/MonitoringBackends.java
+  h_3407f4a8b1f0e2 1,4
+validation-monitoring-api/src/main/java/meepio/reconcile/monitoring/package-info.java
+  h_3407f4a8b1f0e2 2
+validation-monitoring-api/src/main/java/meepio/reconcile/monitoring/spi/MonitoringBackend.java
+  h_3407f4a8b1f0e2 1
+validation-monitoring-api/src/main/java/meepio/reconcile/monitoring/spi/MonitoringBackendFactory.java
+  h_3407f4a8b1f0e2 1
+validation-monitoring-otlp/README.md
+  h_3407f4a8b1f0e2 46
+validation-monitoring-otlp/pom.xml
+  h_3407f4a8b1f0e2 4,7
+validation-monitoring-otlp/src/main/java/meepio/reconcile/monitoring/otlp/OtlpBackendFactory.java
+  h_3407f4a8b1f0e2 1,13
+validation-monitoring-otlp/src/main/resources/META-INF/services/meepio.reconcile.monitoring.spi.MonitoringBackendFactory
+  h_3407f4a8b1f0e2 1
+validation-monitoring-otlp/src/test/java/meepio/reconcile/monitoring/otlp/OtlpBackendTest.java
+  h_3407f4a8b1f0e2 1,9
+validation-monitoring-prometheus/pom.xml
+  h_3407f4a8b1f0e2 4,6
+validation-monitoring-prometheus/src/main/java/meepio/reconcile/monitoring/prometheus/PrometheusBackendFactory.java
+  h_3407f4a8b1f0e2 1,4
+validation-monitoring-prometheus/src/main/java/meepio/reconcile/monitoring/prometheus/package-info.java
+  h_3407f4a8b1f0e2 2
+validation-monitoring-prometheus/src/main/resources/META-INF/services/meepio.reconcile.monitoring.spi.MonitoringBackendFactory
+  h_3407f4a8b1f0e2 1
+validation-monitoring-skywalking/README.md
+  h_3407f4a8b1f0e2 16
+validation-monitoring-skywalking/pom.xml
+  h_3407f4a8b1f0e2 4,6
+validation-monitoring-skywalking/src/main/java/meepio/reconcile/monitoring/skywalking/SkyWalkingBackendFactory.java
+  h_3407f4a8b1f0e2 1,4
+validation-monitoring-skywalking/src/main/java/meepio/reconcile/monitoring/skywalking/package-info.java
+  h_3407f4a8b1f0e2 2
+validation-monitoring-skywalking/src/main/resources/META-INF/services/meepio.reconcile.monitoring.spi.MonitoringBackendFactory
+  h_3407f4a8b1f0e2 1
+validation-monitoring-skywalking/src/test/java/meepio/reconcile/monitoring/skywalking/SkyWalkingAgentProbe.java
+  h_3407f4a8b1f0e2 1,5
+validation-rule-operators/pom.xml
+  h_3407f4a8b1f0e2 5
+validation-rule-operators/src/main/java/meepio/reconcile/engine/operator/AggregateOperator.java
+  h_3407f4a8b1f0e2 1
+validation-rule-operators/src/main/java/meepio/reconcile/engine/operator/BuiltinAggregates.java
+  h_3407f4a8b1f0e2 1,3
+validation-rule-operators/src/main/java/meepio/reconcile/engine/operator/BuiltinComparisons.java
+  h_3407f4a8b1f0e2 1,3
+validation-rule-operators/src/main/java/meepio/reconcile/engine/operator/BuiltinExpressions.java
+  h_3407f4a8b1f0e2 1,3
+validation-rule-operators/src/main/java/meepio/reconcile/engine/operator/BuiltinOperatorCode.java
+  h_3407f4a8b1f0e2 1
+validation-rule-operators/src/main/java/meepio/reconcile/engine/operator/BuiltinOperatorDefinitions.java
+  h_3407f4a8b1f0e2 1,3-4
+validation-rule-operators/src/main/java/meepio/reconcile/engine/operator/BuiltinTransformers.java
+  h_3407f4a8b1f0e2 1
+validation-rule-operators/src/main/java/meepio/reconcile/engine/operator/ComparisonOperator.java
+  h_3407f4a8b1f0e2 1
+validation-rule-operators/src/main/java/meepio/reconcile/engine/operator/ExpressionOperator.java
+  h_3407f4a8b1f0e2 1
+validation-rule-operators/src/main/java/meepio/reconcile/engine/operator/MissingRuleInputException.java
+  h_3407f4a8b1f0e2 1
+validation-rule-operators/src/main/java/meepio/reconcile/engine/operator/OperatorDefinition.java
+  h_3407f4a8b1f0e2 1
+validation-rule-operators/src/main/java/meepio/reconcile/engine/operator/OperatorParameter.java
+  h_3407f4a8b1f0e2 1
+validation-rule-operators/src/main/java/meepio/reconcile/engine/operator/RuleOperatorRegistry.java
+  h_3407f4a8b1f0e2 1
+validation-rule-operators/src/main/java/meepio/reconcile/engine/operator/RuleValues.java
+  h_3407f4a8b1f0e2 1
+validation-rule-operators/src/main/java/meepio/reconcile/engine/operator/ScalarKeyDigest.java
+  h_3407f4a8b1f0e2 1
+validation-rule-operators/src/main/java/meepio/reconcile/engine/operator/ValueResolver.java
+  h_3407f4a8b1f0e2 1
+validation-rule-operators/src/main/java/meepio/reconcile/engine/operator/ValueTransformer.java
+  h_3407f4a8b1f0e2 1
+validation-rule-operators/src/test/java/meepio/reconcile/engine/operator/ComplexValueResolverTest.java
+  h_3407f4a8b1f0e2 1
+validation-rule-operators/src/test/java/meepio/reconcile/engine/operator/OperatorCatalogTest.java
+  h_3407f4a8b1f0e2 1
+validation-rule-operators/src/test/java/meepio/reconcile/engine/operator/StandaloneOperatorsTest.java
+  h_3407f4a8b1f0e2 1,23,28
+validation-sdk-go/README.md
+  h_3407f4a8b1f0e2 9,16,18,24
+validation-sdk-go/batch.go
+  h_3407f4a8b1f0e2 5
+validation-sdk-go/collector.go
+  h_3407f4a8b1f0e2 10
+validation-sdk-go/correlation.go
+  h_3407f4a8b1f0e2 7
+validation-sdk-go/docs/examples/limit_go.go
+  h_3407f4a8b1f0e2 8
+validation-sdk-go/event.go
+  h_3407f4a8b1f0e2 8
+validation-sdk-go/file_buffer.go
+  h_3407f4a8b1f0e2 13
+validation-sdk-go/go.mod
+  h_3407f4a8b1f0e2 1
+validation-sdk-go/httpcapture/middleware.go
+  h_3407f4a8b1f0e2 9-10
+validation-sdk-go/httpcapture/middleware_test.go
+  h_3407f4a8b1f0e2 9
+validation-sdk-go/internal/javabridge/main.go
+  h_3407f4a8b1f0e2 10
+validation-sdk-go/sdk_test.go
+  h_3407f4a8b1f0e2 11
+validation-sdk-go/transport.go
+  h_3407f4a8b1f0e2 9
+validation-sdk/README.md
+  h_3407f4a8b1f0e2 23,36-38,67-69,107-112
+validation-sdk/pom.xml
+  h_3407f4a8b1f0e2 5,17
+validation-sdk/src/main/java/meepio/reconcile/sdk/buffer/FileBufferOptions.java
+  h_3407f4a8b1f0e2 1
+validation-sdk/src/main/java/meepio/reconcile/sdk/buffer/FileEvidenceBuffer.java
+  h_3407f4a8b1f0e2 1,3-5
+validation-sdk/src/main/java/meepio/reconcile/sdk/buffer/package-info.java
+  h_3407f4a8b1f0e2 2
+validation-sdk/src/main/java/meepio/reconcile/sdk/capture/AsyncEvidencePublisher.java
+  h_3407f4a8b1f0e2 1,3-10
+validation-sdk/src/main/java/meepio/reconcile/sdk/capture/BoundedSnapshot.java
+  h_3407f4a8b1f0e2 1
+validation-sdk/src/main/java/meepio/reconcile/sdk/capture/CaptureBinding.java
+  h_3407f4a8b1f0e2 1
+validation-sdk/src/main/java/meepio/reconcile/sdk/capture/Collector.java
+  h_3407f4a8b1f0e2 1,5-9
+validation-sdk/src/main/java/meepio/reconcile/sdk/capture/DeliveryMetrics.java
+  h_3407f4a8b1f0e2 1
+validation-sdk/src/main/java/meepio/reconcile/sdk/capture/DeliveryOptions.java
+  h_3407f4a8b1f0e2 1,3
+validation-sdk/src/main/java/meepio/reconcile/sdk/capture/TrafficPolicy.java
+  h_3407f4a8b1f0e2 1,3
+validation-sdk/src/main/java/meepio/reconcile/sdk/capture/package-info.java
+  h_3407f4a8b1f0e2 4
+validation-sdk/src/main/java/meepio/reconcile/sdk/client/ReconcileClient.java
+  h_3407f4a8b1f0e2 1,3-9
+validation-sdk/src/main/java/meepio/reconcile/sdk/context/ContextAwareExecutor.java
+  h_3407f4a8b1f0e2 1
+validation-sdk/src/main/java/meepio/reconcile/sdk/context/ContextCarrier.java
+  h_3407f4a8b1f0e2 1
+validation-sdk/src/main/java/meepio/reconcile/sdk/context/ContextPropagation.java
+  h_3407f4a8b1f0e2 1,3
+validation-sdk/src/main/java/meepio/reconcile/sdk/context/ContextTransportAdapter.java
+  h_3407f4a8b1f0e2 1
+validation-sdk/src/main/java/meepio/reconcile/sdk/context/CorrelationContext.java
+  h_3407f4a8b1f0e2 1
+validation-sdk/src/main/java/meepio/reconcile/sdk/context/CorrelationScope.java
+  h_3407f4a8b1f0e2 1
+validation-sdk/src/main/java/meepio/reconcile/sdk/context/PropagationMetrics.java
+  h_3407f4a8b1f0e2 1
+validation-sdk/src/main/java/meepio/reconcile/sdk/context/PropagationOptions.java
+  h_3407f4a8b1f0e2 1
+validation-sdk/src/main/java/meepio/reconcile/sdk/context/package-info.java
+  h_3407f4a8b1f0e2 4
+validation-sdk/src/main/java/meepio/reconcile/sdk/key/ReconcileKeyResolver.java
+  h_3407f4a8b1f0e2 1,4
+validation-sdk/src/main/java/meepio/reconcile/sdk/key/RuleKeyResolver.java
+  h_3407f4a8b1f0e2 1,5-6
+validation-sdk/src/main/java/meepio/reconcile/sdk/key/package-info.java
+  h_3407f4a8b1f0e2 4
+validation-sdk/src/main/java/meepio/reconcile/sdk/transport/FallbackEvidenceTransport.java
+  h_3407f4a8b1f0e2 1,3-7
+validation-sdk/src/main/java/meepio/reconcile/sdk/transport/GatewayEvidenceTransport.java
+  h_3407f4a8b1f0e2 1,3-5
+validation-sdk/src/main/java/meepio/reconcile/sdk/transport/HttpEvidenceTransport.java
+  h_3407f4a8b1f0e2 1,3-6
+validation-sdk/src/main/java/meepio/reconcile/sdk/transport/RoutingEvidenceTransport.java
+  h_3407f4a8b1f0e2 1,3-5
+validation-sdk/src/main/java/meepio/reconcile/sdk/transport/package-info.java
+  h_3407f4a8b1f0e2 4
+validation-server-distribution/pom.xml
+  h_3407f4a8b1f0e2 7,18,42,47,59,71,83,95,107,119,137
+validation-server-distribution/src/main/java/meepio/reconcile/distribution/NativeDiscoveryDefaults.java
+  h_3407f4a8b1f0e2 1
+validation-server-distribution/src/main/resources/META-INF/spring.factories
+  h_3407f4a8b1f0e2 1
+validation-server-distribution/src/test/java/meepio/reconcile/distribution/DistributionTest.java
+  h_3407f4a8b1f0e2 1,5,64,87-88,148
+validation-server-distribution/src/test/java/meepio/reconcile/distribution/SpringCloudRegistrationTest.java
+  h_3407f4a8b1f0e2 1,9-10
+validation-server/README.md
+  h_3407f4a8b1f0e2 36
+validation-server/pom.xml
+  h_3407f4a8b1f0e2 5,12-14,16,24,26,31,36,47,52,57,73,83
+validation-server/src/main/java/meepio/reconcile/server/ServerApplication.java
+  h_3407f4a8b1f0e2 1,3-9,20-21,23,25,29
+validation-server/src/main/java/meepio/reconcile/server/ServerMain.java
+  h_3407f4a8b1f0e2 1
+validation-server/src/main/java/meepio/reconcile/server/config/HttpDiscoveryConfiguration.java
+  h_3407f4a8b1f0e2 1,3-4
+validation-server/src/main/java/meepio/reconcile/server/config/RuleOperatorConfiguration.java
+  h_3407f4a8b1f0e2 1,3-8
+validation-server/src/main/java/meepio/reconcile/server/config/SpringCloudHttpRegistrationConfiguration.java
+  h_3407f4a8b1f0e2 1
+validation-server/src/main/java/meepio/reconcile/server/config/ValidationServerConfiguration.java
+  h_3407f4a8b1f0e2 1,4-17,27,30,32,35,37,65-66,83,99,129
+validation-server/src/main/java/meepio/reconcile/server/config/ValidationServerProperties.java
+  h_3407f4a8b1f0e2 1,3,11-12,14,18,65-66
+validation-server/src/main/java/meepio/reconcile/server/config/package-info.java
+  h_3407f4a8b1f0e2 4
+validation-server/src/main/java/meepio/reconcile/server/controller/ConsoleController.java
+  h_3407f4a8b1f0e2 1,3
+validation-server/src/main/java/meepio/reconcile/server/controller/ContractController.java
+  h_3407f4a8b1f0e2 1
+validation-server/src/main/java/meepio/reconcile/server/controller/DesignerController.java
+  h_3407f4a8b1f0e2 1,3-12,126
+validation-server/src/main/java/meepio/reconcile/server/controller/NotificationController.java
+  h_3407f4a8b1f0e2 1,3-5
+validation-server/src/main/java/meepio/reconcile/server/controller/ObservabilityController.java
+  h_3407f4a8b1f0e2 1,3-6
+validation-server/src/main/java/meepio/reconcile/server/controller/OperatorCatalogController.java
+  h_3407f4a8b1f0e2 1,3-6
+validation-server/src/main/java/meepio/reconcile/server/controller/ValidationController.java
+  h_3407f4a8b1f0e2 1,3-6,47,49
+validation-server/src/main/java/meepio/reconcile/server/controller/VueConsoleController.java
+  h_3407f4a8b1f0e2 1,3
+validation-server/src/main/java/meepio/reconcile/server/controller/WorkOperationsController.java
+  h_3407f4a8b1f0e2 1,3-6
+validation-server/src/main/java/meepio/reconcile/server/controller/package-info.java
+  h_3407f4a8b1f0e2 4
+validation-server/src/main/java/meepio/reconcile/server/gateway/PlatformGateway.java
+  h_3407f4a8b1f0e2 1,3-6
+validation-server/src/main/java/meepio/reconcile/server/gateway/PlatformHttpServer.java
+  h_3407f4a8b1f0e2 1,3-7,34
+validation-server/src/main/java/meepio/reconcile/server/gateway/package-info.java
+  h_3407f4a8b1f0e2 4
+validation-server/src/main/java/meepio/reconcile/server/lifecycle/DeadlineCompensator.java
+  h_3407f4a8b1f0e2 1,3,5-10
+validation-server/src/main/java/meepio/reconcile/server/lifecycle/LifecycleConfiguration.java
+  h_3407f4a8b1f0e2 1,3-8,89,94
+validation-server/src/main/java/meepio/reconcile/server/lifecycle/LifecycleProperties.java
+  h_3407f4a8b1f0e2 1
+validation-server/src/main/java/meepio/reconcile/server/lifecycle/LifecycleService.java
+  h_3407f4a8b1f0e2 1,3,5-11
+validation-server/src/main/java/meepio/reconcile/server/model/ManagedDesignModels.java
+  h_3407f4a8b1f0e2 1,4-5
+validation-server/src/main/java/meepio/reconcile/server/model/package-info.java
+  h_3407f4a8b1f0e2 4
+validation-server/src/main/java/meepio/reconcile/server/monitoring/BusinessMetrics.java
+  h_3407f4a8b1f0e2 1,6
+validation-server/src/main/java/meepio/reconcile/server/monitoring/MonitoringProperties.java
+  h_3407f4a8b1f0e2 1
+validation-server/src/main/java/meepio/reconcile/server/monitoring/MonitoringPushProperties.java
+  h_3407f4a8b1f0e2 1
+validation-server/src/main/java/meepio/reconcile/server/monitoring/PlatformMetrics.java
+  h_3407f4a8b1f0e2 1,7-10
+validation-server/src/main/java/meepio/reconcile/server/monitoring/PlatformMonitoringConfiguration.java
+  h_3407f4a8b1f0e2 1,20-21
+validation-server/src/main/java/meepio/reconcile/server/monitoring/PrometheusMetricsFilter.java
+  h_3407f4a8b1f0e2 1
+validation-server/src/main/java/meepio/reconcile/server/monitoring/package-info.java
+  h_3407f4a8b1f0e2 2
+validation-server/src/main/java/meepio/reconcile/server/notification/NotificationChannel.java
+  h_3407f4a8b1f0e2 1,3
+validation-server/src/main/java/meepio/reconcile/server/notification/NotificationConfiguration.java
+  h_3407f4a8b1f0e2 1,3-6
+validation-server/src/main/java/meepio/reconcile/server/notification/NotificationDeliveryException.java
+  h_3407f4a8b1f0e2 1
+validation-server/src/main/java/meepio/reconcile/server/notification/NotificationProperties.java
+  h_3407f4a8b1f0e2 1
+validation-server/src/main/java/meepio/reconcile/server/notification/NotificationRegistry.java
+  h_3407f4a8b1f0e2 1,3-4,55
+validation-server/src/main/java/meepio/reconcile/server/notification/NotificationService.java
+  h_3407f4a8b1f0e2 1,3-9,25,34,59
+validation-server/src/main/java/meepio/reconcile/server/notification/NotificationWorker.java
+  h_3407f4a8b1f0e2 1,3-10
+validation-server/src/main/java/meepio/reconcile/server/notification/WebhookNotificationChannel.java
+  h_3407f4a8b1f0e2 1,3-4
+validation-server/src/main/java/meepio/reconcile/server/schedule/BoundedWorkLane.java
+  h_3407f4a8b1f0e2 1,3-4
+validation-server/src/main/java/meepio/reconcile/server/schedule/PlatformScheduleTransport.java
+  h_3407f4a8b1f0e2 1
+validation-server/src/main/java/meepio/reconcile/server/schedule/PlatformWorker.java
+  h_3407f4a8b1f0e2 1,3-11,110,117,125,134,143,359-360,399,409-410
+validation-server/src/main/java/meepio/reconcile/server/schedule/RpcTaskDispatcher.java
+  h_3407f4a8b1f0e2 1,3-5
+validation-server/src/main/java/meepio/reconcile/server/schedule/ScheduledWork.java
+  h_3407f4a8b1f0e2 1
+validation-server/src/main/java/meepio/reconcile/server/schedule/SchedulingMode.java
+  h_3407f4a8b1f0e2 1
+validation-server/src/main/java/meepio/reconcile/server/schedule/TaskDispatcher.java
+  h_3407f4a8b1f0e2 1,3
+validation-server/src/main/java/meepio/reconcile/server/schedule/WorkRetryPolicy.java
+  h_3407f4a8b1f0e2 1
+validation-server/src/main/java/meepio/reconcile/server/schedule/WorkSchedulingOptions.java
+  h_3407f4a8b1f0e2 1,3
+validation-server/src/main/java/meepio/reconcile/server/schedule/package-info.java
+  h_3407f4a8b1f0e2 4
+validation-server/src/main/java/meepio/reconcile/server/service/ManagedDesignService.java
+  h_3407f4a8b1f0e2 1,5-12,374,417
+validation-server/src/main/java/meepio/reconcile/server/service/ManagedDesignStore.java
+  h_3407f4a8b1f0e2 1,5-12,173
+validation-server/src/main/java/meepio/reconcile/server/service/ObservabilityService.java
+  h_3407f4a8b1f0e2 1,3-10
+validation-server/src/main/java/meepio/reconcile/server/service/ValidationService.java
+  h_3407f4a8b1f0e2 1-21,47,51,69,72,260,304,546-548,581-583,779-780,802,829
+validation-server/src/main/java/meepio/reconcile/server/service/WorkOperationsService.java
+  h_3407f4a8b1f0e2 1,3-11,168-169
+validation-server/src/main/java/meepio/reconcile/server/service/package-info.java
+  h_3407f4a8b1f0e2 4
+validation-server/src/main/java/meepio/reconcile/server/tenant/TenantAuthenticationFilter.java
+  h_3407f4a8b1f0e2 1,3-5
+validation-server/src/main/java/meepio/reconcile/server/tenant/TenantDefinition.java
+  h_3407f4a8b1f0e2 1
+validation-server/src/main/java/meepio/reconcile/server/tenant/TenantProperties.java
+  h_3407f4a8b1f0e2 1
+validation-server/src/main/java/meepio/reconcile/server/tenant/TenantRegistry.java
+  h_3407f4a8b1f0e2 1,3-5,12,33,38
+validation-server/src/main/java/meepio/reconcile/server/tenant/TenantResources.java
+  h_3407f4a8b1f0e2 1,4-7,21-22,24,30,33,110,139
+validation-server/src/main/java/meepio/reconcile/server/tenant/TenantServerConfiguration.java
+  h_3407f4a8b1f0e2 1,3-5,19,27-30,64,81
+validation-server/src/main/resources/application.yml
+  h_3407f4a8b1f0e2 66
+validation-source-rocketmq/README.md
+  h_3407f4a8b1f0e2 44
+validation-source-rocketmq/pom.xml
+  h_3407f4a8b1f0e2 3,6
+validation-source-rocketmq/src/main/java/meepio/reconcile/source/SourceApplication.java
+  h_3407f4a8b1f0e2 1,3
+validation-source-rocketmq/src/main/java/meepio/reconcile/source/config/SourceConfiguration.java
+  h_3407f4a8b1f0e2 1,3-7
+validation-source-rocketmq/src/main/java/meepio/reconcile/source/config/SourceOptions.java
+  h_3407f4a8b1f0e2 1,3-4
+validation-source-rocketmq/src/main/java/meepio/reconcile/source/mapping/SourceProcessor.java
+  h_3407f4a8b1f0e2 1,5-10,70
+validation-source-rocketmq/src/main/java/meepio/reconcile/source/rocketmq/SourceListener.java
+  h_3407f4a8b1f0e2 1,3
+validation-source-rocketmq/src/test/java/meepio/reconcile/source/CommonComponentTest.java
+  h_3407f4a8b1f0e2 1,5-7
+validation-source-rocketmq/src/test/java/meepio/reconcile/source/SourceProcessorTest.java
+  h_3407f4a8b1f0e2 1,5-10,215,223
+validation-spring-boot-starter/README.md
+  h_3407f4a8b1f0e2 21
+validation-spring-boot-starter/pom.xml
+  h_3407f4a8b1f0e2 5,12
+validation-spring-boot-starter/src/main/java/meepio/reconcile/boot/CollectionAutoConfiguration.java
+  h_3407f4a8b1f0e2 1,3-13,68-69
+validation-spring-boot-starter/src/main/resources/META-INF/spring.factories
+  h_3407f4a8b1f0e2 1
+validation-spring-boot-starter/src/main/resources/META-INF/spring/org.springframework.boot.autoconfigure.AutoConfiguration.imports
+  h_3407f4a8b1f0e2 1
+validation-spring-compat-tests/pom.xml
+  h_3407f4a8b1f0e2 5,12
+validation-spring-compat-tests/src/test/java/meepio/reconcile/compat/ClassicSpringTest.java
+  h_3407f4a8b1f0e2 1,5-20,197
+validation-spring/README.md
+  h_3407f4a8b1f0e2 21,34-36,70,73,78,99
+validation-spring/docs/examples/CollectionSetup.java
+  h_3407f4a8b1f0e2 3-5
+validation-spring/pom.xml
+  h_3407f4a8b1f0e2 5,12
+validation-spring/src/main/java/meepio/reconcile/spring/annotation/ReconcileCapture.java
+  h_3407f4a8b1f0e2 1,3
+validation-spring/src/main/java/meepio/reconcile/spring/annotation/ReconcileScope.java
+  h_3407f4a8b1f0e2 1
+validation-spring/src/main/java/meepio/reconcile/spring/annotation/package-info.java
+  h_3407f4a8b1f0e2 4
+validation-spring/src/main/java/meepio/reconcile/spring/aop/CaptureAdvisor.java
+  h_3407f4a8b1f0e2 1,3-7
+validation-spring/src/main/java/meepio/reconcile/spring/aop/CaptureTiming.java
+  h_3407f4a8b1f0e2 1
+validation-spring/src/main/java/meepio/reconcile/spring/aop/MethodCapture.java
+  h_3407f4a8b1f0e2 1
+validation-spring/src/main/java/meepio/reconcile/spring/aop/package-info.java
+  h_3407f4a8b1f0e2 4
+validation-spring/src/main/java/meepio/reconcile/spring/config/CollectionConfiguration.java
+  h_3407f4a8b1f0e2 1,3-8,49-50
+validation-spring/src/main/java/meepio/reconcile/spring/config/CollectionOptions.java
+  h_3407f4a8b1f0e2 1,3-4,8,10-11
+validation-spring/src/main/java/meepio/reconcile/spring/config/CollectionOptionsLoader.java
+  h_3407f4a8b1f0e2 1,3
+validation-spring/src/main/java/meepio/reconcile/spring/config/ContextPropagationFactory.java
+  h_3407f4a8b1f0e2 1,3-4
+validation-spring/src/main/java/meepio/reconcile/spring/config/package-info.java
+  h_3407f4a8b1f0e2 4
+validation-spring/src/main/resources/META-INF/reconcile/collection.xml
+  h_3407f4a8b1f0e2 4,7-9,13,17,20
+validation-store/pom.xml
+  h_3407f4a8b1f0e2 5,26
+validation-store/src/main/java/meepio/reconcile/store/Database.java
+  h_3407f4a8b1f0e2 1,16,21,28,57,59
+validation-store/src/main/java/meepio/reconcile/store/archive/ArchivePayload.java
+  h_3407f4a8b1f0e2 1,3
+validation-store/src/main/java/meepio/reconcile/store/archive/ArchivePointer.java
+  h_3407f4a8b1f0e2 1
+validation-store/src/main/java/meepio/reconcile/store/archive/ArchiveReader.java
+  h_3407f4a8b1f0e2 1,3-5
+validation-store/src/main/java/meepio/reconcile/store/archive/ArchiveStorage.java
+  h_3407f4a8b1f0e2 1
+validation-store/src/main/java/meepio/reconcile/store/archive/FileArchiveStorage.java
+  h_3407f4a8b1f0e2 1,3
+validation-store/src/main/java/meepio/reconcile/store/entity/CaseRecord.java
+  h_3407f4a8b1f0e2 1
+validation-store/src/main/java/meepio/reconcile/store/entity/ManagedRows.java
+  h_3407f4a8b1f0e2 1
+validation-store/src/main/java/meepio/reconcile/store/entity/StorageRows.java
+  h_3407f4a8b1f0e2 1
+validation-store/src/main/java/meepio/reconcile/store/mapper/CaseMapper.java
+  h_3407f4a8b1f0e2 1,4
+validation-store/src/main/java/meepio/reconcile/store/mapper/LifecycleMapper.java
+  h_3407f4a8b1f0e2 1,3-5
+validation-store/src/main/java/meepio/reconcile/store/mapper/ManagedMapper.java
+  h_3407f4a8b1f0e2 1,4
+validation-store/src/main/java/meepio/reconcile/store/mapper/NotificationMapper.java
+  h_3407f4a8b1f0e2 1,3
+validation-store/src/main/java/meepio/reconcile/store/mapper/ObservabilityMapper.java
+  h_3407f4a8b1f0e2 1,3
+validation-store/src/main/java/meepio/reconcile/store/mapper/PlatformSqlMapper.java
+  h_3407f4a8b1f0e2 1,3
+validation-store/src/main/java/meepio/reconcile/store/mapper/WorkMapper.java
+  h_3407f4a8b1f0e2 1,3
+validation-store/src/main/java/meepio/reconcile/store/mapper/WorkOperationsMapper.java
+  h_3407f4a8b1f0e2 1,3
+validation-store/src/main/java/meepio/reconcile/store/queue/DurableQueue.java
+  h_3407f4a8b1f0e2 1,3-4
+validation-store/src/main/java/meepio/reconcile/store/queue/QueueClaimOptions.java
+  h_3407f4a8b1f0e2 1
+validation-store/src/main/java/meepio/reconcile/store/queue/package-info.java
+  h_3407f4a8b1f0e2 4
+validation-store/src/main/java/meepio/reconcile/store/repository/RelationalStore.java
+  h_3407f4a8b1f0e2 1,6-13
+validation-store/src/main/java/meepio/reconcile/store/repository/package-info.java
+  h_3407f4a8b1f0e2 4
+validation-store/src/main/java/meepio/reconcile/store/routing/SingleStorageRouter.java
+  h_3407f4a8b1f0e2 1
+validation-store/src/main/java/meepio/reconcile/store/routing/StorageRoute.java
+  h_3407f4a8b1f0e2 1
+validation-store/src/main/java/meepio/reconcile/store/routing/StorageRouter.java
+  h_3407f4a8b1f0e2 1
+validation-store/src/main/java/meepio/reconcile/store/routing/package-info.java
+  h_3407f4a8b1f0e2 4
+validation-store/src/main/resources/mapper/reconcile/CaseMapper.xml
+  h_3407f4a8b1f0e2 3-4
+validation-store/src/main/resources/mapper/reconcile/LifecycleMapper.xml
+  h_3407f4a8b1f0e2 3-4,41,46
+validation-store/src/main/resources/mapper/reconcile/ManagedMapper.xml
+  h_3407f4a8b1f0e2 3,9,11,15-20
+validation-store/src/main/resources/mapper/reconcile/NotificationMapper.xml
+  h_3407f4a8b1f0e2 3-6,11,14,18-20
+validation-store/src/main/resources/mapper/reconcile/ObservabilityMapper.xml
+  h_3407f4a8b1f0e2 3,14,40,44
+validation-store/src/main/resources/mapper/reconcile/PlatformSqlMapper.xml
+  h_3407f4a8b1f0e2 3,22-40,45
+validation-store/src/main/resources/mapper/reconcile/WorkMapper.xml
+  h_3407f4a8b1f0e2 3,9,26
+validation-store/src/main/resources/mapper/reconcile/WorkOperationsMapper.xml
+  h_3407f4a8b1f0e2 3,5,10-11,14,17
+validation-transport-brpc-server/README.md
+  h_3407f4a8b1f0e2 24
+validation-transport-brpc-server/pom.xml
+  h_3407f4a8b1f0e2 5,12,17,26
+validation-transport-brpc-server/src/main/java/meepio/reconcile/brpc/BrpcEvidenceServer.java
+  h_3407f4a8b1f0e2 1,5
+validation-transport-brpc-server/src/main/java/meepio/reconcile/brpc/server/BrpcEvidenceServerConfiguration.java
+  h_3407f4a8b1f0e2 1,3-7
+validation-transport-brpc-server/src/main/resources/META-INF/spring.factories
+  h_3407f4a8b1f0e2 1
+validation-transport-brpc-server/src/test/java/meepio/reconcile/brpc/NativeRoundTripTest.java
+  h_3407f4a8b1f0e2 1,5-7,54-57,60-61,72-74,81,83,85,87-88,96-97,99-100,104-106,110,112-114
+validation-transport-brpc-server/src/test/java/meepio/reconcile/brpc/server/DisabledIngressTest.java
+  h_3407f4a8b1f0e2 1,15-16
+validation-transport-brpc/README.md
+  h_3407f4a8b1f0e2 17,22,35-41,97,135-137
+validation-transport-brpc/docs/examples/BrpcReportingConfiguration.java
+  h_3407f4a8b1f0e2 3-9
+validation-transport-brpc/pom.xml
+  h_3407f4a8b1f0e2 5,12
+validation-transport-brpc/src/main/java/meepio/reconcile/brpc/BrpcClientProvider.java
+  h_3407f4a8b1f0e2 1,3-5
+validation-transport-brpc/src/main/java/meepio/reconcile/brpc/BrpcEvidenceClient.java
+  h_3407f4a8b1f0e2 1,5
+validation-transport-brpc/src/main/java/meepio/reconcile/brpc/BrpcEvidenceService.java
+  h_3407f4a8b1f0e2 1
+validation-transport-brpc/src/main/resources/META-INF/services/meepio.reconcile.rpc.discovery.RpcClientProvider
+  h_3407f4a8b1f0e2 1
+validation-transport-dubbo-server/README.md
+  h_3407f4a8b1f0e2 24
+validation-transport-dubbo-server/pom.xml
+  h_3407f4a8b1f0e2 5,12,17,26
+validation-transport-dubbo-server/src/main/java/meepio/reconcile/dubbo/DubboEvidenceServer.java
+  h_3407f4a8b1f0e2 1,3
+validation-transport-dubbo-server/src/main/java/meepio/reconcile/dubbo/server/DubboEvidenceServerConfiguration.java
+  h_3407f4a8b1f0e2 1,3-7
+validation-transport-dubbo-server/src/main/resources/META-INF/spring.factories
+  h_3407f4a8b1f0e2 1
+validation-transport-dubbo-server/src/test/java/meepio/reconcile/dubbo/NativeRoundTripTest.java
+  h_3407f4a8b1f0e2 1,5-7,68-71,74-75,86-88,95,97,99,101-102,110-111,113-114,118-120,124,126-128
+validation-transport-dubbo-server/src/test/java/meepio/reconcile/dubbo/server/DisabledIngressTest.java
+  h_3407f4a8b1f0e2 1,15-16
+validation-transport-dubbo/README.md
+  h_3407f4a8b1f0e2 17,22,35-41,97,135-137
+validation-transport-dubbo/docs/examples/DubboReportingConfiguration.java
+  h_3407f4a8b1f0e2 3-9
+validation-transport-dubbo/pom.xml
+  h_3407f4a8b1f0e2 5,12
+validation-transport-dubbo/src/main/java/meepio/reconcile/dubbo/DubboClientProvider.java
+  h_3407f4a8b1f0e2 1,3-5
+validation-transport-dubbo/src/main/java/meepio/reconcile/dubbo/DubboEvidenceClient.java
+  h_3407f4a8b1f0e2 1,3
+validation-transport-dubbo/src/main/resources/META-INF/services/meepio.reconcile.rpc.discovery.RpcClientProvider
+  h_3407f4a8b1f0e2 1
+validation-transport-go-rpc/README.md
+  h_3407f4a8b1f0e2 7,17-18,20-21,33-34
+validation-transport-go-rpc/capture.go
+  h_3407f4a8b1f0e2 7
+validation-transport-go-rpc/capture_test.go
+  h_3407f4a8b1f0e2 13
+validation-transport-go-rpc/client.go
+  h_3407f4a8b1f0e2 3
+validation-transport-go-rpc/discovery.go
+  h_3407f4a8b1f0e2 7
+validation-transport-go-rpc/discovery_test.go
+  h_3407f4a8b1f0e2 9
+validation-transport-go-rpc/docs/examples/limit_rpc_go.go
+  h_3407f4a8b1f0e2 8-9
+validation-transport-go-rpc/docs/examples/registry/registry_rpc_go.go
+  h_3407f4a8b1f0e2 8-9
+validation-transport-go-rpc/go.mod
+  h_3407f4a8b1f0e2 1,16,19
+validation-transport-go-rpc/grpc.go
+  h_3407f4a8b1f0e2 13
+validation-transport-go-rpc/internal/javabridge/main.go
+  h_3407f4a8b1f0e2 10-11
+validation-transport-go-rpc/thrift.go
+  h_3407f4a8b1f0e2 8
+validation-transport-go-rpc/transport.go
+  h_3407f4a8b1f0e2 12
+validation-transport-go-rpc/transport_test.go
+  h_3407f4a8b1f0e2 20
+validation-transport-grpc-server/README.md
+  h_3407f4a8b1f0e2 24
+validation-transport-grpc-server/pom.xml
+  h_3407f4a8b1f0e2 5,12,17,26
+validation-transport-grpc-server/src/main/java/meepio/reconcile/grpc/GrpcEvidenceServer.java
+  h_3407f4a8b1f0e2 1,6
+validation-transport-grpc-server/src/main/java/meepio/reconcile/grpc/server/GrpcEvidenceServerConfiguration.java
+  h_3407f4a8b1f0e2 1,3-7
+validation-transport-grpc-server/src/main/resources/META-INF/spring.factories
+  h_3407f4a8b1f0e2 1
+validation-transport-grpc-server/src/test/java/meepio/reconcile/grpc/NativeRoundTripTest.java
+  h_3407f4a8b1f0e2 1,5-7,62-65,68-69,80-82,89,91,93,95-96,104-105,107-108,112-114,118,120-122
+validation-transport-grpc-server/src/test/java/meepio/reconcile/grpc/server/DisabledIngressTest.java
+  h_3407f4a8b1f0e2 1,15-16
+validation-transport-grpc/README.md
+  h_3407f4a8b1f0e2 17,22,35-41,97,135-137
+validation-transport-grpc/docs/examples/GrpcReportingConfiguration.java
+  h_3407f4a8b1f0e2 3-9
+validation-transport-grpc/pom.xml
+  h_3407f4a8b1f0e2 5,12
+validation-transport-grpc/src/main/java/meepio/reconcile/grpc/GrpcClientProvider.java
+  h_3407f4a8b1f0e2 1,3-5
+validation-transport-grpc/src/main/java/meepio/reconcile/grpc/GrpcEvidenceClient.java
+  h_3407f4a8b1f0e2 1,6
+validation-transport-grpc/src/main/java/meepio/reconcile/grpc/GrpcEvidenceProtocol.java
+  h_3407f4a8b1f0e2 1
+validation-transport-grpc/src/main/resources/META-INF/services/meepio.reconcile.rpc.discovery.RpcClientProvider
+  h_3407f4a8b1f0e2 1
+validation-transport-http-discovery/README.md
+  h_3407f4a8b1f0e2 17,22,27,38-40,89-91
+validation-transport-http-discovery/docs/examples/HttpDiscoveryReportingConfiguration.java
+  h_3407f4a8b1f0e2 3-5
+validation-transport-http-discovery/pom.xml
+  h_3407f4a8b1f0e2 5,12,17,27
+validation-transport-http-discovery/src/main/java/meepio/reconcile/http/discovery/DiscoveryHttpEvidenceTransport.java
+  h_3407f4a8b1f0e2 1,3-6
+validation-transport-http-discovery/src/test/java/meepio/reconcile/http/discovery/DiscoveryHttpTest.java
+  h_3407f4a8b1f0e2 1,5-8
+validation-transport-openfeign/README.md
+  h_3407f4a8b1f0e2 17,22,141,168
+validation-transport-openfeign/pom.xml
+  h_3407f4a8b1f0e2 5,15,19,39
+validation-transport-openfeign/src/main/java/meepio/reconcile/openfeign/DiscoveryFeignClient.java
+  h_3407f4a8b1f0e2 1,4
+validation-transport-openfeign/src/main/java/meepio/reconcile/openfeign/EvidenceFeignConfiguration.java
+  h_3407f4a8b1f0e2 1,5,52,59-62,65-67,69
+validation-transport-openfeign/src/main/java/meepio/reconcile/openfeign/FeignDiscoveryMode.java
+  h_3407f4a8b1f0e2 1
+validation-transport-openfeign/src/main/java/meepio/reconcile/openfeign/OpenFeignEvidenceTransport.java
+  h_3407f4a8b1f0e2 1,3-4
+validation-transport-openfeign/src/main/java/meepio/reconcile/openfeign/OpenFeignTransportAutoConfiguration.java
+  h_3407f4a8b1f0e2 1,3
+validation-transport-openfeign/src/main/java/meepio/reconcile/openfeign/PlatformEvidenceClient.java
+  h_3407f4a8b1f0e2 1,3
+validation-transport-openfeign/src/main/resources/META-INF/spring.factories
+  h_3407f4a8b1f0e2 1
+validation-transport-openfeign/src/test/java/meepio/reconcile/openfeign/OpenFeignConfigurationTest.java
+  h_3407f4a8b1f0e2 1,5-7,100-101,105,114,116,118,120-121
+validation-transport-openfeign/src/test/java/meepio/reconcile/openfeign/OpenFeignTransportTest.java
+  h_3407f4a8b1f0e2 1,6-8,37
+validation-transport-openfeign/src/test/java/meepio/reconcile/openfeign/SpringCloudDiscoveryTest.java
+  h_3407f4a8b1f0e2 1,5-8
+validation-transport-rocketmq-server/README.md
+  h_3407f4a8b1f0e2 19
+validation-transport-rocketmq-server/pom.xml
+  h_3407f4a8b1f0e2 5,12,18,23,35
+validation-transport-rocketmq-server/src/main/java/meepio/reconcile/rocketmq/RocketMqServerApplication.java
+  h_3407f4a8b1f0e2 1,3-5
+validation-transport-rocketmq-server/src/main/java/meepio/reconcile/rocketmq/server/config/RocketMqServerAutoConfiguration.java
+  h_3407f4a8b1f0e2 1
+validation-transport-rocketmq-server/src/main/java/meepio/reconcile/rocketmq/server/config/RocketMqServerConfiguration.java
+  h_3407f4a8b1f0e2 1,3-11
+validation-transport-rocketmq-server/src/main/java/meepio/reconcile/rocketmq/server/config/RocketMqServerOptions.java
+  h_3407f4a8b1f0e2 1
+validation-transport-rocketmq-server/src/main/java/meepio/reconcile/rocketmq/server/config/package-info.java
+  h_3407f4a8b1f0e2 4
+validation-transport-rocketmq-server/src/main/java/meepio/reconcile/rocketmq/server/consumer/RocketMqPlatformListener.java
+  h_3407f4a8b1f0e2 1,3-8
+validation-transport-rocketmq-server/src/main/java/meepio/reconcile/rocketmq/server/consumer/RocketMqWorkerListener.java
+  h_3407f4a8b1f0e2 1,3-8
+validation-transport-rocketmq-server/src/main/java/meepio/reconcile/rocketmq/server/consumer/package-info.java
+  h_3407f4a8b1f0e2 4
+validation-transport-rocketmq-server/src/main/java/meepio/reconcile/rocketmq/server/schedule/DefaultRocketMqScheduledMessageSender.java
+  h_3407f4a8b1f0e2 1,3-4
+validation-transport-rocketmq-server/src/main/java/meepio/reconcile/rocketmq/server/schedule/RocketMqDeadlineListener.java
+  h_3407f4a8b1f0e2 1,3-8
+validation-transport-rocketmq-server/src/main/java/meepio/reconcile/rocketmq/server/schedule/RocketMqScheduleListener.java
+  h_3407f4a8b1f0e2 1,3-9
+validation-transport-rocketmq-server/src/main/java/meepio/reconcile/rocketmq/server/schedule/RocketMqScheduleTransport.java
+  h_3407f4a8b1f0e2 1,3-7
+validation-transport-rocketmq-server/src/main/java/meepio/reconcile/rocketmq/server/schedule/RocketMqScheduledMessageSender.java
+  h_3407f4a8b1f0e2 1
+validation-transport-rocketmq-server/src/main/java/meepio/reconcile/rocketmq/server/schedule/package-info.java
+  h_3407f4a8b1f0e2 4
+validation-transport-rocketmq-server/src/main/java/meepio/reconcile/rocketmq/server/tenant/TenantEvidenceListener.java
+  h_3407f4a8b1f0e2 1,3-8
+validation-transport-rocketmq-server/src/main/java/meepio/reconcile/rocketmq/server/tenant/TenantRocketMqConfiguration.java
+  h_3407f4a8b1f0e2 1,3-4,31
+validation-transport-rocketmq-server/src/main/java/meepio/reconcile/rocketmq/server/tenant/TenantRocketMqProperties.java
+  h_3407f4a8b1f0e2 1,3
+validation-transport-rocketmq-server/src/main/java/meepio/reconcile/rocketmq/server/tenant/TenantRocketMqRuntime.java
+  h_3407f4a8b1f0e2 1,3-8
+validation-transport-rocketmq-server/src/main/java/meepio/reconcile/rocketmq/server/transport/RocketMqReportTransport.java
+  h_3407f4a8b1f0e2 1,3-5
+validation-transport-rocketmq-server/src/main/java/meepio/reconcile/rocketmq/server/transport/RocketMqTaskDispatcher.java
+  h_3407f4a8b1f0e2 1,3-5
+validation-transport-rocketmq-server/src/main/java/meepio/reconcile/rocketmq/server/transport/package-info.java
+  h_3407f4a8b1f0e2 4
+validation-transport-rocketmq-server/src/main/resources/META-INF/spring.factories
+  h_3407f4a8b1f0e2 1
+validation-transport-rocketmq-server/src/test/java/meepio/reconcile/rocketmq/RocketMqSchedulingTest.java
+  h_3407f4a8b1f0e2 1,5-19
+validation-transport-rocketmq-server/src/test/java/meepio/reconcile/rocketmq/RocketMqTransportTest.java
+  h_3407f4a8b1f0e2 1,5-18
+validation-transport-rocketmq-server/src/test/java/meepio/reconcile/rocketmq/TenantRocketMqTest.java
+  h_3407f4a8b1f0e2 1,5-11
+validation-transport-rocketmq/README.md
+  h_3407f4a8b1f0e2 17,39-45,95-97
+validation-transport-rocketmq/pom.xml
+  h_3407f4a8b1f0e2 5,12
+validation-transport-rocketmq/src/main/java/meepio/reconcile/rocketmq/consumer/RocketMqBatchListener.java
+  h_3407f4a8b1f0e2 1
+validation-transport-rocketmq/src/main/java/meepio/reconcile/rocketmq/consumer/package-info.java
+  h_3407f4a8b1f0e2 4
+validation-transport-rocketmq/src/main/java/meepio/reconcile/rocketmq/context/RocketMqContextAdapter.java
+  h_3407f4a8b1f0e2 1,3-4
+validation-transport-rocketmq/src/main/java/meepio/reconcile/rocketmq/context/package-info.java
+  h_3407f4a8b1f0e2 4
+validation-transport-rocketmq/src/main/java/meepio/reconcile/rocketmq/producer/RocketMqSender.java
+  h_3407f4a8b1f0e2 1,3-4
+validation-transport-rocketmq/src/main/java/meepio/reconcile/rocketmq/producer/package-info.java
+  h_3407f4a8b1f0e2 4
+validation-transport-rocketmq/src/main/java/meepio/reconcile/rocketmq/transport/RocketMqEvidenceTransport.java
+  h_3407f4a8b1f0e2 1,3-5
+validation-transport-rocketmq/src/main/java/meepio/reconcile/rocketmq/transport/package-info.java
+  h_3407f4a8b1f0e2 4
+validation-transport-rpc-server/pom.xml
+  h_3407f4a8b1f0e2 5,10,12,17
+validation-transport-rpc-server/src/main/java/meepio/reconcile/rpc/server/RpcEndpointConfiguration.java
+  h_3407f4a8b1f0e2 1,3-4,35,40,42,45
+validation-transport-rpc-server/src/test/java/meepio/reconcile/rpc/server/RpcTenantTest.java
+  h_3407f4a8b1f0e2 1,5-12
+validation-transport-rpc/README.md
+  h_3407f4a8b1f0e2 31-38,55-57
+validation-transport-rpc/pom.xml
+  h_3407f4a8b1f0e2 5,10,12
+validation-transport-rpc/src/main/java/meepio/reconcile/rpc/AuthenticatedEvidenceEndpoint.java
+  h_3407f4a8b1f0e2 1,3-6
+validation-transport-rpc/src/main/java/meepio/reconcile/rpc/EvidenceRpc.java
+  h_3407f4a8b1f0e2 1
+validation-transport-rpc/src/main/java/meepio/reconcile/rpc/RpcEvidenceTransport.java
+  h_3407f4a8b1f0e2 1,3-7
+validation-transport-rpc/src/main/java/meepio/reconcile/rpc/RpcReply.java
+  h_3407f4a8b1f0e2 1,3
+validation-transport-rpc/src/main/java/meepio/reconcile/rpc/discovery/DiscoveryRpcClient.java
+  h_3407f4a8b1f0e2 1,3-4
+validation-transport-rpc/src/main/java/meepio/reconcile/rpc/discovery/ManagedEvidenceRpc.java
+  h_3407f4a8b1f0e2 1,3
+validation-transport-rpc/src/main/java/meepio/reconcile/rpc/discovery/RpcClientOptions.java
+  h_3407f4a8b1f0e2 1,3
+validation-transport-rpc/src/main/java/meepio/reconcile/rpc/discovery/RpcClientProvider.java
+  h_3407f4a8b1f0e2 1,3-4
+validation-transport-rpc/src/main/java/meepio/reconcile/rpc/discovery/RpcClients.java
+  h_3407f4a8b1f0e2 1,3-4
+validation-transport-rpc/src/test/java/meepio/reconcile/rpc/EndpointContractTest.java
+  h_3407f4a8b1f0e2 1,5-7
+validation-transport-rpc/src/test/java/meepio/reconcile/rpc/discovery/DiscoveryRpcClientTest.java
+  h_3407f4a8b1f0e2 1,5-6
+validation-transport-sofa-server/README.md
+  h_3407f4a8b1f0e2 24
+validation-transport-sofa-server/pom.xml
+  h_3407f4a8b1f0e2 5,12,17,26
+validation-transport-sofa-server/src/main/java/meepio/reconcile/sofa/SofaEvidenceServer.java
+  h_3407f4a8b1f0e2 1,4-5
+validation-transport-sofa-server/src/main/java/meepio/reconcile/sofa/server/SofaEvidenceServerConfiguration.java
+  h_3407f4a8b1f0e2 1,3-7
+validation-transport-sofa-server/src/main/resources/META-INF/spring.factories
+  h_3407f4a8b1f0e2 1
+validation-transport-sofa-server/src/test/java/meepio/reconcile/sofa/NativeRoundTripTest.java
+  h_3407f4a8b1f0e2 1,5-7,55-58,61-62,73-75,82,84,86,88-89,97-98,100-101,105-107,111,113-115
+validation-transport-sofa-server/src/test/java/meepio/reconcile/sofa/server/DisabledIngressTest.java
+  h_3407f4a8b1f0e2 1,15-16
+validation-transport-sofa/README.md
+  h_3407f4a8b1f0e2 17,22,35-41,97,145-147
+validation-transport-sofa/docs/examples/SofaReportingConfiguration.java
+  h_3407f4a8b1f0e2 3-9
+validation-transport-sofa/pom.xml
+  h_3407f4a8b1f0e2 5,12
+validation-transport-sofa/src/main/java/meepio/reconcile/sofa/SofaClientProvider.java
+  h_3407f4a8b1f0e2 1,3-5
+validation-transport-sofa/src/main/java/meepio/reconcile/sofa/SofaEvidenceClient.java
+  h_3407f4a8b1f0e2 1,4
+validation-transport-sofa/src/main/resources/META-INF/services/meepio.reconcile.rpc.discovery.RpcClientProvider
+  h_3407f4a8b1f0e2 1
+validation-transport-tars-server/README.md
+  h_3407f4a8b1f0e2 24
+validation-transport-tars-server/pom.xml
+  h_3407f4a8b1f0e2 5,12,17,31
+validation-transport-tars-server/src/main/java/meepio/reconcile/tars/TarsEvidenceServer.java
+  h_3407f4a8b1f0e2 1,8-9
+validation-transport-tars-server/src/main/java/meepio/reconcile/tars/TarsNodeRegistration.java
+  h_3407f4a8b1f0e2 1,5
+validation-transport-tars-server/src/main/java/meepio/reconcile/tars/server/TarsEvidenceServerConfiguration.java
+  h_3407f4a8b1f0e2 1,3-7
+validation-transport-tars-server/src/main/resources/META-INF/spring.factories
+  h_3407f4a8b1f0e2 1
+validation-transport-tars-server/src/test/java/meepio/reconcile/tars/NativeRoundTripTest.java
+  h_3407f4a8b1f0e2 1,5-7,65-68,71-72,83-85,92,94,96,98-99,107-108,110-111,115-117,121,123-125
+validation-transport-tars-server/src/test/java/meepio/reconcile/tars/server/DisabledIngressTest.java
+  h_3407f4a8b1f0e2 1,15-16
+validation-transport-tars/README.md
+  h_3407f4a8b1f0e2 17,22,35-41,97,156-158
+validation-transport-tars/docs/examples/TarsReportingConfiguration.java
+  h_3407f4a8b1f0e2 3-9
+validation-transport-tars/pom.xml
+  h_3407f4a8b1f0e2 5,12
+validation-transport-tars/src/main/java/meepio/reconcile/tars/TarsClientProvider.java
+  h_3407f4a8b1f0e2 1,3-5
+validation-transport-tars/src/main/java/meepio/reconcile/tars/TarsEvidenceClient.java
+  h_3407f4a8b1f0e2 1,4
+validation-transport-tars/src/main/java/meepio/reconcile/tars/TarsEvidenceService.java
+  h_3407f4a8b1f0e2 1
+validation-transport-tars/src/main/resources/META-INF/services/meepio.reconcile.rpc.discovery.RpcClientProvider
+  h_3407f4a8b1f0e2 1
+validation-transport-thrift-server/README.md
+  h_3407f4a8b1f0e2 24
+validation-transport-thrift-server/pom.xml
+  h_3407f4a8b1f0e2 5,12,17,26
+validation-transport-thrift-server/src/main/java/meepio/reconcile/thrift/ThriftEvidenceServer.java
+  h_3407f4a8b1f0e2 1,3
+validation-transport-thrift-server/src/main/java/meepio/reconcile/thrift/server/ThriftEvidenceServerConfiguration.java
+  h_3407f4a8b1f0e2 1,3-7
+validation-transport-thrift-server/src/main/resources/META-INF/spring.factories
+  h_3407f4a8b1f0e2 1
+validation-transport-thrift-server/src/test/java/meepio/reconcile/thrift/NativeRoundTripTest.java
+  h_3407f4a8b1f0e2 1,5-7,53-56,59-60,71-73,80,82,84,86-87,95-96,98-99,103-105,109,111-113
+validation-transport-thrift-server/src/test/java/meepio/reconcile/thrift/server/DisabledIngressTest.java
+  h_3407f4a8b1f0e2 1,15-16
+validation-transport-thrift/README.md
+  h_3407f4a8b1f0e2 17,22,35-41,97,135-137
+validation-transport-thrift/docs/examples/ThriftReportingConfiguration.java
+  h_3407f4a8b1f0e2 3-9
+validation-transport-thrift/pom.xml
+  h_3407f4a8b1f0e2 5,12
+validation-transport-thrift/src/main/java/meepio/reconcile/thrift/ThriftClientProvider.java
+  h_3407f4a8b1f0e2 1,3-5
+validation-transport-thrift/src/main/java/meepio/reconcile/thrift/ThriftEvidenceClient.java
+  h_3407f4a8b1f0e2 1,3
+validation-transport-thrift/src/main/resources/META-INF/services/meepio.reconcile.rpc.discovery.RpcClientProvider
+  h_3407f4a8b1f0e2 1
+validation-transport-thrift/src/main/resources/protocol/evidence.thrift
+  h_3407f4a8b1f0e2 1
+validation-web/pom.xml
+  h_3407f4a8b1f0e2 5,13
+validation-web/src/main/java/meepio/reconcile/web/config/ValidationJsonConfiguration.java
+  h_3407f4a8b1f0e2 1
+validation-web/src/main/java/meepio/reconcile/web/config/package-info.java
+  h_3407f4a8b1f0e2 4
+validation-web/src/main/java/meepio/reconcile/web/exception/ValidationExceptionHandler.java
+  h_3407f4a8b1f0e2 1,3,11
+validation-web/src/main/java/meepio/reconcile/web/exception/package-info.java
+  h_3407f4a8b1f0e2 4
+validation-web/src/main/java/meepio/reconcile/web/security/BearerAuthenticationFilter.java
+  h_3407f4a8b1f0e2 1,3
+validation-web/src/main/java/meepio/reconcile/web/security/package-info.java
+  h_3407f4a8b1f0e2 4
+validation-worker/pom.xml
+  h_3407f4a8b1f0e2 5,12,17,22,27
+validation-worker/src/main/java/meepio/reconcile/worker/SceneValidationService.java
+  h_3407f4a8b1f0e2 1,4-10,63-65
+validation-worker/src/main/java/meepio/reconcile/worker/TrafficPolicy.java
+  h_3407f4a8b1f0e2 1,3
+validation-worker/src/main/java/meepio/reconcile/worker/ValidatorRegistry.java
+  h_3407f4a8b1f0e2 1,3-5
+validation-worker/src/main/java/meepio/reconcile/worker/spring/SpringRuleRegistrar.java
+  h_3407f4a8b1f0e2 1,3-5
+validation-worker/src/main/java/meepio/reconcile/worker/spring/ValidationRule.java
+  h_3407f4a8b1f0e2 1
+validation-worker/src/main/java/meepio/reconcile/worker/spring/ValidationSdkConfiguration.java
+  h_3407f4a8b1f0e2 1,4-9
+validation-worker/src/main/java/meepio/reconcile/worker/spring/ValidationSdkProperties.java
+  h_3407f4a8b1f0e2 1
+validation-worker/src/main/java/meepio/reconcile/worker/spring/ValidationSdkWebConfiguration.java
+  h_3407f4a8b1f0e2 1,3-5
+validation-worker/src/main/java/meepio/reconcile/worker/spring/ValidationWorkerController.java
+  h_3407f4a8b1f0e2 1,3-5
+validation-worker/src/main/java/meepio/reconcile/worker/transport/ReportTransport.java
+  h_3407f4a8b1f0e2 1,3
+validation-worker/src/main/java/meepio/reconcile/worker/transport/RpcValidationClient.java
+  h_3407f4a8b1f0e2 1,3-5
+validation-worker/src/main/java/meepio/reconcile/worker/transport/RpcWorkerServer.java
+  h_3407f4a8b1f0e2 1,3-7
+validation-worker/src/main/java/meepio/reconcile/worker/transport/ValidationReportClient.java
+  h_3407f4a8b1f0e2 1,3-5
+validation-worker/src/main/java/meepio/reconcile/worker/transport/package-info.java
+  h_3407f4a8b1f0e2 4
+validation-worker/src/main/resources/META-INF/spring.factories
+  h_3407f4a8b1f0e2 2-3
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "c52d1dffd94fdac1adedd2b640d3dda1ec7adffb",
+  "prompts": {},
+  "humans": {
+    "h_3407f4a8b1f0e2": {
+      "author": "linzixiang199141 <45085325+linzixiang199141@users.noreply.github.com>"
+    }
+  }
+}
