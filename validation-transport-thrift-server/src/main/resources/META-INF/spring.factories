@@ -1,1 +1,1 @@
-org.springframework.boot.autoconfigure.EnableAutoConfiguration=io.reconcile.thrift.server.ThriftEvidenceServerConfiguration
+org.springframework.boot.autoconfigure.EnableAutoConfiguration=meepio.reconcile.thrift.server.ThriftEvidenceServerConfiguration

@@ -27,7 +27,7 @@
 <p>地址可以选择直连或注册发现，支持矩阵与失败拦截见 <a href="discovery.html">注册中心与直连接入</a>。</p>
 <p>多协议客户端、服务端按需启用和多租户配置见 <a href="transports-tenancy.html">多协议接入与租户隔离</a>。</p>
 <p>业务接入方不需要引入 <code>validation-server</code>、<code>validation-store</code>、<code>validation-worker</code>，也不需要部署校验服务或实现 RuleValidator。</p>
-<p>这些 <code>io.reconcile</code> 构件属于本代码库，尚不能假定公共 Maven 仓库可下载。平台方先发布到团队的通用制品仓库；本机联调可在工程根目录执行：</p>
+<p>这些 <code>meepio.reconcile</code> 构件属于本代码库，尚不能假定公共 Maven 仓库可下载。平台方先发布到团队的通用制品仓库；本机联调可在工程根目录执行：</p>
 <div class="code-label">bash</div><pre tabindex="0"><code>mvn -s config/maven-settings.xml -DskipTests install</code></pre>
 <p>已验证的运行环境为 JDK 8、普通 Spring 3.2/5.x、Boot 2.7。其他组合需单独验证。</p>
 <h2 id="三平台先准备好场景">三、平台先准备好场景</h2>
@@ -42,7 +42,7 @@
 <h2 id="四普通-spring-spring-mvc-接入">四、普通 Spring / Spring MVC 接入</h2>
 <h3 id="1-引入依赖">1. 引入依赖</h3>
 <div class="code-label">xml</div><pre tabindex="0"><code>&lt;dependency&gt;
-  &lt;groupId&gt;io.reconcile&lt;/groupId&gt;
+  &lt;groupId&gt;meepio.reconcile&lt;/groupId&gt;
   &lt;artifactId&gt;validation-spring&lt;/artifactId&gt;
   &lt;version&gt;1.0.0-SNAPSHOT&lt;/version&gt;
 &lt;/dependency&gt;</code></pre>
@@ -56,9 +56,9 @@ RECONCILE_APP_TOKEN=&lt;本应用的令牌&gt;</code></pre>
 <p>Java 配置方式：使用 <a href="example-httpcollectionconfiguration-java.html">HttpCollectionConfiguration.java</a>，并增加：</p>
 <div class="code-label">java</div><pre tabindex="0"><code>package example.onboarding;
 
-import io.reconcile.spring.config.CollectionConfiguration;
-import io.reconcile.spring.config.CollectionOptions;
-import io.reconcile.spring.config.CollectionOptionsLoader;
+import meepio.reconcile.spring.config.CollectionConfiguration;
+import meepio.reconcile.spring.config.CollectionOptions;
+import meepio.reconcile.spring.config.CollectionOptionsLoader;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Import;
@@ -76,7 +76,7 @@ public class BusinessCollectionConfiguration {
 <p>普通 Spring 需复用应用的占位符解析器，使 <code>@Value</code> 能读取配置。XML 与 Java 装配二选一；Spring MVC 只在管理业务 Bean 的主容器接入，避免在 DispatcherServlet 子容器重复导入。已有自动代理创建器时，按 <a href="sdk.html">SDK 接入</a> 的组件装配方式复用已有代理。</p>
 <h3 id="3-标记采集方法">3. 标记采集方法</h3>
 <p>下面是分别放在两侧应用中的方法片段，方法由 Spring Bean 暴露，并经代理调用：</p>
-<div class="code-label">java</div><pre tabindex="0"><code>import io.reconcile.spring.annotation.ReconcileCapture;
+<div class="code-label">java</div><pre tabindex="0"><code>import meepio.reconcile.spring.annotation.ReconcileCapture;
 
 // 来源系统。limitService 为原有计算组件。
 @ReconcileCapture(binding = &quot;limit-baseline&quot;)
@@ -103,7 +103,7 @@ public CandidateResult check(CandidateRequest request) {
 <h2 id="五spring-boot-接入">五、Spring Boot 接入</h2>
 <p>引入 starter，自动传递引入普通 Spring 接入模块和 SDK：</p>
 <div class="code-label">xml</div><pre tabindex="0"><code>&lt;dependency&gt;
-  &lt;groupId&gt;io.reconcile&lt;/groupId&gt;
+  &lt;groupId&gt;meepio.reconcile&lt;/groupId&gt;
   &lt;artifactId&gt;validation-spring-boot-starter&lt;/artifactId&gt;
   &lt;version&gt;1.0.0-SNAPSHOT&lt;/version&gt;
 &lt;/dependency&gt;</code></pre>
@@ -114,7 +114,7 @@ public CandidateResult check(CandidateRequest request) {
 <h2 id="六切换到-rocketmq-上报">六、切换到 RocketMQ 上报</h2>
 <p>新增 SDK 消息依赖：</p>
 <div class="code-label">xml</div><pre tabindex="0"><code>&lt;dependency&gt;
-  &lt;groupId&gt;io.reconcile&lt;/groupId&gt;
+  &lt;groupId&gt;meepio.reconcile&lt;/groupId&gt;
   &lt;artifactId&gt;validation-transport-rocketmq&lt;/artifactId&gt;
   &lt;version&gt;1.0.0-SNAPSHOT&lt;/version&gt;
 &lt;/dependency&gt;</code></pre>
@@ -131,7 +131,7 @@ CANDIDATE: operation &lt;- /args/0/bizRequestNo item &lt;- /args/0/ruleCode</cod
 <p>平台归组维度：<code>appId + sceneId + planId + runId + stage + matchKey</code>。两侧都填 side，但 side 不参与归组。联调时优先核对以上六项。</p>
 <h3 id="同一调用链可传上下文context">同一调用链可传上下文：CONTEXT</h3>
 <p>双方 bindings 改为 <code>correlationMode=CONTEXT</code>，由两侧分流前的公共入口建立一个作用域：</p>
-<div class="code-label">java</div><pre tabindex="0"><code>import io.reconcile.sdk.context.CorrelationScope;
+<div class="code-label">java</div><pre tabindex="0"><code>import meepio.reconcile.sdk.context.CorrelationScope;
 
 try (CorrelationScope scope = CorrelationScope.open(&quot;LIMIT_CHECK&quot;)) {
     baselineService.check(snapshot);

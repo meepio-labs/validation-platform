@@ -14,12 +14,12 @@
 
 ```xml
 <dependency>
-  <groupId>io.reconcile</groupId>
+  <groupId>meepio.reconcile</groupId>
   <artifactId>validation-transport-grpc</artifactId>
   <version>1.0.0-SNAPSHOT</version>
 </dependency>
 <dependency>
-  <groupId>io.reconcile</groupId>
+  <groupId>meepio.reconcile</groupId>
   <artifactId>validation-discovery-spring</artifactId>
   <version>1.0.0-SNAPSHOT</version>
 </dependency>
@@ -32,13 +32,13 @@
 ```java
 package example.reporting;
 
-import io.reconcile.api.transport.EvidenceTransport;
-import io.reconcile.discovery.TransportProtocol;
-import io.reconcile.discovery.spring.DiscoveryBindings;
-import io.reconcile.rpc.RpcEvidenceTransport;
-import io.reconcile.rpc.discovery.ManagedEvidenceRpc;
-import io.reconcile.rpc.discovery.RpcClientOptions;
-import io.reconcile.rpc.discovery.RpcClients;
+import meepio.reconcile.api.transport.EvidenceTransport;
+import meepio.reconcile.discovery.TransportProtocol;
+import meepio.reconcile.discovery.spring.DiscoveryBindings;
+import meepio.reconcile.rpc.RpcEvidenceTransport;
+import meepio.reconcile.rpc.discovery.ManagedEvidenceRpc;
+import meepio.reconcile.rpc.discovery.RpcClientOptions;
+import meepio.reconcile.rpc.discovery.RpcClients;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -94,7 +94,7 @@ report.* 是本页配置类读取的属性，不是引入依赖即可生效的�
 
 ```xml
 <dependency>
-  <groupId>io.reconcile</groupId>
+  <groupId>meepio.reconcile</groupId>
   <artifactId>validation-discovery-nacos</artifactId>
   <version>1.0.0-SNAPSHOT</version>
 </dependency>
@@ -132,9 +132,9 @@ SOFARegistry 和 Tars Registry 不支持此协议；误配在客户端创建或�
 ```java
 package example.reporting;
 
-import io.reconcile.spring.config.CollectionConfiguration;
-import io.reconcile.spring.config.CollectionOptions;
-import io.reconcile.spring.config.CollectionOptionsLoader;
+import meepio.reconcile.spring.config.CollectionConfiguration;
+import meepio.reconcile.spring.config.CollectionOptions;
+import meepio.reconcile.spring.config.CollectionOptionsLoader;
 import java.io.IOException;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;

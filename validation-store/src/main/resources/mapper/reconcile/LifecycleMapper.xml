@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
-<mapper namespace="io.reconcile.store.mapper.LifecycleMapper">
-<select id="candidates" timeout="5" resultType="io.reconcile.store.entity.CaseRecord">
+<mapper namespace="meepio.reconcile.store.mapper.LifecycleMapper">
+<select id="candidates" timeout="5" resultType="meepio.reconcile.store.entity.CaseRecord">
  SELECT * FROM validation_case WHERE archived_at=0 AND status=#{status} AND updated_at &lt;= #{before}
  AND (updated_at &gt; #{afterAt} OR (updated_at=#{afterAt} AND case_id &gt; #{afterId}))
  ORDER BY updated_at,case_id LIMIT #{limit}
@@ -38,12 +38,12 @@
 <update id="clearChecks" timeout="5">
  UPDATE validation_check_result SET message=NULL,expected_json=NULL,actual_json=NULL,evidence_json=NULL WHERE case_id=#{caseId}
 </update>
-<select id="overdueCases" timeout="5" resultType="io.reconcile.store.entity.CaseRecord">
+<select id="overdueCases" timeout="5" resultType="meepio.reconcile.store.entity.CaseRecord">
  SELECT * FROM validation_case WHERE status='WAIT' AND deadline_at &lt;= #{before}
  AND (deadline_at &gt; #{afterAt} OR (deadline_at=#{afterAt} AND case_id &gt; #{afterId}))
  ORDER BY deadline_at,case_id LIMIT #{limit}
 </select>
-<select id="overdueTasks" timeout="5" resultType="io.reconcile.store.entity.StorageRows$TaskRow">
+<select id="overdueTasks" timeout="5" resultType="meepio.reconcile.store.entity.StorageRows$TaskRow">
  SELECT task_id,case_id,deadline_at FROM validation_task WHERE status='WAIT' AND deadline_at &lt;= #{before}
  AND (deadline_at &gt; #{afterAt} OR (deadline_at=#{afterAt} AND task_id &gt; #{afterId}))
  ORDER BY deadline_at,task_id LIMIT #{limit}

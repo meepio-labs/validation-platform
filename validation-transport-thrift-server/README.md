@@ -21,7 +21,7 @@ java -jar validation-server-distribution/target/validation-server-distribution-1
 
 ```xml
 <dependency>
-  <groupId>io.reconcile</groupId>
+  <groupId>meepio.reconcile</groupId>
   <artifactId>validation-transport-thrift-server</artifactId>
   <version>1.0.0-SNAPSHOT</version>
 </dependency>

@@ -1,1 +1,1 @@
-org.springframework.boot.autoconfigure.EnableAutoConfiguration=io.reconcile.rocketmq.server.tenant.TenantRocketMqConfiguration,io.reconcile.rocketmq.server.config.RocketMqServerAutoConfiguration
+org.springframework.boot.autoconfigure.EnableAutoConfiguration=meepio.reconcile.rocketmq.server.tenant.TenantRocketMqConfiguration,meepio.reconcile.rocketmq.server.config.RocketMqServerAutoConfiguration

@@ -7,7 +7,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
-	reconcile "io.reconcile/validation-sdk-go"
+	reconcile "meepio.reconcile/validation-sdk-go"
 	"os"
 	"time"
 )

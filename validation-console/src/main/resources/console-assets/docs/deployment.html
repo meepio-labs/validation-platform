@@ -13,7 +13,7 @@ bash scripts/run-server.sh --spring.profiles.active=example \
 <p><code>--spring.config.import=</code> 清除默认的本机私有配置导入。示例由 <code>application-example.yml</code> 提供 H2、初始化脚本和公开演示身份；启动环境中不要另外注入生产配置。当前示例管理员令牌为 <code>example-admin-credential</code>，上报身份 <code>trade-source</code> 使用 <code>example-app-credential</code>，仅限本机试用。</p>
 <p>打开 <code>http://127.0.0.1:19080/studio-vue/</code> 或 <code>http://127.0.0.1:19080/studio/docs/index.html</code>。终端 Ctrl+C 停止。本文没有声明当前机器已运行服务，也不依赖历史 PID 文件。</p>
 <h2 id="三idea-与本地-mysql">三、IDEA 与本地 MySQL</h2>
-<ol><li>导入根 <code>pom.xml</code>，设置 JDK 8，并让 Maven 使用 <code>config/maven-settings.xml</code>。</li><li>工作目录设为仓库根目录，启动类为 <code>io.reconcile.server.ServerApplication</code>。</li><li>MySQL 配置与建表步骤见 <a href="local-mysql.html">本地 MySQL</a>；默认不自动执行 DDL。</li><li>若调试 H2，在 Program arguments 填入第二节的 example、配置导入和端口参数。</li><li>修改文档后先执行 <code>python3 scripts/build-docs.py</code> 并刷新/构建资源；Vue 修改后重新构建前端。</li></ol>
+<ol><li>导入根 <code>pom.xml</code>，设置 JDK 8，并让 Maven 使用 <code>config/maven-settings.xml</code>。</li><li>工作目录设为仓库根目录，启动类为 <code>meepio.reconcile.server.ServerApplication</code>。</li><li>MySQL 配置与建表步骤见 <a href="local-mysql.html">本地 MySQL</a>；默认不自动执行 DDL。</li><li>若调试 H2，在 Program arguments 填入第二节的 example、配置导入和端口参数。</li><li>修改文档后先执行 <code>python3 scripts/build-docs.py</code> 并刷新/构建资源；Vue 修改后重新构建前端。</li></ol>
 <p>只启用 HTTP 时无需任何额外 RPC 模块。IDEA 中加载 SkyWalking 时激活 <code>monitoring-skywalking</code> Maven profile，并配置 JVM Agent；不要只改运行 YAML。</p>
 <h2 id="四发行包与按需能力">四、发行包与按需能力</h2>
 <div class="code-label">bash</div><pre tabindex="0"><code># HTTP 平台，带默认关闭的 Prometheus 适配。

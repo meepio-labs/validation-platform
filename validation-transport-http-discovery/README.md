@@ -14,17 +14,17 @@
 
 ```xml
 <dependency>
-  <groupId>io.reconcile</groupId>
+  <groupId>meepio.reconcile</groupId>
   <artifactId>validation-transport-http-discovery</artifactId>
   <version>1.0.0-SNAPSHOT</version>
 </dependency>
 <dependency>
-  <groupId>io.reconcile</groupId>
+  <groupId>meepio.reconcile</groupId>
   <artifactId>validation-discovery-spring</artifactId>
   <version>1.0.0-SNAPSHOT</version>
 </dependency>
 <dependency>
-  <groupId>io.reconcile</groupId>
+  <groupId>meepio.reconcile</groupId>
   <artifactId>validation-discovery-consul</artifactId>
   <version>1.0.0-SNAPSHOT</version>
 </dependency>
@@ -35,9 +35,9 @@
 ```java
 package example.reporting;
 
-import io.reconcile.discovery.TransportProtocol;
-import io.reconcile.discovery.spring.DiscoveryBindings;
-import io.reconcile.http.discovery.DiscoveryHttpEvidenceTransport;
+import meepio.reconcile.discovery.TransportProtocol;
+import meepio.reconcile.discovery.spring.DiscoveryBindings;
+import meepio.reconcile.http.discovery.DiscoveryHttpEvidenceTransport;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.core.env.Environment;
@@ -86,9 +86,9 @@ report:
 ```java
 package example.reporting;
 
-import io.reconcile.spring.config.CollectionConfiguration;
-import io.reconcile.spring.config.CollectionOptions;
-import io.reconcile.spring.config.CollectionOptionsLoader;
+import meepio.reconcile.spring.config.CollectionConfiguration;
+import meepio.reconcile.spring.config.CollectionOptions;
+import meepio.reconcile.spring.config.CollectionOptionsLoader;
 import java.io.IOException;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;

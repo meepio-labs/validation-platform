@@ -30,7 +30,7 @@ export RECONCILE_TOKEN=&#x27;&lt;该数据侧生产者令牌&gt;&#x27;
 export RECONCILE_TIMEOUT_MS=3000
 
 java -cp &#x27;validation-source-rocketmq/target/*:validation-source-rocketmq/target/dependency/*&#x27; \
-  io.reconcile.source.SourceApplication</code></pre>
+  meepio.reconcile.source.SourceApplication</code></pre>
 <p>普通 Spring 宿主可 <code>@Import(SourceConfiguration.class)</code>，但必须单独运行采集应用，不能占用业务原消费组。部署默认 HTTP 向平台提交；程序装配 SourceProcessor 可注入其他 EvidenceTransport，必须返回持久确认。BROKER_ACCEPTED 不被认作平台持久确认。</p>
 <p>当前默认装配不包含 RocketMQ ACL/TLS 参数；有认证环境由宿主按其 RocketMQ 客户端配置构造 consumer 并注册 SourceListener，不能将业务身份认证混同于平台生产者令牌。</p>
 <h2 id="四源配置字段">四、源配置字段</h2>

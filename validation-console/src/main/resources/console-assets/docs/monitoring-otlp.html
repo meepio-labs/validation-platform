@@ -31,7 +31,7 @@ MonitoringBackend backend = MonitoringBackends.open(
     Collections.singletonList(&quot;OTLP&quot;), Collections.singletonMap(&quot;OTLP&quot;, push));
 PlatformMetrics metrics = new PlatformMetrics(backend);
 // 交给 Spring Bean destroyMethod=&quot;close&quot; 管理，然后注入现有 ValidationService。</code></pre>
-<p>类型来自 <code>java.util</code>、<code>io.reconcile.monitoring</code>、<code>io.reconcile.monitoring.spi</code>、<code>io.reconcile.server.monitoring</code>；适配模块自身不依赖 Spring 或平台服务。</p>
+<p>类型来自 <code>java.util</code>、<code>meepio.reconcile.monitoring</code>、<code>meepio.reconcile.monitoring.spi</code>、<code>meepio.reconcile.server.monitoring</code>；适配模块自身不依赖 Spring 或平台服务。</p>
 <h2 id="交互流程">交互流程</h2>
 <figure class="architecture-figure mermaid-figure"><a href="diagram-monitoring-otlp-1-f1125e3f0cd7.svg" target="_blank" rel="noopener" aria-label="查看大图：交互时序图"><img src="diagram-monitoring-otlp-1-f1125e3f0cd7.svg" alt="交互时序图" loading="lazy"></a><figcaption>交互时序图 · 点击查看大图，可使用浏览器缩放</figcaption></figure><details><summary>查看图表源码（Mermaid）</summary><div class="code-label">mermaid</div><pre tabindex="0"><code>sequenceDiagram
     participant B as 对账处理线程

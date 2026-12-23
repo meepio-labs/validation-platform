@@ -14,12 +14,12 @@
 
 ```xml
 <dependency>
-  <groupId>io.reconcile</groupId>
+  <groupId>meepio.reconcile</groupId>
   <artifactId>validation-spring-boot-starter</artifactId>
   <version>1.0.0-SNAPSHOT</version>
 </dependency>
 <dependency>
-  <groupId>io.reconcile</groupId>
+  <groupId>meepio.reconcile</groupId>
   <artifactId>validation-transport-openfeign</artifactId>
   <version>1.0.0-SNAPSHOT</version>
 </dependency>
@@ -138,7 +138,7 @@ validation:
 ```java
 package example.reporting;
 
-import io.reconcile.openfeign.OpenFeignTransportAutoConfiguration;
+import meepio.reconcile.openfeign.OpenFeignTransportAutoConfiguration;
 import org.springframework.boot.autoconfigure.http.HttpMessageConvertersAutoConfiguration;
 import org.springframework.cloud.openfeign.FeignAutoConfiguration;
 import org.springframework.context.annotation.Configuration;
@@ -165,7 +165,7 @@ Environment 提供 validation.transport.* 属性；已有 placeholder 解析器�
 
 ```xml
 <dependency>
-  <groupId>io.reconcile</groupId>
+  <groupId>meepio.reconcile</groupId>
   <artifactId>validation-discovery-consul</artifactId>
   <version>1.0.0-SNAPSHOT</version>
 </dependency>

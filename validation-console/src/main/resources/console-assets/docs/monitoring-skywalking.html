@@ -7,5 +7,5 @@
 <p>编译后在包含本模块 target/test-classes、target/classes、monitoring-api 与 Micrometer/toolkit 依赖的测试类路径中运行：</p>
 <div class="code-label">bash</div><pre tabindex="0"><code>java -javaagent:/opt/skywalking-agent/skywalking-agent.jar \
   -Dskywalking.agent.service_name=validation-monitoring-probe \
-  -cp &quot;${PROBE_CLASSPATH}&quot; io.reconcile.monitoring.skywalking.SkyWalkingAgentProbe</code></pre>
+  -cp &quot;${PROBE_CLASSPATH}&quot; meepio.reconcile.monitoring.skywalking.SkyWalkingAgentProbe</code></pre>
 <p>看到 <code>SKYWALKING_AGENT_PROBE_OK</code> 表示本地 Agent 增强及计数验证通过，不代表 OAP 已接收。使用独立 JVM，勿对生产应用执行测试探针。</p><nav class="reading-links" aria-label="继续阅读"><a href="onboarding.html">业务接入总流程</a><a href="reporting-modules.html">选择上报通道</a></nav><footer>来源：validation-monitoring-skywalking/README.md · 随平台构建更新 · <a href="index.html">返回文档首页</a></footer></main></div></body></html>

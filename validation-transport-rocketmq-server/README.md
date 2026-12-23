@@ -16,7 +16,7 @@ java -jar validation-server-distribution/target/validation-server-distribution-1
   --spring.config.additional-location=file:/path/to/platform.yml
 ```
 
-也可使用本模块可执行入口 io.reconcile.rocketmq.RocketMqServerApplication。依赖和入口均需要配置；不能把只含 HTTP 的 validation-server 运行 classpath 当作已经带了消息消费者。
+也可使用本模块可执行入口 meepio.reconcile.rocketmq.RocketMqServerApplication。依赖和入口均需要配置；不能把只含 HTTP 的 validation-server 运行 classpath 当作已经带了消息消费者。
 
 ## 三、单租户配置
 

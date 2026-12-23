@@ -87,10 +87,10 @@
 <h2 id="三怎么开启">三、怎么开启</h2>
 <h3 id="java普通-springspring-mvcboot">Java：普通 Spring、Spring MVC、Boot</h3>
 <p>Spring 三种接入复用 <code>CollectionOptions.fileBuffer</code>。使用下面的本地配置 Bean；已有同名 Bean 时合并到该 Bean，不要重复声明。普通 Spring 导入已有 <code>CollectionConfiguration</code> 或 XML；Boot 保留 <code>reconcile.enabled=true</code>。</p>
-<div class="code-label">java</div><pre tabindex="0"><code>import io.reconcile.sdk.buffer.FileBufferOptions;
-import io.reconcile.sdk.capture.DeliveryOptions;
-import io.reconcile.spring.config.CollectionOptions;
-import io.reconcile.spring.config.CollectionOptionsLoader;
+<div class="code-label">java</div><pre tabindex="0"><code>import meepio.reconcile.sdk.buffer.FileBufferOptions;
+import meepio.reconcile.sdk.capture.DeliveryOptions;
+import meepio.reconcile.spring.config.CollectionOptions;
+import meepio.reconcile.spring.config.CollectionOptionsLoader;
 import org.springframework.context.annotation.Bean;
 import org.springframework.core.io.ClassPathResource;
 

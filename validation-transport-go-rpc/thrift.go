@@ -5,7 +5,7 @@ import (
 	"errors"
 	"github.com/apache/thrift/lib/go/thrift"
 	"io"
-	reconcile "io.reconcile/validation-sdk-go"
+	reconcile "meepio.reconcile/validation-sdk-go"
 	"net"
 	"sync"
 )

@@ -8,7 +8,7 @@
 <div class="code-label">bash</div><pre tabindex="0"><code>mvn -s config/maven-settings.xml   -pl validation-server-distribution -am -Procketmq package
 java -jar validation-server-distribution/target/validation-server-distribution-1.0.0-SNAPSHOT-exec.jar \
   --spring.config.additional-location=file:/path/to/platform.yml</code></pre>
-<p>也可使用本模块可执行入口 io.reconcile.rocketmq.RocketMqServerApplication。依赖和入口均需要配置；不能把只含 HTTP 的 validation-server 运行 classpath 当作已经带了消息消费者。</p>
+<p>也可使用本模块可执行入口 meepio.reconcile.rocketmq.RocketMqServerApplication。依赖和入口均需要配置；不能把只含 HTTP 的 validation-server 运行 classpath 当作已经带了消息消费者。</p>
 <h2 id="三单租户配置">三、单租户配置</h2>
 <div class="code-label">yaml</div><pre tabindex="0"><code># 用 RocketMqServerApplication 启动，并显式加载此文件。
 validation:

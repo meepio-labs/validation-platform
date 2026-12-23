@@ -2,19 +2,19 @@
 <project xmlns="http://maven.apache.org/POM/4.0.0">
   <modelVersion>4.0.0</modelVersion>
   <parent>
-    <groupId>io.reconcile</groupId>
+    <groupId>meepio.reconcile</groupId>
     <artifactId>validation-platform</artifactId>
     <version>1.0.0-SNAPSHOT</version>
   </parent>
   <artifactId>validation-transport-http-discovery</artifactId>
   <dependencies>
     <dependency>
-      <groupId>io.reconcile</groupId>
+      <groupId>meepio.reconcile</groupId>
       <artifactId>validation-discovery</artifactId>
       <version>${project.version}</version>
     </dependency>
     <dependency>
-      <groupId>io.reconcile</groupId>
+      <groupId>meepio.reconcile</groupId>
       <artifactId>validation-sdk</artifactId>
       <version>${project.version}</version>
     </dependency>
@@ -24,7 +24,7 @@
       <scope>test</scope>
     </dependency>
     <dependency>
-      <groupId>io.reconcile</groupId>
+      <groupId>meepio.reconcile</groupId>
       <artifactId>validation-discovery-consul</artifactId>
       <version>${project.version}</version>
       <scope>test</scope>

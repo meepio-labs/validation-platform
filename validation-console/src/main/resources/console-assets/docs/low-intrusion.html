@@ -71,7 +71,7 @@ app = CaptureASGI(app, client, [
 <p>只旁观业务实际调用 receive/send 的数据，不预读请求、不改变原消息。默认状态 200，可按路由配置 statuses。WebSocket、SSE、下载不采集；超限、未读完整请求或未完成响应整条拒绝，不发送截断快照。</p>
 <p>异步网络投递使用 <code>DeliveryOptions(mode=ASYNC, overflow=DROP_AND_COUNT)</code>；SYNC/CALLER_RUNS 仍可由用户配置，但会阻塞 ASGI 事件循环。请求解析和受限快照在调用线程内，不能称作完全没有业务开销。</p>
 <h3 id="go-http">Go HTTP</h3>
-<div class="code-label">go</div><pre tabindex="0"><code>import &quot;io.reconcile/validation-sdk-go/httpcapture&quot;
+<div class="code-label">go</div><pre tabindex="0"><code>import &quot;meepio.reconcile/validation-sdk-go/httpcapture&quot;
 
 wrap, err := httpcapture.New(client, []httpcapture.Route{
     {Method: &quot;POST&quot;, Path: &quot;/limit/check&quot;, Binding: &quot;limit-candidate&quot;},

@@ -10,14 +10,14 @@
 <div class="table-wrap"><table><thead><tr><th>协议</th><th>客户端文档</th><th>服务端文档</th></tr></thead><tbody><tr><td>Dubbo</td><td><a href="report-dubbo.html">validation-transport-dubbo</a></td><td><a href="server-dubbo.html">validation-transport-dubbo-server</a></td></tr><tr><td>gRPC</td><td><a href="report-grpc.html">validation-transport-grpc</a></td><td><a href="server-grpc.html">validation-transport-grpc-server</a></td></tr><tr><td>Thrift</td><td><a href="report-thrift.html">validation-transport-thrift</a></td><td><a href="server-thrift.html">validation-transport-thrift-server</a></td></tr><tr><td>SOFARPC</td><td><a href="report-sofa.html">validation-transport-sofa</a></td><td><a href="server-sofa.html">validation-transport-sofa-server</a></td></tr><tr><td>bRPC Java</td><td><a href="report-brpc.html">validation-transport-brpc</a></td><td><a href="server-brpc.html">validation-transport-brpc-server</a></td></tr><tr><td>Tars</td><td><a href="report-tars.html">validation-transport-tars</a></td><td><a href="server-tars.html">validation-transport-tars-server</a></td></tr></tbody></table></div>
 <h2 id="三无-spring-旧-spring-的直连方式">三、无 Spring / 旧 Spring 的直连方式</h2>
 <p>下面展示完整资源作用域。snapshotJson、principal、secret、hostPort 由宿主提供；生产复用一个长期客户端，停止时关闭，不要每条事件重建。</p>
-<div class="code-label">java</div><pre tabindex="0"><code>import io.reconcile.api.model.Models.EvidenceEvent;
-import io.reconcile.api.model.Models.Receipt;
-import io.reconcile.api.support.Json;
-import io.reconcile.discovery.TransportProtocol;
-import io.reconcile.rpc.RpcEvidenceTransport;
-import io.reconcile.rpc.discovery.ManagedEvidenceRpc;
-import io.reconcile.rpc.discovery.RpcClientOptions;
-import io.reconcile.rpc.discovery.RpcClients;
+<div class="code-label">java</div><pre tabindex="0"><code>import meepio.reconcile.api.model.Models.EvidenceEvent;
+import meepio.reconcile.api.model.Models.Receipt;
+import meepio.reconcile.api.support.Json;
+import meepio.reconcile.discovery.TransportProtocol;
+import meepio.reconcile.rpc.RpcEvidenceTransport;
+import meepio.reconcile.rpc.discovery.ManagedEvidenceRpc;
+import meepio.reconcile.rpc.discovery.RpcClientOptions;
+import meepio.reconcile.rpc.discovery.RpcClients;
 
 RpcClientOptions options = new RpcClientOptions();
 options.setAddress(hostPort); // 例如 127.0.0.1:9092，不填 HTTP 路径。
@@ -29,9 +29,9 @@ try (ManagedEvidenceRpc client = RpcClients.connect(TransportProtocol.THRIFT, op
 }</code></pre>
 <h2 id="四手动创建注册发现配置">四、手动创建注册发现配置</h2>
 <p>在调用 RpcClients.connect 之前设置，客户端不再设置 address：</p>
-<div class="code-label">java</div><pre tabindex="0"><code>import io.reconcile.discovery.DiscoveryMode;
-import io.reconcile.discovery.DiscoveryOptions;
-import io.reconcile.discovery.RegistryType;
+<div class="code-label">java</div><pre tabindex="0"><code>import meepio.reconcile.discovery.DiscoveryMode;
+import meepio.reconcile.discovery.DiscoveryOptions;
+import meepio.reconcile.discovery.RegistryType;
 
 DiscoveryOptions discovery = new DiscoveryOptions();
 discovery.setMode(DiscoveryMode.REGISTRY);

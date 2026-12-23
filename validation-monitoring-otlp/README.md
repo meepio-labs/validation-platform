@@ -43,7 +43,7 @@ PlatformMetrics metrics = new PlatformMetrics(backend);
 // 交给 Spring Bean destroyMethod="close" 管理，然后注入现有 ValidationService。
 ```
 
-类型来自 `java.util`、`io.reconcile.monitoring`、`io.reconcile.monitoring.spi`、`io.reconcile.server.monitoring`；适配模块自身不依赖 Spring 或平台服务。
+类型来自 `java.util`、`meepio.reconcile.monitoring`、`meepio.reconcile.monitoring.spi`、`meepio.reconcile.server.monitoring`；适配模块自身不依赖 Spring 或平台服务。
 
 ## 交互流程
 

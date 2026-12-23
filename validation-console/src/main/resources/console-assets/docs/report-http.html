@@ -10,7 +10,7 @@
 <p>本仓库的 Maven 构件需先发布到团队制品库；本机联调用根目录的 <code>mvn -s config/maven-settings.xml -DskipTests install</code>。下文凭据均由部署环境注入。</p>
 <h2 id="二依赖选择">二、依赖选择</h2>
 <div class="code-label">xml</div><pre tabindex="0"><code>&lt;dependency&gt;
-  &lt;groupId&gt;io.reconcile&lt;/groupId&gt;
+  &lt;groupId&gt;meepio.reconcile&lt;/groupId&gt;
   &lt;artifactId&gt;validation-sdk&lt;/artifactId&gt;
   &lt;version&gt;1.0.0-SNAPSHOT&lt;/version&gt;
 &lt;/dependency&gt;</code></pre>
@@ -18,9 +18,9 @@
 <h2 id="三原生-http-通道">三、原生 HTTP 通道</h2>
 <div class="code-label">java</div><pre tabindex="0"><code>package example.onboarding;
 
-import io.reconcile.api.http.HttpJsonClient;
-import io.reconcile.api.transport.EvidenceTransport;
-import io.reconcile.sdk.transport.HttpEvidenceTransport;
+import meepio.reconcile.api.http.HttpJsonClient;
+import meepio.reconcile.api.transport.EvidenceTransport;
+import meepio.reconcile.sdk.transport.HttpEvidenceTransport;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -42,9 +42,9 @@ public class HttpCollectionConfiguration {
 <p>同时依赖 <code>validation-spring</code>。在管理业务 Bean 的主容器导入本页通道配置类和 <code>CollectionConfiguration</code>，提供 <code>CollectionOptions</code>：</p>
 <div class="code-label">java</div><pre tabindex="0"><code>package example.reporting;
 
-import io.reconcile.spring.config.CollectionConfiguration;
-import io.reconcile.spring.config.CollectionOptions;
-import io.reconcile.spring.config.CollectionOptionsLoader;
+import meepio.reconcile.spring.config.CollectionConfiguration;
+import meepio.reconcile.spring.config.CollectionOptions;
+import meepio.reconcile.spring.config.CollectionOptionsLoader;
 import java.io.IOException;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -70,12 +70,12 @@ public class CollectionSetup {
 <p>当前验证范围为 Boot 2.7 / JDK 8。通道 Bean 被采集 starter 注入 Publisher；一个 Publisher 只选择一个主 <code>EvidenceTransport</code>，组合降级时提供包装后的单一 Bean。</p>
 <h2 id="五直接发送与采集入口">五、直接发送与采集入口</h2>
 <p>已有固定 EvidenceEvent 时可以同步发送；此方式不会经过 AOP、采样或 Publisher 隔离：</p>
-<div class="code-label">java</div><pre tabindex="0"><code>import io.reconcile.api.http.HttpJsonClient;
-import io.reconcile.api.model.Models.EvidenceEvent;
-import io.reconcile.api.model.Models.Receipt;
-import io.reconcile.api.support.Json;
-import io.reconcile.api.transport.EvidenceTransport;
-import io.reconcile.sdk.transport.HttpEvidenceTransport;
+<div class="code-label">java</div><pre tabindex="0"><code>import meepio.reconcile.api.http.HttpJsonClient;
+import meepio.reconcile.api.model.Models.EvidenceEvent;
+import meepio.reconcile.api.model.Models.Receipt;
+import meepio.reconcile.api.support.Json;
+import meepio.reconcile.api.transport.EvidenceTransport;
+import meepio.reconcile.sdk.transport.HttpEvidenceTransport;
 
 // snapshotJson 是已冻结的采集事件 JSON，不是规则计划。
 EvidenceEvent event = Json.read(snapshotJson, EvidenceEvent.class);

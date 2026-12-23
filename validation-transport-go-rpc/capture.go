@@ -4,7 +4,7 @@ import (
 	"context"
 	"errors"
 	"google.golang.org/grpc"
-	reconcile "io.reconcile/validation-sdk-go"
+	reconcile "meepio.reconcile/validation-sdk-go"
 )
 
 // CaptureRoute 定义一个 unary RPC 的采集点；投影仅提取必要字段，不执行比对或查库。

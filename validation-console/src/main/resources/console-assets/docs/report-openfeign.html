@@ -7,12 +7,12 @@
 <p>本仓库的 Maven 构件需先发布到团队制品库；本机联调用根目录的 <code>mvn -s config/maven-settings.xml -DskipTests install</code>。下文凭据均由部署环境注入。</p>
 <h2 id="二maven-依赖">二、Maven 依赖</h2>
 <div class="code-label">xml</div><pre tabindex="0"><code>&lt;dependency&gt;
-  &lt;groupId&gt;io.reconcile&lt;/groupId&gt;
+  &lt;groupId&gt;meepio.reconcile&lt;/groupId&gt;
   &lt;artifactId&gt;validation-spring-boot-starter&lt;/artifactId&gt;
   &lt;version&gt;1.0.0-SNAPSHOT&lt;/version&gt;
 &lt;/dependency&gt;
 &lt;dependency&gt;
-  &lt;groupId&gt;io.reconcile&lt;/groupId&gt;
+  &lt;groupId&gt;meepio.reconcile&lt;/groupId&gt;
   &lt;artifactId&gt;validation-transport-openfeign&lt;/artifactId&gt;
   &lt;version&gt;1.0.0-SNAPSHOT&lt;/version&gt;
 &lt;/dependency&gt;</code></pre>
@@ -96,7 +96,7 @@ validation:
 <h2 id="四普通-spring-5">四、普通 Spring 5</h2>
 <div class="code-label">java</div><pre tabindex="0"><code>package example.reporting;
 
-import io.reconcile.openfeign.OpenFeignTransportAutoConfiguration;
+import meepio.reconcile.openfeign.OpenFeignTransportAutoConfiguration;
 import org.springframework.boot.autoconfigure.http.HttpMessageConvertersAutoConfiguration;
 import org.springframework.cloud.openfeign.FeignAutoConfiguration;
 import org.springframework.context.annotation.Configuration;
@@ -116,7 +116,7 @@ public class FeignReportingConfiguration {
 <h2 id="五平台目录模式platformregistry">五、平台目录模式（PLATFORM_REGISTRY）</h2>
 <p>增加一个注册模块，例如 Consul：</p>
 <div class="code-label">xml</div><pre tabindex="0"><code>&lt;dependency&gt;
-  &lt;groupId&gt;io.reconcile&lt;/groupId&gt;
+  &lt;groupId&gt;meepio.reconcile&lt;/groupId&gt;
   &lt;artifactId&gt;validation-discovery-consul&lt;/artifactId&gt;
   &lt;version&gt;1.0.0-SNAPSHOT&lt;/version&gt;
 &lt;/dependency&gt;</code></pre>

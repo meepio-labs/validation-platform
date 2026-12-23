@@ -28,14 +28,14 @@
 下面展示完整资源作用域。snapshotJson、principal、secret、hostPort 由宿主提供；生产复用一个长期客户端，停止时关闭，不要每条事件重建。
 
 ```java
-import io.reconcile.api.model.Models.EvidenceEvent;
-import io.reconcile.api.model.Models.Receipt;
-import io.reconcile.api.support.Json;
-import io.reconcile.discovery.TransportProtocol;
-import io.reconcile.rpc.RpcEvidenceTransport;
-import io.reconcile.rpc.discovery.ManagedEvidenceRpc;
-import io.reconcile.rpc.discovery.RpcClientOptions;
-import io.reconcile.rpc.discovery.RpcClients;
+import meepio.reconcile.api.model.Models.EvidenceEvent;
+import meepio.reconcile.api.model.Models.Receipt;
+import meepio.reconcile.api.support.Json;
+import meepio.reconcile.discovery.TransportProtocol;
+import meepio.reconcile.rpc.RpcEvidenceTransport;
+import meepio.reconcile.rpc.discovery.ManagedEvidenceRpc;
+import meepio.reconcile.rpc.discovery.RpcClientOptions;
+import meepio.reconcile.rpc.discovery.RpcClients;
 
 RpcClientOptions options = new RpcClientOptions();
 options.setAddress(hostPort); // 例如 127.0.0.1:9092，不填 HTTP 路径。
@@ -52,9 +52,9 @@ try (ManagedEvidenceRpc client = RpcClients.connect(TransportProtocol.THRIFT, op
 在调用 RpcClients.connect 之前设置，客户端不再设置 address：
 
 ```java
-import io.reconcile.discovery.DiscoveryMode;
-import io.reconcile.discovery.DiscoveryOptions;
-import io.reconcile.discovery.RegistryType;
+import meepio.reconcile.discovery.DiscoveryMode;
+import meepio.reconcile.discovery.DiscoveryOptions;
+import meepio.reconcile.discovery.RegistryType;
 
 DiscoveryOptions discovery = new DiscoveryOptions();
 discovery.setMode(DiscoveryMode.REGISTRY);

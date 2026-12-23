@@ -2,7 +2,7 @@
 <project xmlns="http://maven.apache.org/POM/4.0.0">
   <modelVersion>4.0.0</modelVersion>
   <parent>
-    <groupId>io.reconcile</groupId>
+    <groupId>meepio.reconcile</groupId>
     <artifactId>validation-platform</artifactId>
     <version>1.0.0-SNAPSHOT</version>
   </parent>
@@ -14,7 +14,7 @@
       <version>${transmittable-thread-local.version}</version>
     </dependency>
     <dependency>
-      <groupId>io.reconcile</groupId>
+      <groupId>meepio.reconcile</groupId>
       <artifactId>validation-api</artifactId>
       <version>${project.version}</version>
     </dependency>

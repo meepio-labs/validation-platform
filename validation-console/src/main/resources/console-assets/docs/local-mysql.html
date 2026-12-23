@@ -18,7 +18,7 @@
       trade-target: ${RECONCILE_TARGET_TOKEN}</code></pre>
 <p>通过运行环境注入实际值。默认 <code>application.yml</code> 从仓库根目录导入该文件，因此 IDEA 工作目录也应设为仓库根目录。<code>example</code> profile 用于内存 H2，使用第二套启动配置时清除私有文件导入。</p>
 <h2 id="三idea-启动">三、IDEA 启动</h2>
-<p>导入根 Maven 工程，选择 JDK 8，直接运行 <code>io.reconcile.server.ServerApplication</code>。默认端口 9080；确认没有另一个实例占用它。调试监控/RPC 时同时激活所需 Maven profile，具体见 <a href="deployment.html">部署与运行</a>。</p>
+<p>导入根 Maven 工程，选择 JDK 8，直接运行 <code>meepio.reconcile.server.ServerApplication</code>。默认端口 9080；确认没有另一个实例占用它。调试监控/RPC 时同时激活所需 Maven profile，具体见 <a href="deployment.html">部署与运行</a>。</p>
 <ul><li><code>/studio-vue/</code>：完整工作台。</li><li><code>/studio</code>：原版配置页面。</li><li><code>/studio/docs/index.html</code>：文档中心。</li></ul>
 <p>使用自己配置的管理员令牌连接页面。停止服务使用 IDEA Stop；数据库独立运行，不随服务停止。</p>
 <h2 id="四终端启动">四、终端启动</h2>

@@ -2,7 +2,7 @@ package reconcile
 
 import (
 	"context"
-	"io.reconcile/validation-sdk-go/internal/jsonvalue"
+	"meepio.reconcile/validation-sdk-go/internal/jsonvalue"
 )
 
 // BatchEvidenceTransport 是可选能力，未实现的 RPC/MQ/自定义通道逐条发送并共享分段并发。

@@ -6,22 +6,22 @@
 
 新增统一客户端入口，复用原有协议和采集配置；最小代码、资源所有权与四步向导见 [简化接入](../docs/简化接入与平台演进.md)。
 
-独立 Go module `io.reconcile/validation-sdk-go`，包名 `reconcile`。核心采集/投递包运行时只使用 Go 标准库；可选 httpcapture 包使用 httpsnoop 保持 HTTP 接口行为，不依赖 Spring、Java、本地数据库或业务 RuleValidator。go.mod 声明 Go 1.22，当前本机使用 Go 1.27.3 验收；其他版本尚未执行兼容矩阵。
+独立 Go module `meepio.reconcile/validation-sdk-go`，包名 `reconcile`。核心采集/投递包运行时只使用 Go 标准库；可选 httpcapture 包使用 httpsnoop 保持 HTTP 接口行为，不依赖 Spring、Java、本地数据库或业务 RuleValidator。go.mod 声明 Go 1.22，当前本机使用 Go 1.27.3 验收；其他版本尚未执行兼容矩阵。
 
 ## 一、安装与模块边界
 
 当前为本地源码模块，尚未发布到公共仓库。在接入方 go.mod 中添加依赖和本地路径映射：
 
 ```go
-require io.reconcile/validation-sdk-go v0.0.0
+require meepio.reconcile/validation-sdk-go v0.0.0
 
-replace io.reconcile/validation-sdk-go => /你的本地路径/validation-platform/validation-sdk-go
+replace meepio.reconcile/validation-sdk-go => /你的本地路径/validation-platform/validation-sdk-go
 ```
 
 然后业务代码导入：
 
 ```go
-import reconcile "io.reconcile/validation-sdk-go"
+import reconcile "meepio.reconcile/validation-sdk-go"
 ```
 
 这里的 module 名称是本地引用标识，不是一个已经上线的下载地址。发布到公司代码仓库时再统一调整 module 路径和引用。业务项目在自己的 Go module 内执行 go mod tidy，不需要把整个 Java 工程加到构建中。

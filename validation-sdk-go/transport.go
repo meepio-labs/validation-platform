@@ -6,7 +6,7 @@ import (
 	"encoding/json"
 	"errors"
 	"io"
-	"io.reconcile/validation-sdk-go/internal/jsonvalue"
+	"meepio.reconcile/validation-sdk-go/internal/jsonvalue"
 	"net"
 	"net/http"
 	"net/url"

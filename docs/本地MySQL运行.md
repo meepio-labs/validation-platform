@@ -29,7 +29,7 @@ validation:
 
 ## 三、IDEA 启动
 
-导入根 Maven 工程，选择 JDK 8，直接运行 `io.reconcile.server.ServerApplication`。默认端口 9080；确认没有另一个实例占用它。调试监控/RPC 时同时激活所需 Maven profile，具体见 [部署与运行](部署与运行.md)。
+导入根 Maven 工程，选择 JDK 8，直接运行 `meepio.reconcile.server.ServerApplication`。默认端口 9080；确认没有另一个实例占用它。调试监控/RPC 时同时激活所需 Maven profile，具体见 [部署与运行](部署与运行.md)。
 
 - `/studio-vue/`：完整工作台。
 - `/studio`：原版配置页面。

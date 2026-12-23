@@ -1,1 +1,1 @@
-org.springframework.boot.autoconfigure.EnableAutoConfiguration=io.reconcile.sofa.server.SofaEvidenceServerConfiguration
+org.springframework.boot.autoconfigure.EnableAutoConfiguration=meepio.reconcile.sofa.server.SofaEvidenceServerConfiguration

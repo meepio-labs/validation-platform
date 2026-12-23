@@ -9,7 +9,7 @@
 <p>本仓库的 Maven 构件需先发布到团队制品库；本机联调用根目录的 <code>mvn -s config/maven-settings.xml -DskipTests install</code>。下文凭据均由部署环境注入。</p>
 <h2 id="二依赖与通道">二、依赖与通道</h2>
 <div class="code-label">xml</div><pre tabindex="0"><code>&lt;dependency&gt;
-  &lt;groupId&gt;io.reconcile&lt;/groupId&gt;
+  &lt;groupId&gt;meepio.reconcile&lt;/groupId&gt;
   &lt;artifactId&gt;validation-spring&lt;/artifactId&gt;
   &lt;version&gt;1.0.0-SNAPSHOT&lt;/version&gt;
 &lt;/dependency&gt;</code></pre>
@@ -17,9 +17,9 @@
 <h2 id="三java-配置">三、Java 配置</h2>
 <div class="code-label">java</div><pre tabindex="0"><code>package example.reporting;
 
-import io.reconcile.spring.config.CollectionConfiguration;
-import io.reconcile.spring.config.CollectionOptions;
-import io.reconcile.spring.config.CollectionOptionsLoader;
+import meepio.reconcile.spring.config.CollectionConfiguration;
+import meepio.reconcile.spring.config.CollectionOptions;
+import meepio.reconcile.spring.config.CollectionOptionsLoader;
 import java.io.IOException;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -47,15 +47,15 @@ public class CollectionSetup {
                            http://www.springframework.org/schema/context https://www.springframework.org/schema/context/spring-context.xsd&quot;&gt;
   &lt;!-- 若业务父容器已有占位符处理器，复用已有处理器。环境变量或 JVM -D 提供配置。 --&gt;
   &lt;context:property-placeholder/&gt;
-  &lt;bean id=&quot;collectionOptions&quot; class=&quot;io.reconcile.spring.config.CollectionOptionsLoader&quot; factory-method=&quot;load&quot;&gt;
+  &lt;bean id=&quot;collectionOptions&quot; class=&quot;meepio.reconcile.spring.config.CollectionOptionsLoader&quot; factory-method=&quot;load&quot;&gt;
     &lt;constructor-arg value=&quot;classpath:reconcile.json&quot;/&gt;
   &lt;/bean&gt;
-  &lt;bean id=&quot;platformClient&quot; class=&quot;io.reconcile.api.http.HttpJsonClient&quot;&gt;
+  &lt;bean id=&quot;platformClient&quot; class=&quot;meepio.reconcile.api.http.HttpJsonClient&quot;&gt;
     &lt;constructor-arg index=&quot;0&quot; value=&quot;${RECONCILE_PLATFORM_URL}&quot;/&gt;
     &lt;constructor-arg index=&quot;1&quot; value=&quot;${RECONCILE_APP_TOKEN}&quot;/&gt;
     &lt;constructor-arg index=&quot;2&quot; value=&quot;1000&quot;/&gt;
   &lt;/bean&gt;
-  &lt;bean id=&quot;evidenceTransport&quot; class=&quot;io.reconcile.sdk.transport.HttpEvidenceTransport&quot;&gt;
+  &lt;bean id=&quot;evidenceTransport&quot; class=&quot;meepio.reconcile.sdk.transport.HttpEvidenceTransport&quot;&gt;
     &lt;constructor-arg ref=&quot;platformClient&quot;/&gt;
     &lt;constructor-arg value=&quot;/evidence&quot;/&gt;
   &lt;/bean&gt;
@@ -68,7 +68,7 @@ public class CollectionSetup {
 public LimitResult check(LimitRequest request) {
     return limitService.calculate(request);
 }</code></pre>
-<p>注解位于 io.reconcile.spring.annotation.ReconcileCapture；使用真实业务类型。返回时采集快照，旧逻辑和新逻辑的调用、灰度决策、影子写隔离仍由业务流程控制。</p>
+<p>注解位于 meepio.reconcile.spring.annotation.ReconcileCapture；使用真实业务类型。返回时采集快照，旧逻辑和新逻辑的调用、灰度决策、影子写隔离仍由业务流程控制。</p>
 <p>不能改方法注解时，在 reconcile.json 的 methods 中配置完整类名#方法(参数类型) 与 binding；私有/final 方法、同 Bean 自调用不能依赖代理采集。特殊时机调用 Collector.capture。</p>
 <p>写入场景使用 AFTER_COMMIT，只上报实际提交结果。事务 Advisor 必须在采集 Advisor 外层，例如事务 order=0、采集 order=100；回滚不报提交结果，没有活动事务记采集失败。默认无客户端本地消息表，提交后进程崩溃可能漏报。</p>
 <h2 id="六关联容量与配置变更">六、关联、容量与配置变更</h2>

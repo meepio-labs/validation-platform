@@ -1,4 +1,4 @@
-module io.reconcile/validation-transport-go-rpc
+module meepio.reconcile/validation-transport-go-rpc
 
 go 1.23
 
@@ -13,9 +13,9 @@ require (
 	github.com/apache/thrift v0.22.0
 	google.golang.org/grpc v1.71.3
 	google.golang.org/protobuf v1.36.4
-	io.reconcile/validation-sdk-go v0.0.0
+	meepio.reconcile/validation-sdk-go v0.0.0
 )
 
-replace io.reconcile/validation-sdk-go => ../validation-sdk-go
+replace meepio.reconcile/validation-sdk-go => ../validation-sdk-go
 
 require github.com/go-zookeeper/zk v1.0.4

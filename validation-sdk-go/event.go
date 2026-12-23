@@ -5,7 +5,7 @@ import (
 	"encoding/hex"
 	"encoding/json"
 	"errors"
-	"io.reconcile/validation-sdk-go/internal/jsonvalue"
+	"meepio.reconcile/validation-sdk-go/internal/jsonvalue"
 	"regexp"
 	"time"
 )

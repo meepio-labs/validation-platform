@@ -1,8 +1,8 @@
 package example.reporting;
 
-import io.reconcile.discovery.TransportProtocol;
-import io.reconcile.discovery.spring.DiscoveryBindings;
-import io.reconcile.http.discovery.DiscoveryHttpEvidenceTransport;
+import meepio.reconcile.discovery.TransportProtocol;
+import meepio.reconcile.discovery.spring.DiscoveryBindings;
+import meepio.reconcile.http.discovery.DiscoveryHttpEvidenceTransport;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.core.env.Environment;

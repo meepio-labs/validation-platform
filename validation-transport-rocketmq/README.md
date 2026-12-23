@@ -14,7 +14,7 @@
 
 ```xml
 <dependency>
-  <groupId>io.reconcile</groupId>
+  <groupId>meepio.reconcile</groupId>
   <artifactId>validation-transport-rocketmq</artifactId>
   <version>1.0.0-SNAPSHOT</version>
 </dependency>
@@ -36,13 +36,13 @@
 ```java
 package example.onboarding;
 
-import io.reconcile.api.http.HttpJsonClient;
-import io.reconcile.api.transport.EvidenceTransport;
-import io.reconcile.rocketmq.producer.RocketMqSender;
-import io.reconcile.rocketmq.transport.RocketMqEvidenceTransport;
-import io.reconcile.sdk.capture.DeliveryMetrics;
-import io.reconcile.sdk.transport.FallbackEvidenceTransport;
-import io.reconcile.sdk.transport.HttpEvidenceTransport;
+import meepio.reconcile.api.http.HttpJsonClient;
+import meepio.reconcile.api.transport.EvidenceTransport;
+import meepio.reconcile.rocketmq.producer.RocketMqSender;
+import meepio.reconcile.rocketmq.transport.RocketMqEvidenceTransport;
+import meepio.reconcile.sdk.capture.DeliveryMetrics;
+import meepio.reconcile.sdk.transport.FallbackEvidenceTransport;
+import meepio.reconcile.sdk.transport.HttpEvidenceTransport;
 import org.apache.rocketmq.client.producer.DefaultMQProducer;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
@@ -92,9 +92,9 @@ public class RocketMqCollectionConfiguration {
 ```java
 package example.reporting;
 
-import io.reconcile.spring.config.CollectionConfiguration;
-import io.reconcile.spring.config.CollectionOptions;
-import io.reconcile.spring.config.CollectionOptionsLoader;
+import meepio.reconcile.spring.config.CollectionConfiguration;
+import meepio.reconcile.spring.config.CollectionOptions;
+import meepio.reconcile.spring.config.CollectionOptionsLoader;
 import java.io.IOException;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;

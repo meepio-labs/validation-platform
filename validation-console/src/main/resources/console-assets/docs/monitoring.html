@@ -99,8 +99,8 @@ public class MonitoringConfiguration {
                 env.getRequiredProperty(&quot;validation.server.monitoring.token&quot;));
     }
 }</code></pre>
-<p>代码类型分别位于 <code>io.reconcile.monitoring.MonitoringBackends</code>、<code>io.reconcile.server.monitoring</code> 和 Spring 标准包。使用 <code>DelegatingFilterProxy</code> 将 <code>prometheusMetricsFilter</code> 注册在业务认证过滤器之前；过滤器内部只匹配专用路径。将同一 <code>PlatformMetrics</code> 注入平台 <code>ValidationService.setOperationalMetrics</code>；多租户通过 <code>TenantResources.setOperationalMetrics</code> 向各服务及 Worker 传递，并将同一实例交给 <code>TenantRegistry</code>。现有 Boot 平台已完成这些装配，无需再建第二套 Bean。</p>
-<p>适配器本身可用 <code>MonitoringBackends.open(types, factories)</code> 显式工厂方式装配，不依赖 Spring 扫包。新增监控厂商实现 <code>MonitoringBackendFactory</code> 与 <code>MonitoringBackend</code>，在 <code>META-INF/services/io.reconcile.monitoring.spi.MonitoringBackendFactory</code> 登记工厂即可；核心业务埋点不变。</p>
+<p>代码类型分别位于 <code>meepio.reconcile.monitoring.MonitoringBackends</code>、<code>meepio.reconcile.server.monitoring</code> 和 Spring 标准包。使用 <code>DelegatingFilterProxy</code> 将 <code>prometheusMetricsFilter</code> 注册在业务认证过滤器之前；过滤器内部只匹配专用路径。将同一 <code>PlatformMetrics</code> 注入平台 <code>ValidationService.setOperationalMetrics</code>；多租户通过 <code>TenantResources.setOperationalMetrics</code> 向各服务及 Worker 传递，并将同一实例交给 <code>TenantRegistry</code>。现有 Boot 平台已完成这些装配，无需再建第二套 Bean。</p>
+<p>适配器本身可用 <code>MonitoringBackends.open(types, factories)</code> 显式工厂方式装配，不依赖 Spring 扫包。新增监控厂商实现 <code>MonitoringBackendFactory</code> 与 <code>MonitoringBackend</code>，在 <code>META-INF/services/meepio.reconcile.monitoring.spi.MonitoringBackendFactory</code> 登记工厂即可；核心业务埋点不变。</p>
 <h3 id="主动推送到-prometheus-collector">主动推送到 Prometheus / Collector</h3>
 <div class="code-label">yaml</div><pre tabindex="0"><code>validation:
   server:
@@ -228,7 +228,7 @@ java -javaagent:/opt/skywalking-agent/skywalking-agent.jar \
   -Dsurefire.failIfNoSpecifiedTests=false \
   -Dprometheus.binary=/本机路径/prometheus test</code></pre>
 <p>未提供 <code>prometheus.binary</code> 时此项集成测试跳过；普通监控回归测试仍执行。Collector 持久队列模板尚未进行实际部署验收。</p>
-<p>真实 Agent 的独立 JVM 验收入口为 <code>validation-monitoring-skywalking/src/test/java/io/reconcile/monitoring/skywalking/SkyWalkingAgentProbe.java</code>；它验证增强后的计数、毫秒计时及禁止热重建。验收过程不连接业务 OAP、不发送通知。普通回归测试不加 Agent，专门覆盖缺 Agent 时的拒绝行为。</p>
+<p>真实 Agent 的独立 JVM 验收入口为 <code>validation-monitoring-skywalking/src/test/java/meepio/reconcile/monitoring/skywalking/SkyWalkingAgentProbe.java</code>；它验证增强后的计数、毫秒计时及禁止热重建。验收过程不连接业务 OAP、不发送通知。普通回归测试不加 Agent，专门覆盖缺 Agent 时的拒绝行为。</p>
 <p>实际 Prometheus/Grafana/Alertmanager 部署、OAP 入库及 UI/告警端到端验收需在目标监控环境完成；仓库部署物料不能代替环境联调。仅凭本地单测不声明生产容量达标。</p>
 <p>后续事项：SDK 丢弃/重试指标接出、RocketMQ Broker 积压 exporter、持久业务聚合看板、业务异常认领与通知闭环。客户端不使用本地消息表，对账明细保留在平台存储。</p>
 <p>平台任务重试耗尽事件包括 <code>DISPATCH_DEAD</code>、<code>DEADLINE_DEAD</code>、<code>MQ_SEND_DEAD</code>、<code>NOTIFICATION_DEAD</code>，均通过 <code>reconcile_platform_work_total</code> 上报。查询和补投方法见 <a href="work-operations.html">失败任务与补投</a>。这些计数不是数据库当前死信存量。</p><nav class="reading-links" aria-label="继续阅读"><a href="transports-tenancy.html">上一篇：协议入口与租户配置</a><a href="capacity.html">下一篇：容量与隔离</a></nav><footer>来源：docs/监控平台接入.md · 随平台构建更新 · <a href="index.html">返回文档首页</a></footer></main></div></body></html>

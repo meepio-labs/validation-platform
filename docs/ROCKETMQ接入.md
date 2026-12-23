@@ -2,7 +2,7 @@
 
 ## 模块与基础设施
 
-所有模块使用 `io.reconcile` 包名和 Maven groupId，公共依赖从 Maven Central 镜像获取。运行依赖为 MySQL、Apache RocketMQ 和 HTTP，不依赖任何专有注册中心、消息队列、账号体系或内部 Maven 仓库。
+所有模块使用 `meepio.reconcile` 包名和 Maven groupId，公共依赖从 Maven Central 镜像获取。运行依赖为 MySQL、Apache RocketMQ 和 HTTP，不依赖任何专有注册中心、消息队列、账号体系或内部 Maven 仓库。
 
 | 模块 | 用途 |
 | --- | --- |
@@ -55,7 +55,7 @@ EvidenceTransport transport = new FallbackEvidenceTransport(primary, fallback, 1
 
 ## 平台部署与配置
 
-默认 `ServerApplication` 使用 MySQL 调度和 HTTP 接收。消息部署使用 `io.reconcile.rocketmq.RocketMqServerApplication`，其配置模板为 `config/rocketmq-example.yml`。
+默认 `ServerApplication` 使用 MySQL 调度和 HTTP 接收。消息部署使用 `meepio.reconcile.rocketmq.RocketMqServerApplication`，其配置模板为 `config/rocketmq-example.yml`。
 
 ```bash
 ./scripts/build.sh
