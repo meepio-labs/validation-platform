@@ -51,6 +51,15 @@ public final class ValidationService {
       tenantRegistry.verifyApp(meepio.reconcile.api.security.TenantContext.required(), appId);
   }
 
+  /** 取得场景级配额；单租户部署和未配置场景继续沿用原有入口预算。 */
+  private meepio.reconcile.server.tenant.TenantRegistry.ScenePermit sceneQuota(
+      EvidenceEvent event) {
+    if (tenantRegistry == null)
+      return meepio.reconcile.server.tenant.TenantRegistry.ScenePermit.unbounded();
+    return tenantRegistry.enterScene(
+        meepio.reconcile.api.security.TenantContext.required(), event.appId, event.sceneId);
+  }
+
   /** 可选进程指标；Spring 注入共享实例，手工装配默认关闭。 */
   private PlatformMetrics operationalMetrics = PlatformMetrics.DISABLED;
 
@@ -304,86 +313,88 @@ public final class ValidationService {
     storageRouter.route(e.appId, id);
     String eventKey = Json.digest(Arrays.asList(principal, e.appId, e.sceneId, e.eventId));
     String digest = Json.digest(Arrays.asList(withResult, e));
-    return db.tx(
-        c -> {
-          ScenePlan plan = store.plan(planKey(e.appId, e.sceneId, e.planId));
-          if (plan == null) throw new ProtocolException(404, "Unknown scene plan");
-          if (withResult
-              ? !principal.equals(plan.sources.get(e.side))
-              : !principal.equals(plan.appId))
-            throw new ProtocolException(403, "Source not authorized for scene/side");
-          String old = store.inboxDigest(eventKey);
-          if (old != null) {
-            if (!old.equals(digest)) throw new ProtocolException(409, "Event ID conflict");
-            return new Receipt(id, "DUPLICATE");
-          }
-          CaseView cv = load(c, id, true);
-          if (cv == null) {
-            // 只阻止新实例；已经接收的实例、重试和补齐数据仍按固定计划处理。
-            String managedStatus =
-                db.mapper(meepio.reconcile.store.mapper.ManagedMapper.class)
-                    .sceneStatus(ManagedDesignService.sceneKey(e.appId, e.sceneId));
-            if (managedStatus != null && !"ACTIVE".equals(managedStatus))
-              throw new ProtocolException(409, "Scene does not accept new cases: " + managedStatus);
-            cv = new CaseView();
-            cv.caseId = id;
-            cv.appId = e.appId;
-            cv.sceneId = e.sceneId;
-            cv.runId = e.runId;
-            cv.matchKey = e.matchKey;
-            cv.stage = e.stage;
-            cv.plan = plan;
-            cv.deadlineAt = clock.getAsLong() + plan.evidenceTimeoutMs;
-            store.insertCase(cv, clock.getAsLong());
-            operationalMetrics.business().event(cv.plan.validationType, Event.CASE_CREATED);
-            schedule(c, DEADLINE, "case-deadline:" + id, id, null, cv.deadlineAt);
-          }
-          if (!cv.plan.planId.equals(e.planId))
-            throw new ProtocolException(409, "Case already bound to another plan");
-          boolean wasReady = cv.results.keySet().containsAll(cv.plan.sources.keySet());
-          if (withResult) {
-            EvidenceEvent before = cv.results.get(e.side);
-            if (before != null && !evidenceDigest(before).equals(evidenceDigest(e)))
-              throw new ProtocolException(
-                  409, "Conflicting terminal evidence; use a new runId for revalidation");
-            if (before == null) {
-              if (cv.archivedAt > 0)
-                throw new ProtocolException(
-                    409, "Archived case is sealed; use a new runId for revalidation");
-              store.insertEvidence(id, e, principal, clock.getAsLong());
-              cv.results.put(e.side, e);
-              operationalMetrics.business().event(cv.plan.validationType, Event.EVIDENCE_ACCEPTED);
-              if (clock.getAsLong() > cv.deadlineAt)
-                operationalMetrics.business().event(cv.plan.validationType, Event.EVIDENCE_LATE);
-              if (e.executionError != null)
-                operationalMetrics
-                    .business()
-                    .event(cv.plan.validationType, Event.EVIDENCE_EXECUTION_ERROR);
+    try (meepio.reconcile.server.tenant.TenantRegistry.ScenePermit ignored = sceneQuota(e)) {
+      return db.tx(
+          c -> {
+            ScenePlan plan = store.plan(planKey(e.appId, e.sceneId, e.planId));
+            if (plan == null) throw new ProtocolException(404, "Unknown scene plan");
+            if (withResult
+                ? !principal.equals(plan.sources.get(e.side))
+                : !principal.equals(plan.appId))
+              throw new ProtocolException(403, "Source not authorized for scene/side");
+            String old = store.inboxDigest(eventKey);
+            if (old != null) {
+              if (!old.equals(digest)) throw new ProtocolException(409, "Event ID conflict");
+              return new Receipt(id, "DUPLICATE");
             }
-          }
-          store.insertInbox(eventKey, digest, id, principal, e, withResult, clock.getAsLong());
-          if (!wasReady && cv.results.keySet().containsAll(cv.plan.sources.keySet())) {
-            operationalMetrics.business().event(cv.plan.validationType, Event.CASE_READY);
-            if (clock.getAsLong() > cv.deadlineAt)
-              operationalMetrics.business().event(cv.plan.validationType, Event.CASE_READY_LATE);
-            operationalMetrics
-                .business()
-                .duration(cv.plan.validationType, Phase.EVIDENCE_WAIT, caseAge(cv));
-            if ("MISSING".equals(cv.status))
-              operationalMetrics.business().event(cv.plan.validationType, Event.CASE_LATE_RECOVERY);
-            if (cv.plan.validationType == ValidationType.OBSERVE_ONLY) {
-              publish(c, cv, "OBSERVED");
+            CaseView cv = load(c, id, true);
+            if (cv == null) {
+              // 只阻止新实例；已经接收的实例、重试和补齐数据仍按固定计划处理。
+              String managedStatus =
+                  db.mapper(meepio.reconcile.store.mapper.ManagedMapper.class)
+                      .sceneStatus(ManagedDesignService.sceneKey(e.appId, e.sceneId));
+              if (managedStatus != null && !"ACTIVE".equals(managedStatus))
+                throw new ProtocolException(409, "Scene does not accept new cases: " + managedStatus);
+              cv = new CaseView();
+              cv.caseId = id;
+              cv.appId = e.appId;
+              cv.sceneId = e.sceneId;
+              cv.runId = e.runId;
+              cv.matchKey = e.matchKey;
+              cv.stage = e.stage;
+              cv.plan = plan;
+              cv.deadlineAt = clock.getAsLong() + plan.evidenceTimeoutMs;
+              store.insertCase(cv, clock.getAsLong());
+              operationalMetrics.business().event(cv.plan.validationType, Event.CASE_CREATED);
+              schedule(c, DEADLINE, "case-deadline:" + id, id, null, cv.deadlineAt);
+            }
+            if (!cv.plan.planId.equals(e.planId))
+              throw new ProtocolException(409, "Case already bound to another plan");
+            boolean wasReady = cv.results.keySet().containsAll(cv.plan.sources.keySet());
+            if (withResult) {
+              EvidenceEvent before = cv.results.get(e.side);
+              if (before != null && !evidenceDigest(before).equals(evidenceDigest(e)))
+                throw new ProtocolException(
+                    409, "Conflicting terminal evidence; use a new runId for revalidation");
+              if (before == null) {
+                if (cv.archivedAt > 0)
+                  throw new ProtocolException(
+                      409, "Archived case is sealed; use a new runId for revalidation");
+                store.insertEvidence(id, e, principal, clock.getAsLong());
+                cv.results.put(e.side, e);
+                operationalMetrics.business().event(cv.plan.validationType, Event.EVIDENCE_ACCEPTED);
+                if (clock.getAsLong() > cv.deadlineAt)
+                  operationalMetrics.business().event(cv.plan.validationType, Event.EVIDENCE_LATE);
+                if (e.executionError != null)
+                  operationalMetrics
+                      .business()
+                      .event(cv.plan.validationType, Event.EVIDENCE_EXECUTION_ERROR);
+              }
+            }
+            store.insertInbox(eventKey, digest, id, principal, e, withResult, clock.getAsLong());
+            if (!wasReady && cv.results.keySet().containsAll(cv.plan.sources.keySet())) {
+              operationalMetrics.business().event(cv.plan.validationType, Event.CASE_READY);
+              if (clock.getAsLong() > cv.deadlineAt)
+                operationalMetrics.business().event(cv.plan.validationType, Event.CASE_READY_LATE);
               operationalMetrics
                   .business()
-                  .completed(cv.plan.validationType, "OBSERVED", caseAge(cv));
-            } else {
-              createTasks(c, cv);
-              publish(c, cv, "WAIT");
+                  .duration(cv.plan.validationType, Phase.EVIDENCE_WAIT, caseAge(cv));
+              if ("MISSING".equals(cv.status))
+                operationalMetrics.business().event(cv.plan.validationType, Event.CASE_LATE_RECOVERY);
+              if (cv.plan.validationType == ValidationType.OBSERVE_ONLY) {
+                publish(c, cv, "OBSERVED");
+                operationalMetrics
+                    .business()
+                    .completed(cv.plan.validationType, "OBSERVED", caseAge(cv));
+              } else {
+                createTasks(c, cv);
+                publish(c, cv, "WAIT");
+              }
             }
-          }
-          save(c, cv);
-          return new Receipt(id, "ACCEPTED");
-        });
+            save(c, cv);
+            return new Receipt(id, "ACCEPTED");
+          });
+    }
   }
 
   /** 计算该侧终态证据摘要，忽略传输事件标识以识别内容一致的重复上报。 */

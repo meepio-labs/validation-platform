@@ -131,4 +131,19 @@ public final class TenantDefinition {
   public void setAppIds(java.util.Set<String> value) {
     appIds = value;
   }
+
+  /** 需要独立限流的场景配额；外层 key 是 appId，内层 key 是 sceneId。 */
+  private java.util.Map<String, java.util.Map<String, SceneQuotaDefinition>> sceneQuotas =
+      new java.util.LinkedHashMap<>();
+
+  /** 读取需要独立限流的场景配额；外层 key 是 appId，内层 key 是 sceneId。 */
+  public java.util.Map<String, java.util.Map<String, SceneQuotaDefinition>> getSceneQuotas() {
+    return sceneQuotas;
+  }
+
+  /** 配置需要独立限流的场景配置；只允许启动期绑定，不从请求动态创建。 */
+  public void setSceneQuotas(
+      java.util.Map<String, java.util.Map<String, SceneQuotaDefinition>> value) {
+    sceneQuotas = value;
+  }
 }

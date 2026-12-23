@@ -24,6 +24,8 @@ public final class TenantRegistry {
   private final Map<String, TenantDefinition> definitions = new LinkedHashMap<>();
   /** 各租户本节点配额。 */
   private final Map<String, Quota> quotas = new LinkedHashMap<>();
+  /** 各租户显式配置的场景配额；key 由租户、应用和场景组成，不从请求动态扩容。 */
+  private final Map<SceneKey, Lane> sceneLanes = new LinkedHashMap<>();
   /** 对外只读的身份授权。 */
   public static final class Grant {
     /** 数据所属租户。 */
@@ -69,6 +71,34 @@ public final class TenantRegistry {
                   readQps,
                   readConcurrent,
                   splitReadQuota));
+          Set<String> allowedApps = d.getAppIds();
+          d.getSceneQuotas()
+              .forEach(
+                  (appId, scenes) -> {
+                    Json.id(appId);
+                    if (!allowedApps.isEmpty() && !allowedApps.contains(appId))
+                      throw new IllegalArgumentException("Scene quota outside tenant applications");
+                    scenes.forEach(
+                        (sceneId, quota) -> {
+                          Json.id(sceneId);
+                          if (quota == null)
+                            throw new IllegalArgumentException("Scene quota required");
+                          int sceneQps =
+                              quota.getIngestQps() == 0
+                                  ? d.getIngestQps()
+                                  : quota.getIngestQps();
+                          int sceneConcurrent =
+                              quota.getMaxConcurrent() == 0
+                                  ? d.getMaxConcurrent()
+                                  : quota.getMaxConcurrent();
+                          if (sceneQps < 1 || sceneConcurrent < 1)
+                            throw new IllegalArgumentException("Positive scene quota required");
+                          sceneLanes.put(
+                              new SceneKey(id, appId, sceneId),
+                              new Lane(sceneQps, sceneConcurrent));
+                          metrics.registerScene(id, appId, sceneId);
+                        });
+                  });
           metrics.registerTenant(id);
           d.getPrincipals()
               .forEach(
@@ -114,6 +144,26 @@ public final class TenantRegistry {
     }
     return new Permit(q, direction, TenantContext.open(grant.tenantId));
   }
+
+  /**
+   * 取得租户内指定场景的本节点配额。
+   *
+   * <p>必须在已经打开的租户上下文中调用。未配置场景返回无界许可，继续只受租户总预算约束。
+   */
+  public ScenePermit enterScene(String tenant, String appId, String sceneId) {
+    Json.id(tenant);
+    Json.id(appId);
+    Json.id(sceneId);
+    Lane lane = sceneLanes.get(new SceneKey(tenant, appId, sceneId));
+    if (lane == null) return ScenePermit.unbounded();
+    try {
+      lane.acquire();
+    } catch (ProtocolException failure) {
+      metrics.sceneRejected(tenant, appId, sceneId);
+      throw failure;
+    }
+    return new ScenePermit(lane);
+  }
   /** 请求持有的上下文和并发配额。 */
   public static final class Permit implements AutoCloseable {
     /** 租户配额。 */
@@ -135,6 +185,32 @@ public final class TenantRegistry {
       if (!closed) {
         context.close();
         quota.release(direction);
+        closed = true;
+      }
+    }
+  }
+
+  /** 场景配额许可；close 时释放该场景的并发槽位。 */
+  public static final class ScenePermit implements AutoCloseable {
+    /** 本次占用的场景通道；null 表示该场景未配置独立配额。 */
+    private final Lane lane;
+    /** 防止重复释放。 */
+    private boolean closed;
+
+    /** 内部构造。 */
+    private ScenePermit(Lane lane) {
+      this.lane = lane;
+    }
+
+    /** 返回未配置场景的无界许可，保持既有租户总预算行为。 */
+    public static ScenePermit unbounded() {
+      return new ScenePermit(null);
+    }
+
+    /** 释放场景并发槽位；未配置场景无需处理。 */
+    public void close() {
+      if (!closed && lane != null) {
+        lane.release();
         closed = true;
       }
     }
@@ -204,6 +280,40 @@ public final class TenantRegistry {
     /** 返回方向对应预算。 */
     private Lane lane(Direction direction) {
       return direction == Direction.READ ? read : write;
+    }
+  }
+
+  /** 启动期固定场景标识，避免用请求内容拼接出无限指标或配额键。 */
+  private static final class SceneKey {
+    /** 场景所属租户。 */
+    private final String tenant;
+    /** 场景归属应用。 */
+    private final String appId;
+    /** 场景标识。 */
+    private final String sceneId;
+
+    /** 创建不可变场景键。 */
+    private SceneKey(String tenant, String appId, String sceneId) {
+      this.tenant = tenant;
+      this.appId = appId;
+      this.sceneId = sceneId;
+    }
+
+    /** 按三元组比较，不拼接字符串，避免分隔符冲突。 */
+    @Override
+    public boolean equals(Object other) {
+      if (this == other) return true;
+      if (!(other instanceof SceneKey)) return false;
+      SceneKey key = (SceneKey) other;
+      return tenant.equals(key.tenant)
+          && appId.equals(key.appId)
+          && sceneId.equals(key.sceneId);
+    }
+
+    /** 返回固定三元组哈希。 */
+    @Override
+    public int hashCode() {
+      return Objects.hash(tenant, appId, sceneId);
     }
   }
 }
