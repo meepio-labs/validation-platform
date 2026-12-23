@@ -81,6 +81,16 @@ public final class TenantDefinition {
   public void setIngestQps(int value) {
     ingestQps = value;
   }
+  /** 本节点租户读请求速率上限；0 表示沿用 ingest-qps，便于既有部署平滑升级。 */
+  private int readQps = 0;
+  /** 读取本节点租户读请求速率上限；0 表示沿用 ingest-qps。 */
+  public int getReadQps() {
+    return readQps;
+  }
+  /** 配置本节点租户读请求速率上限；0 表示沿用 ingest-qps，集群总限额需外部网关协调。 */
+  public void setReadQps(int value) {
+    readQps = value;
+  }
   /** 本节点租户同时执行的入口请求上限。 */
   private int maxConcurrent = 16;
   /** 读取本节点租户同时执行的入口请求上限。 */
@@ -90,6 +100,16 @@ public final class TenantDefinition {
   /** 配置本节点租户同时执行的入口请求上限。 */
   public void setMaxConcurrent(int value) {
     maxConcurrent = value;
+  }
+  /** 本节点租户同时执行读请求的上限；0 表示沿用 max-concurrent。 */
+  private int maxReadConcurrent = 0;
+  /** 读取本节点租户同时执行读请求的上限；0 表示沿用 max-concurrent。 */
+  public int getMaxReadConcurrent() {
+    return maxReadConcurrent;
+  }
+  /** 配置本节点租户同时执行读请求的上限；0 表示沿用 max-concurrent。 */
+  public void setMaxReadConcurrent(int value) {
+    maxReadConcurrent = value;
   }
   /** 认证主体到租户内部身份映射，管理员显式映射为 admin。 */
   private java.util.Map<String, String> principals = new java.util.LinkedHashMap<>();

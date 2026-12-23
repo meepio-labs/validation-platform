@@ -8,6 +8,7 @@ import meepio.reconcile.api.exception.ProtocolException;
 import meepio.reconcile.api.model.Models.Receipt;
 import meepio.reconcile.monitoring.MonitoringBackends;
 import meepio.reconcile.monitoring.spi.MonitoringBackend;
+import meepio.reconcile.server.tenant.TenantRegistry;
 import java.time.Duration;
 import java.util.*;
 import java.util.concurrent.TimeUnit;
@@ -120,6 +121,9 @@ public final class PlatformMetrics implements AutoCloseable {
   private final Map<String, Counter> results = new LinkedHashMap<>();
   /** 已配置租户的拒绝次数；只能在启动时注册标签，不能由请求内容创建。 */
   private final Map<String, Counter> tenantRejections =
+      new java.util.concurrent.ConcurrentHashMap<>();
+  /** 已配置租户按读写方向拆分的拒绝次数；兼容原总量指标并支持容量排查。 */
+  private final Map<String, Map<TenantRegistry.Direction, Counter>> tenantLaneRejections =
       new java.util.concurrent.ConcurrentHashMap<>();
 
   /** 初始化有界指标目录；关闭时保留直接调用业务的行为。 */
@@ -278,7 +282,7 @@ public final class PlatformMetrics implements AutoCloseable {
 
   /** 仅供可信租户配置初始化时调用；内存开销与已配置租户数成正比。 */
   public void registerTenant(String tenant) {
-    if (registry != null)
+    if (registry != null) {
       tenantRejections.computeIfAbsent(
           tenant,
           value ->
@@ -286,11 +290,36 @@ public final class PlatformMetrics implements AutoCloseable {
                   .description("Local tenant quota rejections before database access")
                   .tag("tenant", value)
                   .register(registry));
+      tenantLaneRejections.computeIfAbsent(
+          tenant,
+          value -> {
+            Map<TenantRegistry.Direction, Counter> lanes =
+                new EnumMap<>(TenantRegistry.Direction.class);
+            for (TenantRegistry.Direction direction : TenantRegistry.Direction.values()) {
+              lanes.put(
+                  direction,
+                  Counter.builder("reconcile.platform.tenant.lane.rejections")
+                      .description("Local tenant quota rejections split by traffic direction")
+                      .tag("tenant", value)
+                      .tag("direction", direction.name())
+                      .register(registry));
+            }
+            return lanes;
+          });
+    }
   }
 
   /** 已知租户过载拒绝计数；伪造或未知租户不会增加指标基数。 */
   public void tenantRejected(String tenant) {
     Counter counter = tenantRejections.get(tenant);
+    if (counter != null) recordSafely(counter::increment);
+  }
+
+  /** 已知租户指定方向过载拒绝计数；总量指标继续保留，旧看板不需要同时改造。 */
+  public void tenantRejected(String tenant, TenantRegistry.Direction direction) {
+    tenantRejected(tenant);
+    Map<TenantRegistry.Direction, Counter> lanes = tenantLaneRejections.get(tenant);
+    Counter counter = lanes == null ? null : lanes.get(direction);
     if (counter != null) recordSafely(counter::increment);
   }
 

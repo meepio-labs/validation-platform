@@ -8,6 +8,14 @@ import java.util.concurrent.Semaphore;
 
 /** 从已认证主体解析租户及租户内部身份，入口限流在执行 SQL 前生效。 */
 public final class TenantRegistry {
+  /** 入口流量方向；读写使用独立令牌桶和并发槽，避免查询洪峰挤占上报通道。 */
+  public enum Direction {
+    /** 数据上报、回报和管理变更等写路径。 */
+    WRITE,
+    /** 结果查询、详情分析、配置查看等读路径。 */
+    READ
+  }
+
   /** 与平台入口共享的运行指标；只接受启动时配置的租户标签。 */
   private final meepio.reconcile.server.monitoring.PlatformMetrics metrics;
   /** 外部认证主体的固定授权记录。 */
@@ -42,10 +50,25 @@ public final class TenantRegistry {
         (id, original) -> {
           Json.id(id);
           TenantDefinition d = Json.copy(original, TenantDefinition.class);
-          if (d.getPrincipals().isEmpty() || d.getIngestQps() < 1 || d.getMaxConcurrent() < 1)
+          int readQps = d.getReadQps() == 0 ? d.getIngestQps() : d.getReadQps();
+          int readConcurrent =
+              d.getMaxReadConcurrent() == 0 ? d.getMaxConcurrent() : d.getMaxReadConcurrent();
+          boolean splitReadQuota = d.getReadQps() != 0 || d.getMaxReadConcurrent() != 0;
+          if (d.getPrincipals().isEmpty()
+              || d.getIngestQps() < 1
+              || d.getMaxConcurrent() < 1
+              || readQps < 1
+              || readConcurrent < 1)
             throw new IllegalArgumentException("Tenant identities and positive quotas required");
           definitions.put(id, d);
-          quotas.put(id, new Quota(d.getIngestQps(), d.getMaxConcurrent()));
+          quotas.put(
+              id,
+              new Quota(
+                  d.getIngestQps(),
+                  d.getMaxConcurrent(),
+                  readQps,
+                  readConcurrent,
+                  splitReadQuota));
           metrics.registerTenant(id);
           d.getPrincipals()
               .forEach(
@@ -78,39 +101,46 @@ public final class TenantRegistry {
   }
   /** 取得本节点配额和可信上下文，使用 try-with-resources 保证异常时释放。 */
   public Permit enter(Grant grant) {
+    return enter(grant, Direction.WRITE);
+  }
+  /** 按请求方向取得对应配额；旧调用默认写路径，保持既有SDK和测试兼容。 */
+  public Permit enter(Grant grant, Direction direction) {
     Quota q = quotas.get(grant.tenantId);
     try {
-      q.acquire();
+      q.acquire(direction);
     } catch (ProtocolException failure) {
-      metrics.tenantRejected(grant.tenantId);
+      metrics.tenantRejected(grant.tenantId, direction);
       throw failure;
     }
-    return new Permit(q, TenantContext.open(grant.tenantId));
+    return new Permit(q, direction, TenantContext.open(grant.tenantId));
   }
   /** 请求持有的上下文和并发配额。 */
   public static final class Permit implements AutoCloseable {
     /** 租户配额。 */
     private final Quota quota;
+    /** 本次占用的流量方向。 */
+    private final Direction direction;
     /** 本线程上下文。 */
     private final TenantContext context;
     /** 防止重复释放。 */
     private boolean closed;
     /** 内部构造。 */
-    private Permit(Quota quota, TenantContext context) {
+    private Permit(Quota quota, Direction direction, TenantContext context) {
       this.quota = quota;
+      this.direction = direction;
       this.context = context;
     }
     /** 先恢复上下文，再释放并发槽位。 */
     public void close() {
       if (!closed) {
         context.close();
-        quota.concurrent.release();
+        quota.release(direction);
         closed = true;
       }
     }
   }
-  /** 固定容量令牌桶和独立并发槽位，使用单调时钟。 */
-  private static final class Quota {
+  /** 一个方向上的固定容量令牌桶和独立并发槽位，使用单调时钟。 */
+  private static final class Lane {
     /** 每秒补充令牌数。 */
     private final int rate;
     /** 当前可用令牌。 */
@@ -119,13 +149,15 @@ public final class TenantRegistry {
     private long last = System.nanoTime();
     /** 当前并发配额。 */
     private final Semaphore concurrent;
+
     /** 初始化一秒突发容量。 */
-    private Quota(int rate, int parallel) {
+    private Lane(int rate, int parallel) {
       this.rate = rate;
       tokens = rate;
       concurrent = new Semaphore(parallel);
     }
-    /** 过载立即拒绝，不阻塞其他租户。 */
+
+    /** 过载立即拒绝，不阻塞其他租户或其他方向。 */
     private synchronized void acquire() {
       long now = System.nanoTime();
       tokens = Math.min(rate, tokens + (now - last) / 1000000000.0 * rate);
@@ -133,6 +165,45 @@ public final class TenantRegistry {
       if (tokens < 1 || !concurrent.tryAcquire())
         throw new ProtocolException(429, "Tenant capacity exceeded");
       tokens--;
+    }
+
+    /** 释放当前方向占用的并发槽位。 */
+    private void release() {
+      concurrent.release();
+    }
+  }
+
+  /** 同一租户的读写预算；未显式配置读预算时沿用原共享预算，避免升级后容量翻倍。 */
+  private static final class Quota {
+    /** 写方向预算。 */
+    private final Lane write;
+    /** 读方向预算。 */
+    private final Lane read;
+
+    /** 创建读写独立预算。 */
+    private Quota(
+        int writeRate,
+        int writeParallel,
+        int readRate,
+        int readParallel,
+        boolean splitReadQuota) {
+      write = new Lane(writeRate, writeParallel);
+      read = splitReadQuota ? new Lane(readRate, readParallel) : write;
+    }
+
+    /** 获取指定方向预算；方向目录固定，不接收请求内容。 */
+    private void acquire(Direction direction) {
+      lane(direction).acquire();
+    }
+
+    /** 释放指定方向预算。 */
+    private void release(Direction direction) {
+      lane(direction).release();
+    }
+
+    /** 返回方向对应预算。 */
+    private Lane lane(Direction direction) {
+      return direction == Direction.READ ? read : write;
     }
   }
 }

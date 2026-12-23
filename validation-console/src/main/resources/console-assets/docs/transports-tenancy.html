@@ -158,16 +158,18 @@ java -jar validation-server-distribution/target/validation-server-distribution-1
 <p>未知身份、租户提示冲突、应用越权直接拒绝。路由存储缺少上下文时拒绝访问，不回退默认数据库。请求结束恢复线程上下文；后台 Worker 绑定部署配置中的租户，不从采集数据选择目标库。</p>
 <h2 id="五存储与执行隔离">五、存储与执行隔离</h2>
 <p>本次实现采用每租户独立 MySQL database/schema，可以位于同一实例，也可以位于不同实例。全部现有表在租户数据库内，包括场景配置、规则、采集证据、比对结果、差异、调度和分析数据。</p>
-<div class="table-wrap"><table><thead><tr><th>资源</th><th>已实现的隔离方式</th></tr></thead><tbody><tr><td>数据</td><td>租户独立库，不增加业务表 tenant_id；相同业务键在不同库互不影响</td></tr><tr><td>Mapper/XML</td><td>Database 在每次调用时选库，缓存 Mapper 不绑定首个访问租户</td></tr><tr><td>数据库连接</td><td>每租户独立 Hikari 池，配置 pool-size</td></tr><tr><td>接收速率</td><td>每租户本节点令牌桶，配置 ingest-qps</td></tr><tr><td>接收并发</td><td>每租户独立信号量，配置 max-concurrent</td></tr><tr><td>比对执行</td><td>每租户独立有界 Worker 池，配置 worker-threads</td></tr><tr><td>MQ</td><td>每租户独立 Topic、消费组、生产者与签名凭据</td></tr></tbody></table></div>
+<div class="table-wrap"><table><thead><tr><th>资源</th><th>已实现的隔离方式</th></tr></thead><tbody><tr><td>数据</td><td>租户独立库，不增加业务表 tenant_id；相同业务键在不同库互不影响</td></tr><tr><td>Mapper/XML</td><td>Database 在每次调用时选库，缓存 Mapper 不绑定首个访问租户</td></tr><tr><td>数据库连接</td><td>每租户独立 Hikari 池，配置 pool-size</td></tr><tr><td>写入/未分类请求速率</td><td>每租户本节点令牌桶，配置 ingest-qps</td></tr><tr><td>写入/未分类请求并发</td><td>每租户独立信号量，配置 max-concurrent</td></tr><tr><td>查询请求速率</td><td>每租户本节点独立令牌桶，显式配置 read-qps 后启用</td></tr><tr><td>查询请求并发</td><td>每租户独立信号量，显式配置 max-read-concurrent 后启用</td></tr><tr><td>比对执行</td><td>每租户独立有界 Worker 池，配置 worker-threads</td></tr><tr><td>MQ</td><td>每租户独立 Topic、消费组、生产者与签名凭据</td></tr></tbody></table></div>
 <p>配置示例，凭据均从环境注入：</p>
 <div class="code-label">yaml</div><pre tabindex="0"><code>validation:
   server:
     scheduling-mode: MYSQL
-    tokens:
-      alpha-admin: ${ALPHA_ADMIN_TOKEN}
-      alpha-source: ${ALPHA_REPORT_TOKEN}
-      beta-admin: ${BETA_ADMIN_TOKEN}
-      beta-source: ${BETA_REPORT_TOKEN}
+    authentication:
+      admin-tokens:
+        alpha-admin: ${ALPHA_ADMIN_TOKEN}
+        beta-admin: ${BETA_ADMIN_TOKEN}
+      application-tokens:
+        alpha-source: ${ALPHA_REPORT_TOKEN}
+        beta-source: ${BETA_REPORT_TOKEN}
     tenancy:
       enabled: true
       tenants:
@@ -180,6 +182,8 @@ java -jar validation-server-distribution/target/validation-server-distribution-1
           worker-threads: 2
           ingest-qps: 1000
           max-concurrent: 16
+          read-qps: 200
+          max-read-concurrent: 8
           app-ids: [trade-source]
           principals:
             alpha-admin: admin
@@ -200,7 +204,7 @@ java -jar validation-server-distribution/target/validation-server-distribution-1
 <p><code>sources</code> 仍填写内部身份，例如 <code>CANDIDATE: trade-source</code>。两租户使用相同 appId、sceneId、planId、eventId、matchKey 时仍各自关联和去重。</p>
 <p>空库先使用现有 <code>schema-mysql.sql</code> 建表，再以 <code>initialize-schema=false</code> 启动。只有明确设置 <code>initialize-schema=true</code> 才执行初始化。当前不会创建 MySQL database，也不会自动把原单库数据迁入租户库。单租户模式保持默认关闭租户功能。</p>
 <p>连接参数归一化后重复的库地址会被拒绝。通过不同代理连接到同一物理库的情况，需要部署侧保证目标隔离；数据库账号也应限制到所属租户库。当前租户资源配置在启动时冻结，变更后通过部署生效。</p>
-<p><code>ingest-qps</code> 当前保护该租户进入平台的请求，包括 HTTP 管理与查询，不是全节点合计限额。高流量租户可以使用独立部署和专属数据库；每个部署只配置分配给它的租户集合。独立 Topic 不意味着独占 Broker CPU、磁盘或网络。</p>
+<p><code>ingest-qps</code> 保护数据上报、规则回报、管理变更和未识别的新路径；结果查询、详情分析、配置查看、通知/运维查询归入读预算。<code>read-qps</code> 和 <code>max-read-concurrent</code> 均未配置时，读写继续共享原 <code>ingest-qps</code> / <code>max-concurrent</code> 容量，升级后总预算不变；任一读字段显式配置后，读预算独立，未配置的另一个读字段沿用对应写预算。该配额仍是本节点限额，不是全节点合计限额。高流量租户可以使用独立部署和专属数据库；每个部署只配置分配给它的租户集合。独立 Topic 不意味着独占 Broker CPU、磁盘或网络。</p>
 <h2 id="六rocketmq-多租户流转">六、RocketMQ 多租户流转</h2>
 <figure class="architecture-figure mermaid-figure"><a href="diagram-transports-tenancy-3-57c04ea0dbef.svg" target="_blank" rel="noopener" aria-label="查看大图：交互时序图"><img src="diagram-transports-tenancy-3-57c04ea0dbef.svg" alt="交互时序图" loading="lazy"></a><figcaption>交互时序图 · 点击查看大图，可使用浏览器缩放</figcaption></figure><details><summary>查看图表源码（Mermaid）</summary><div class="code-label">mermaid</div><pre tabindex="0"><code>sequenceDiagram
     participant A as alpha业务SDK
