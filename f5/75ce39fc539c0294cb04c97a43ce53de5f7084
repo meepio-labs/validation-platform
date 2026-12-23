@@ -1,0 +1,38 @@
+docs/可靠上报与问题处理路线.md
+  h_3407f4a8b1f0e2 15
+docs/多协议接入与租户隔离.md
+  h_3407f4a8b1f0e2 252-255,265-271,284-285,311
+docs/容量与隔离.md
+  h_3407f4a8b1f0e2 12
+docs/监控平台接入.md
+  h_3407f4a8b1f0e2 246,412
+validation-console/src/main/resources/console-assets/docs/capacity.html
+  h_3407f4a8b1f0e2 5
+validation-console/src/main/resources/console-assets/docs/monitoring.html
+  h_3407f4a8b1f0e2 149,220
+validation-console/src/main/resources/console-assets/docs/reliability.html
+  h_3407f4a8b1f0e2 6
+validation-console/src/main/resources/console-assets/docs/transports-tenancy.html
+  h_3407f4a8b1f0e2 161,166-172,185-186,207
+validation-examples/src/test/java/meepio/reconcile/TenantQuotaTest.java
+  h_3407f4a8b1f0e2 1-127
+validation-server/src/main/java/meepio/reconcile/server/monitoring/PlatformMetrics.java
+  h_3407f4a8b1f0e2 11,125-127,285,293-309,318-325
+validation-server/src/main/java/meepio/reconcile/server/tenant/TenantAuthenticationFilter.java
+  h_3407f4a8b1f0e2 14-42,61-62,74-83
+validation-server/src/main/java/meepio/reconcile/server/tenant/TenantDefinition.java
+  h_3407f4a8b1f0e2 84-93,103-112
+validation-server/src/main/java/meepio/reconcile/server/tenant/TenantRegistry.java
+  h_3407f4a8b1f0e2 11-18,53-61,64-71,104-107,110,112,115,121-122,128,130,137,142-143,152,154,159-160,169-207
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "f575ce39fc539c0294cb04c97a43ce53de5f7084",
+  "prompts": {},
+  "humans": {
+    "h_3407f4a8b1f0e2": {
+      "author": "linzixiang199141 <45085325+linzixiang199141@users.noreply.github.com>"
+    }
+  }
+}
