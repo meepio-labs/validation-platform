@@ -171,4 +171,86 @@ public class ValidationServerProperties {
   public void setExecutorTokens(Map<String, String> value) {
     this.executorTokens = value;
   }
+  /** 发布审批配置；默认仅本地联调直接发布，生产可强制要求外部审批服务。 */
+  private final Approval approval = new Approval();
+
+  /** 获取发布审批配置，用于装配发布入口的审批扩展点。 */
+  public Approval getApproval() {
+    return approval;
+  }
+
+  /** 平台发布审批配置。required=true时必须提供PublishApprovalService实现。 */
+  public static class Approval {
+    /** 是否强制发布审批；true且未接审批服务时发布返回503。 */
+    private boolean required = false;
+
+    /** 获取是否强制发布审批。 */
+    public boolean isRequired() {
+      return required;
+    }
+
+    /** 配置是否强制发布审批。 */
+    public void setRequired(boolean value) {
+      this.required = value;
+    }
+  }
+
+  /** 认证与角色隔离配置；管理端令牌和业务应用令牌必须分开配置。 */
+  private final Authentication authentication = new Authentication();
+
+  /** 获取认证与角色隔离配置，用于构建平台HTTP过滤器的可信主体与角色。 */
+  public Authentication getAuthentication() {
+    return authentication;
+  }
+
+  /** 平台HTTP认证配置。旧tokens配置继续兼容，新部署优先使用admin-tokens/application-tokens。 */
+  public static class Authentication {
+    /** 管理员主体到令牌映射；这些主体可访问配置发布、通知管理和运维操作。 */
+    private Map<String, String> adminTokens = new LinkedHashMap<>();
+
+    /** 获取管理员主体到令牌映射；平台装配时会与业务令牌做唯一性校验。 */
+    public Map<String, String> getAdminTokens() {
+      return adminTokens;
+    }
+
+    /** 配置管理员主体到令牌映射；平台装配时会与业务令牌做唯一性校验。 */
+    public void setAdminTokens(Map<String, String> value) {
+      this.adminTokens = value;
+    }
+
+    /** 业务应用主体到令牌映射；这些主体默认只能访问数据上报和授权查询。 */
+    private Map<String, String> applicationTokens = new LinkedHashMap<>();
+
+    /** 获取业务应用主体到令牌映射；服务层仍会按场景和数据侧做细粒度授权。 */
+    public Map<String, String> getApplicationTokens() {
+      return applicationTokens;
+    }
+
+    /** 配置业务应用主体到令牌映射；服务层仍会按场景和数据侧做细粒度授权。 */
+    public void setApplicationTokens(Map<String, String> value) {
+      this.applicationTokens = value;
+    }
+
+    /** 仅管理员可访问的路径或以/结尾的路径前缀；应用令牌在这些入口直接拒绝。 */
+    private Set<String> adminOnlyPaths =
+        new LinkedHashSet<>(
+            Arrays.asList(
+                "/scenes",
+                "/designer/",
+                "/notifications/",
+                "/operations/",
+                "/operators",
+                "/outcomes",
+                "/metrics"));
+
+    /** 获取管理端路径白名单；部署可按实际暴露面收敛，但不能放开业务数据路径。 */
+    public Set<String> getAdminOnlyPaths() {
+      return adminOnlyPaths;
+    }
+
+    /** 配置管理端路径白名单；部署可按实际暴露面收敛，但不能放开业务数据路径。 */
+    public void setAdminOnlyPaths(Set<String> value) {
+      this.adminOnlyPaths = value;
+    }
+  }
 }

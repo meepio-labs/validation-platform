@@ -12,6 +12,12 @@
 
 当前管理员令牌是本地联调凭据，识别为统一admin身份，不代表已具备用户登录、权限或审批能力。服务默认绑定127.0.0.1，实际以部署配置为准；对其他用户开放前需要完成上述接入。
 
+## 已落地的入口角色隔离
+
+平台HTTP入口已经把管理员令牌与业务应用令牌分开：`validation.server.authentication.admin-tokens` 只能进入配置发布、通知管理、运维操作等管理路径；`validation.server.authentication.application-tokens` 只能进入数据上报和授权查询路径。旧`validation.server.tokens`继续兼容，其中`admin`主体按管理员处理，其余主体按业务应用处理。
+
+这是入口层兜底隔离，不能替代后续SSO与授权服务：当前人员身份仍是本地令牌，发布也没有真实审批结论。生产对外开放前必须完成OIDC登录、外部授权和审批服务接入。
+
 ## 接入位置
 
 - `ValidationServerConfiguration.platformAuthentication`：接OIDC 身份提供方，并区分工作台人员会话和SDK/消息/RPC应用身份。两套工作台共享接入方式，人员页面移除令牌输入。

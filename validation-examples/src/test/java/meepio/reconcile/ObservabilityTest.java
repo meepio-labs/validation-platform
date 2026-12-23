@@ -407,7 +407,7 @@ public class ObservabilityTest {
                     "--validation.server.jdbc-url=jdbc:h2:mem:observability-"
                         + UUID.randomUUID()
                         + ";DB_CLOSE_DELAY=-1",
-                    "--validation.server.tokens.admin=observability-admin-test-token")) {
+                    "--validation.server.authentication.admin-tokens.admin=observability-admin-test-token")) {
       String base = "http://127.0.0.1:" + context.getWebServer().getPort();
       HttpJsonClient http = new HttpJsonClient(base, "observability-admin-test-token", 10000);
       meepio.reconcile.api.model.WorkOperationsModels.Query workQuery =

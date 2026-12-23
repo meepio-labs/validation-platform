@@ -9,6 +9,8 @@ validation:
     notifications:
       enabled: false
       poll-ms: 1000
-    tokens:
-      admin: example-admin-credential
-      trade-source: example-app-credential
+    authentication:
+      admin-tokens:
+        admin: example-admin-credential
+      application-tokens:
+        trade-source: example-app-credential

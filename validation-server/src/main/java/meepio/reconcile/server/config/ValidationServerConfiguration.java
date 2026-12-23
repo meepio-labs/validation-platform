@@ -2,6 +2,9 @@ package meepio.reconcile.server.config;
 
 import com.zaxxer.hikari.HikariDataSource;
 import meepio.reconcile.api.model.Models.ExecutorType;
+import meepio.reconcile.server.approval.DirectPublishApprovalService;
+import meepio.reconcile.server.approval.PublishApprovalService;
+import meepio.reconcile.server.approval.RequiredPublishApprovalService;
 import meepio.reconcile.server.controller.ConsoleController;
 import meepio.reconcile.server.controller.VueConsoleController;
 import meepio.reconcile.server.schedule.PlatformScheduleTransport;
@@ -117,7 +120,17 @@ public class ValidationServerConfiguration {
     return event -> worker.close();
   }
 
-  /** 为平台 HTTP 路由安装统一认证过滤器。 */
+  /** 按部署配置装配发布审批扩展点；业务侧提供自定义Bean时优先生效。 */
+  @Bean
+  @org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean(
+      PublishApprovalService.class)
+  public PublishApprovalService publishApprovalService(ValidationServerProperties p) {
+    return p.getApproval().isRequired()
+        ? new RequiredPublishApprovalService()
+        : new DirectPublishApprovalService();
+  }
+
+  /** 为平台 HTTP 路由安装统一认证过滤器，并在入口分离管理员与应用身份。 */
   @Bean
   public FilterRegistrationBean<BearerAuthenticationFilter> platformAuthentication(
       ValidationServerProperties p) {
@@ -127,13 +140,53 @@ public class ValidationServerConfiguration {
         new java.util.LinkedHashSet<>(ConsoleController.PUBLIC_ASSETS);
     publicAssets.addAll(VueConsoleController.PUBLIC_ASSETS);
     publicAssets.addAll(meepio.reconcile.server.controller.ContractController.PUBLIC_ASSETS);
-    // TODO(IDENTITY_PROVIDER): 工作台登录后续接OIDC 身份提供方，使用可信员工身份；当前令牌仅用于本地联调。
-    // TODO(ACCESS_CONTROL): 人员访问与应用上报分开认证；业务SDK不能复用管理员或员工登录凭据。
-    bean.setFilter(new BearerAuthenticationFilter(p.getTokens(), publicAssets));
+    java.util.Map<String, String> tokens = new java.util.LinkedHashMap<>();
+    java.util.Map<String, BearerAuthenticationFilter.Role> roles =
+        new java.util.LinkedHashMap<>();
+    // 兼容旧tokens：admin显式归管理员，其余主体按业务应用处理。
+    p.getTokens()
+        .forEach(
+            (principal, token) ->
+                registerIdentity(
+                    tokens,
+                    roles,
+                    principal,
+                    token,
+                    "admin".equals(principal)
+                        ? BearerAuthenticationFilter.Role.ADMIN
+                        : BearerAuthenticationFilter.Role.APPLICATION));
+    p.getAuthentication()
+        .getAdminTokens()
+        .forEach(
+            (principal, token) ->
+                registerIdentity(tokens, roles, principal, token, BearerAuthenticationFilter.Role.ADMIN));
+    p.getAuthentication()
+        .getApplicationTokens()
+        .forEach(
+            (principal, token) ->
+                registerIdentity(
+                    tokens, roles, principal, token, BearerAuthenticationFilter.Role.APPLICATION));
+    bean.setFilter(
+        new BearerAuthenticationFilter(
+            tokens, roles, publicAssets, p.getAuthentication().getAdminOnlyPaths()));
     bean.addUrlPatterns("/*");
     bean.setOrder(-100);
     return bean;
   }
+
+  /** 合并主体令牌并拒绝同一主体获得冲突角色；令牌值唯一性由过滤器最终校验。 */
+  private static void registerIdentity(
+      java.util.Map<String, String> tokens,
+      java.util.Map<String, BearerAuthenticationFilter.Role> roles,
+      String principal,
+      String token,
+      BearerAuthenticationFilter.Role role) {
+    BearerAuthenticationFilter.Role old = roles.put(principal, role);
+    if (old != null && old != role)
+      throw new IllegalStateException("Principal cannot be both admin and application: " + principal);
+    tokens.put(principal, token);
+  }
+
   /** 防止只打开协议开关却遗漏适配依赖，启动时明确反馈装配错误。 */
   @Bean
   public org.springframework.beans.factory.SmartInitializingSingleton requiredIngressModules(

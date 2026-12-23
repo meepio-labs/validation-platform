@@ -466,7 +466,7 @@ public class NotificationTest {
                     "--validation.server.jdbc-url=jdbc:h2:mem:notify-http-"
                         + UUID.randomUUID()
                         + ";DB_CLOSE_DELAY=-1",
-                    "--validation.server.tokens.admin=notify-admin-test")) {
+                    "--validation.server.authentication.admin-tokens.admin=notify-admin-test")) {
       HttpJsonClient http =
           new HttpJsonClient(
               "http://127.0.0.1:" + context.getWebServer().getPort(), "notify-admin-test", 5000);

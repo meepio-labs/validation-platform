@@ -32,10 +32,20 @@ public class TenantHttpTest {
       args.add(prefix + "initialize-schema=true");
       args.add(prefix + "principals." + tenant + "-admin=admin");
       args.add(prefix + "principals." + tenant + "-source=trade-source");
-      args.add("--validation.server.tokens." + tenant + "-admin=" + tenant + "-admin-token-test");
-      args.add("--validation.server.tokens." + tenant + "-source=" + tenant + "-source-token-test");
+      args.add(
+          "--validation.server.authentication.admin-tokens."
+              + tenant
+              + "-admin="
+              + tenant
+              + "-admin-token-test");
+      args.add(
+          "--validation.server.authentication.application-tokens."
+              + tenant
+              + "-source="
+              + tenant
+              + "-source-token-test");
     }
-    args.add("--validation.server.tokens.unassigned=unassigned-token-test");
+    args.add("--validation.server.authentication.application-tokens.unassigned=unassigned-token-test");
     try (org.springframework.boot.web.servlet.context.ServletWebServerApplicationContext c =
         (org.springframework.boot.web.servlet.context.ServletWebServerApplicationContext)
             new org.springframework.boot.builder.SpringApplicationBuilder(ServerApplication.class)

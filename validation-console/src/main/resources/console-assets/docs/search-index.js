@@ -215,7 +215,7 @@ export const searchIndex = [
     "summary": "SSO、访问授权和外部审批流程的明确边界。",
     "group": "部署与运维",
     "href": "identity-approval.html",
-    "terms": " 本次约定 接入位置 后续发布流程 实现边界"
+    "terms": " 本次约定 已落地的入口角色隔离 接入位置 后续发布流程 实现边界"
   },
   {
     "title": "失败任务与补投",

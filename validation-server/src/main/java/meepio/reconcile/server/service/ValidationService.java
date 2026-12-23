@@ -65,6 +65,18 @@ public final class ValidationService {
     return operationalMetrics;
   }
 
+  /** 发布审批扩展点；默认本地直接发布，required模式必须由部署提供外部审批实现。 */
+  private meepio.reconcile.server.approval.PublishApprovalService publishApprovals =
+      new meepio.reconcile.server.approval.DirectPublishApprovalService();
+
+  /** 初始化时装配审批扩展点；空值拒绝，避免误把无审批当成已审批。 */
+  @org.springframework.beans.factory.annotation.Autowired(required = false)
+  public void setPublishApprovals(
+      meepio.reconcile.server.approval.PublishApprovalService service) {
+    this.publishApprovals =
+        java.util.Objects.requireNonNull(service, "publishApprovalService");
+  }
+
   /** 平台通知登记器；未装配时沿用原流程。 */
   private meepio.reconcile.server.notification.NotificationService notifications;
   /** 初始化时装配；登记方法只使用当前结果事务。 */
@@ -137,6 +149,14 @@ public final class ValidationService {
   void registerSceneInTransaction(String principal, ScenePlan incoming) {
     if (!"admin".equals(principal)) throw new ProtocolException(403, "Administrator required");
     ScenePlan plan = Json.copy(incoming, ScenePlan.class);
+    meepio.reconcile.server.approval.PublishApproval approval =
+        new meepio.reconcile.server.approval.PublishApproval();
+    approval.principal = principal;
+    approval.appId = plan.appId;
+    approval.sceneId = plan.sceneId;
+    approval.planId = plan.planId;
+    approval.contentDigest = Json.digest(plan);
+    publishApprovals.requireApproved(approval);
     authorizeTenantApp(plan.appId);
     validatePlan(plan);
     String key = planKey(plan.appId, plan.sceneId, plan.planId);

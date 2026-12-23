@@ -59,8 +59,8 @@ public class MonitoringHttpTest {
                     prefix + "initialize-schema=true",
                     prefix + "principals.alpha-admin=admin",
                     prefix + "principals.alpha-source=trade-source",
-                    "--validation.server.tokens.alpha-admin=alpha-admin-token-test",
-                    "--validation.server.tokens.alpha-source=alpha-source-token-test",
+                    "--validation.server.authentication.admin-tokens.alpha-admin=alpha-admin-token-test",
+                    "--validation.server.authentication.application-tokens.alpha-source=alpha-source-token-test",
                     "--validation.server.monitoring.enabled=true",
                     "--validation.server.monitoring.token=" + MONITOR)) {
       String base = "http://127.0.0.1:" + context.getWebServer().getPort();
