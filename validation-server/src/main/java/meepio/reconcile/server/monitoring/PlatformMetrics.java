@@ -125,6 +125,9 @@ public final class PlatformMetrics implements AutoCloseable {
   /** 已配置租户按读写方向拆分的拒绝次数；兼容原总量指标并支持容量排查。 */
   private final Map<String, Map<TenantRegistry.Direction, Counter>> tenantLaneRejections =
       new java.util.concurrent.ConcurrentHashMap<>();
+  /** 已配置场景的独立拒绝次数；key 使用 NUL 分隔，避免业务标识中出现自然分隔符冲突。 */
+  private final Map<String, Counter> sceneRejections =
+      new java.util.concurrent.ConcurrentHashMap<>();
 
   /** 初始化有界指标目录；关闭时保留直接调用业务的行为。 */
   public PlatformMetrics(boolean enabled) {
@@ -309,6 +312,19 @@ public final class PlatformMetrics implements AutoCloseable {
     }
   }
 
+  /** 仅供可信租户配置初始化时调用；内存开销与显式配置的场景数成正比。 */
+  public void registerScene(String tenant, String appId, String sceneId) {
+    if (registry != null) {
+      sceneRejections.computeIfAbsent(
+          sceneMetricKey(tenant, appId, sceneId),
+          ignored ->
+              Counter.builder("reconcile.platform.scene.quota.rejections")
+                  .description("Local scene quota rejections before database access")
+                  .tags("tenant", tenant, "app", appId, "scene", sceneId)
+                  .register(registry));
+    }
+  }
+
   /** 已知租户过载拒绝计数；伪造或未知租户不会增加指标基数。 */
   public void tenantRejected(String tenant) {
     Counter counter = tenantRejections.get(tenant);
@@ -321,6 +337,17 @@ public final class PlatformMetrics implements AutoCloseable {
     Map<TenantRegistry.Direction, Counter> lanes = tenantLaneRejections.get(tenant);
     Counter counter = lanes == null ? null : lanes.get(direction);
     if (counter != null) recordSafely(counter::increment);
+  }
+
+  /** 已知场景过载拒绝计数；未配置场景不会创建动态标签。 */
+  public void sceneRejected(String tenant, String appId, String sceneId) {
+    Counter counter = sceneRejections.get(sceneMetricKey(tenant, appId, sceneId));
+    if (counter != null) recordSafely(counter::increment);
+  }
+
+  /** 生成场景指标内部键；三个标识均已通过启动期格式校验。 */
+  private static String sceneMetricKey(String tenant, String appId, String sceneId) {
+    return tenant + '\u0000' + appId + '\u0000' + sceneId;
   }
 
   /** 运行指标失败不能覆盖业务异常，也不能把已提交数据伪装为提交失败。 */
