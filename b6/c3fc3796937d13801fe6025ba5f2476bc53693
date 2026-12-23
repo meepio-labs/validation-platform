@@ -1,0 +1,56 @@
+docs/身份与审批体系接入TODO.md
+  h_3407f4a8b1f0e2 15-20
+docs/部署与运行.md
+  h_3407f4a8b1f0e2 69
+validation-console/src/main/resources/console-assets/docs/deployment.html
+  h_3407f4a8b1f0e2 32
+validation-console/src/main/resources/console-assets/docs/identity-approval.html
+  h_3407f4a8b1f0e2 2,7-9
+validation-console/src/main/resources/console-assets/docs/search-index.js
+  h_3407f4a8b1f0e2 218
+validation-examples/src/test/java/meepio/reconcile/MonitoringHttpTest.java
+  h_3407f4a8b1f0e2 62-63
+validation-examples/src/test/java/meepio/reconcile/NotificationTest.java
+  h_3407f4a8b1f0e2 469
+validation-examples/src/test/java/meepio/reconcile/ObservabilityTest.java
+  h_3407f4a8b1f0e2 410
+validation-examples/src/test/java/meepio/reconcile/TenantHttpTest.java
+  h_3407f4a8b1f0e2 35-46,48
+validation-server/pom.xml
+  h_3407f4a8b1f0e2 70-74
+validation-server/src/main/java/meepio/reconcile/server/approval/DirectPublishApprovalService.java
+  h_3407f4a8b1f0e2 1-10
+validation-server/src/main/java/meepio/reconcile/server/approval/PublishApproval.java
+  h_3407f4a8b1f0e2 1-17
+validation-server/src/main/java/meepio/reconcile/server/approval/PublishApprovalService.java
+  h_3407f4a8b1f0e2 1-7
+validation-server/src/main/java/meepio/reconcile/server/approval/RequiredPublishApprovalService.java
+  h_3407f4a8b1f0e2 1-12
+validation-server/src/main/java/meepio/reconcile/server/config/ValidationServerConfiguration.java
+  h_3407f4a8b1f0e2 5-7,123-133,143-171,176-189
+validation-server/src/main/java/meepio/reconcile/server/config/ValidationServerProperties.java
+  h_3407f4a8b1f0e2 174-255
+validation-server/src/main/java/meepio/reconcile/server/service/ValidationService.java
+  h_3407f4a8b1f0e2 68-79,152-159
+validation-server/src/main/resources/application-example.yml
+  h_3407f4a8b1f0e2 12-16
+validation-server/src/test/java/meepio/reconcile/server/approval/PublishApprovalTest.java
+  h_3407f4a8b1f0e2 1-147
+validation-web/pom.xml
+  h_3407f4a8b1f0e2 21-30
+validation-web/src/main/java/meepio/reconcile/web/security/BearerAuthenticationFilter.java
+  h_3407f4a8b1f0e2 12,16-26,29-30,33-34,36,38,41,43-51,54-55,67-76,85,102-106,122,126,131,141,146,153,163-170
+validation-web/src/test/java/meepio/reconcile/web/security/BearerAuthenticationFilterTest.java
+  h_3407f4a8b1f0e2 1-88
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "b6c3fc3796937d13801fe6025ba5f2476bc53693",
+  "prompts": {},
+  "humans": {
+    "h_3407f4a8b1f0e2": {
+      "author": "linzixiang199141 <45085325+linzixiang199141@users.noreply.github.com>"
+    }
+  }
+}
