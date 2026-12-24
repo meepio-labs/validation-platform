@@ -1,0 +1,60 @@
+README.md
+  h_3407f4a8b1f0e2 50
+docs/diagrams/data-lifecycle-5.mmd
+  h_3407f4a8b1f0e2 1-11
+docs/存储设计.md
+  h_3407f4a8b1f0e2 337,368
+docs/容量与隔离.md
+  h_3407f4a8b1f0e2 20,72
+docs/数据生命周期与限速补偿.md
+  h_3407f4a8b1f0e2 117,146-168,226-229,245,249-250,256,263
+docs/部署与运行.md
+  h_3407f4a8b1f0e2 121
+validation-console/src/main/resources/console-assets/docs/capacity.html
+  h_3407f4a8b1f0e2 5,34
+validation-console/src/main/resources/console-assets/docs/data-lifecycle.html
+  h_3407f4a8b1f0e2 2,62,78-91,133-136,143,145,148
+validation-console/src/main/resources/console-assets/docs/deployment.html
+  h_3407f4a8b1f0e2 49
+validation-console/src/main/resources/console-assets/docs/diagram-data-lifecycle-5-e470b6a7675c.svg
+  h_3407f4a8b1f0e2 1-90
+validation-console/src/main/resources/console-assets/docs/project-overview.html
+  h_3407f4a8b1f0e2 19
+validation-console/src/main/resources/console-assets/docs/search-index.js
+  h_3407f4a8b1f0e2 260
+validation-console/src/main/resources/console-assets/docs/storage.html
+  h_3407f4a8b1f0e2 180,191
+validation-console/src/main/resources/console-assets/public-assets.txt
+  h_3407f4a8b1f0e2 32
+validation-examples/src/test/java/meepio/reconcile/LifecycleTest.java
+  h_3407f4a8b1f0e2 22,311-353
+validation-server/src/main/java/meepio/reconcile/server/lifecycle/LifecycleConfiguration.java
+  h_3407f4a8b1f0e2 119-124
+validation-server/src/main/java/meepio/reconcile/server/lifecycle/LifecycleProperties.java
+  h_3407f4a8b1f0e2 198-237,259-262
+validation-server/src/main/java/meepio/reconcile/server/lifecycle/LifecycleService.java
+  h_3407f4a8b1f0e2 195-234
+validation-server/src/main/java/meepio/reconcile/server/monitoring/PlatformMetrics.java
+  h_3407f4a8b1f0e2 114-120
+validation-store/src/main/java/meepio/reconcile/store/archive/ArchiveSegment.java
+  h_3407f4a8b1f0e2 1-23
+validation-store/src/main/java/meepio/reconcile/store/archive/ArchiveSegmentGovernor.java
+  h_3407f4a8b1f0e2 1-17
+validation-store/src/main/java/meepio/reconcile/store/archive/FileArchiveStorage.java
+  h_3407f4a8b1f0e2 11-16,105-158
+validation-store/src/main/java/meepio/reconcile/store/mapper/LifecycleMapper.java
+  h_3407f4a8b1f0e2 78-79
+validation-store/src/main/resources/mapper/reconcile/LifecycleMapper.xml
+  h_3407f4a8b1f0e2 112-115
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "0d7ef5881025fc75493048d7a34a1886cc88495e",
+  "prompts": {},
+  "humans": {
+    "h_3407f4a8b1f0e2": {
+      "author": "linzixiang199141 <45085325+linzixiang199141@users.noreply.github.com>"
+    }
+  }
+}
