@@ -131,10 +131,11 @@ public class ValidationServerConfiguration {
         : new DirectPublishApprovalService();
   }
 
-  /** 为平台 HTTP 路由安装统一认证过滤器，并在入口分离管理员与应用身份。 */
+  /** 为平台 HTTP 路由安装统一认证过滤器，并按角色执行默认最小权限策略。 */
   @Bean
   public FilterRegistrationBean<BearerAuthenticationFilter> platformAuthentication(
-      ValidationServerProperties p) {
+      ValidationServerProperties p,
+      org.springframework.context.ApplicationContext context) {
     FilterRegistrationBean<BearerAuthenticationFilter> bean = new FilterRegistrationBean<>();
     // 两套工作台共用身份校验，仅将各自精确静态清单合并公开。
     java.util.Set<String> publicAssets =
@@ -167,9 +168,54 @@ public class ValidationServerConfiguration {
             (principal, token) ->
                 registerIdentity(
                     tokens, roles, principal, token, BearerAuthenticationFilter.Role.APPLICATION));
+    p.getAuthentication()
+        .getTenantAdminTokens()
+        .forEach(
+            (principal, token) ->
+                registerIdentity(
+                    tokens,
+                    roles,
+                    principal,
+                    token,
+                    BearerAuthenticationFilter.Role.TENANT_ADMIN));
+    p.getAuthentication()
+        .getOperatorTokens()
+        .forEach(
+            (principal, token) ->
+                registerIdentity(
+                    tokens, roles, principal, token, BearerAuthenticationFilter.Role.OPERATOR));
+    p.getAuthentication()
+        .getViewerTokens()
+        .forEach(
+            (principal, token) ->
+                registerIdentity(
+                    tokens, roles, principal, token, BearerAuthenticationFilter.Role.VIEWER));
+    meepio.reconcile.web.security.AuthenticationProvider provider;
+    ValidationServerProperties.Authentication.Mode mode = p.getAuthentication().getMode();
+    if (mode == ValidationServerProperties.Authentication.Mode.STATIC_TOKEN) {
+      provider = new meepio.reconcile.web.security.StaticTokenAuthenticationProvider(tokens, roles);
+    } else if (mode == ValidationServerProperties.Authentication.Mode.TRUSTED_HEADER) {
+      ValidationServerProperties.Authentication.TrustedHeader h =
+          p.getAuthentication().getTrustedHeader();
+      provider =
+          new meepio.reconcile.web.security.TrustedHeaderAuthenticationProvider(
+              h.getUserHeader(),
+              h.getRoleHeader(),
+              h.getTimestampHeader(),
+              h.getSignatureHeader(),
+              h.getSecret(),
+              h.getMaxSkewMs());
+    } else {
+      java.util.Map<String, meepio.reconcile.web.security.AuthenticationProvider> custom =
+          context.getBeansOfType(meepio.reconcile.web.security.AuthenticationProvider.class);
+      if (custom.size() != 1)
+        throw new IllegalStateException(
+            "CUSTOM authentication requires exactly one AuthenticationProvider bean");
+      provider = custom.values().iterator().next();
+    }
     bean.setFilter(
         new BearerAuthenticationFilter(
-            tokens, roles, publicAssets, p.getAuthentication().getAdminOnlyPaths()));
+            provider, publicAssets, meepio.reconcile.web.security.HttpAccessPolicy.defaultPolicy()));
     bean.addUrlPatterns("/*");
     bean.setOrder(-100);
     return bean;

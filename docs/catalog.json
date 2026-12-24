@@ -236,9 +236,9 @@
         {
           "path": "docs/身份与审批体系接入TODO.md",
           "slug": "identity-approval",
-          "title": "身份与审批待接入项",
-          "summary": "SSO、访问授权和外部审批流程的明确边界。",
-          "keywords": ""
+          "title": "身份认证与角色权限",
+          "summary": "静态令牌、SSO网关、自定义认证、RBAC与审批边界。",
+          "keywords": "认证 RBAC SSO ADMIN TENANT_ADMIN OPERATOR VIEWER APPLICATION"
         },
         {
           "path": "docs/失败任务与补投.md",

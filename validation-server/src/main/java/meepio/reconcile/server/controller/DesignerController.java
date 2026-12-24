@@ -10,6 +10,7 @@ import meepio.reconcile.server.config.ValidationServerProperties;
 import meepio.reconcile.server.model.ManagedDesignModels;
 import meepio.reconcile.server.service.ManagedDesignService;
 import meepio.reconcile.web.security.BearerAuthenticationFilter;
+import meepio.reconcile.web.security.RoleAuthorization;
 import java.util.*;
 import org.springframework.context.ApplicationContext;
 import org.springframework.web.bind.annotation.*;
@@ -186,6 +187,7 @@ public class DesignerController {
   }
   /** 限制设计与发布权限，与现有场景管理保持一致。 */
   private void admin(String principal) {
-    if (!"admin".equals(principal)) throw new ProtocolException(403, "需要管理员权限");
+    if (!RoleAuthorization.canManageConfiguration(principal))
+      throw new ProtocolException(403, "需要租户管理员权限");
   }
 }

@@ -4,6 +4,7 @@ import meepio.reconcile.api.exception.ProtocolException;
 import meepio.reconcile.engine.operator.OperatorDefinition;
 import meepio.reconcile.engine.operator.RuleOperatorRegistry;
 import meepio.reconcile.web.security.BearerAuthenticationFilter;
+import meepio.reconcile.web.security.RoleAuthorization;
 import java.util.List;
 import org.springframework.web.bind.annotation.*;
 
@@ -20,7 +21,8 @@ public class OperatorCatalogController {
   @PostMapping("/operators")
   public List<OperatorDefinition> catalog(
       @RequestAttribute(BearerAuthenticationFilter.PRINCIPAL) String principal) {
-    if (!"admin".equals(principal)) throw new ProtocolException(403, "Administrator required");
+    if (!RoleAuthorization.canManageConfiguration(principal))
+      throw new ProtocolException(403, "需要租户管理员权限");
     return operators.catalog();
   }
 }

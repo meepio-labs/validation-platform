@@ -211,11 +211,11 @@ export const searchIndex = [
     "terms": " 一、目标与实施顺序 二、数据、指标和通知链路 三、运行监控 四、幂等处理与消息可靠性 现有幂等边界 后续可靠消息验收 五、隔离和结果查询 六、问题通知与处理 七、验证边界"
   },
   {
-    "title": "身份与审批待接入项",
-    "summary": "SSO、访问授权和外部审批流程的明确边界。",
+    "title": "身份认证与角色权限",
+    "summary": "静态令牌、SSO网关、自定义认证、RBAC与审批边界。",
     "group": "部署与运维",
     "href": "identity-approval.html",
-    "terms": " 本次约定 已落地的入口角色隔离 接入位置 后续发布流程 实现边界"
+    "terms": "认证 RBAC SSO ADMIN TENANT_ADMIN OPERATOR VIEWER APPLICATION 现在已经具备什么 角色权限矩阵 认证模式 静态令牌模式 SSO 网关可信头模式 自定义认证提供者 请求处理顺序 与应用上报身份的关系 审批仍是边界内能力 后续接入位置 已落地的入口角色隔离 接入位置 后续发布流程 实现边界"
   },
   {
     "title": "失败任务与补投",

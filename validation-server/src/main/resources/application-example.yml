@@ -10,7 +10,23 @@ validation:
       enabled: false
       poll-ms: 1000
     authentication:
+      # STATIC_TOKEN：独立部署与本机联调；TRUSTED_HEADER：SSO网关注入身份；CUSTOM：自定义Provider。
+      mode: STATIC_TOKEN
       admin-tokens:
         admin: example-admin-credential
       application-tokens:
         trade-source: example-app-credential
+      tenant-admin-tokens:
+        tenant-admin: example-tenant-admin-credential
+      operator-tokens:
+        operator: example-operator-credential
+      viewer-tokens:
+        viewer: example-viewer-credential
+      # TRUSTED_HEADER 示例；secret必须来自私有配置，长度至少32字节。
+      trusted-header:
+        user-header: X-Reconcile-Auth-User
+        role-header: X-Reconcile-Auth-Role
+        timestamp-header: X-Reconcile-Auth-Timestamp
+        signature-header: X-Reconcile-Auth-Signature
+        secret: "${VALIDATION_TRUSTED_HEADER_SECRET}"
+        max-skew-ms: 300000

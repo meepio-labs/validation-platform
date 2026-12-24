@@ -10,6 +10,7 @@ import meepio.reconcile.store.Database;
 import meepio.reconcile.store.entity.ManagedRows.*;
 import meepio.reconcile.store.mapper.ManagedMapper;
 import meepio.reconcile.store.repository.RelationalStore;
+import meepio.reconcile.web.security.RoleAuthorization;
 import java.util.*;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Service;
@@ -484,7 +485,8 @@ public class ManagedDesignService {
   /** 管理接口沿用管理员权限，负责人字段不作为授权信息。 */
   // TODO(COMPANY_PERMISSION): 接授权服务体系，按员工、应用、场景、操作鉴权并过滤列表；不自建角色权限体系。
   private void admin(String principal) {
-    if (!"admin".equals(principal)) throw new ProtocolException(403, "需要管理员权限");
+    if (!RoleAuthorization.canManageConfiguration(principal))
+      throw new ProtocolException(403, "需要租户管理员权限");
   }
   /** 列表和历史统一有界分页。 */
   private void limit(int limit) {

@@ -205,6 +205,29 @@ public class ValidationServerProperties {
 
   /** 平台HTTP认证配置。旧tokens配置继续兼容，新部署优先使用admin-tokens/application-tokens。 */
   public static class Authentication {
+    /** 认证来源；默认保持静态令牌，对外开放时切换为可信SSO网关头或自定义提供者。 */
+    private Mode mode = Mode.STATIC_TOKEN;
+
+    /** 读取认证来源。 */
+    public Mode getMode() {
+      return mode;
+    }
+
+    /** 配置认证来源。 */
+    public void setMode(Mode value) {
+      this.mode = value;
+    }
+
+    /** 认证来源枚举。 */
+    public enum Mode {
+      /** 内置静态令牌，用于独立部署和本机联调。 */
+      STATIC_TOKEN,
+      /** SSO网关在边界完成登录后注入带HMAC签名的身份头。 */
+      TRUSTED_HEADER,
+      /** 部署方提供 AuthenticationProvider Bean，对接公司SSO/OIDC等专用协议。 */
+      CUSTOM
+    }
+
     /** 管理员主体到令牌映射；这些主体可访问配置发布、通知管理和运维操作。 */
     private Map<String, String> adminTokens = new LinkedHashMap<>();
 
@@ -229,6 +252,139 @@ public class ValidationServerProperties {
     /** 配置业务应用主体到令牌映射；服务层仍会按场景和数据侧做细粒度授权。 */
     public void setApplicationTokens(Map<String, String> value) {
       this.applicationTokens = value;
+    }
+
+    /** 租户管理员主体到令牌映射；可在所属租户内管理配置和通知。 */
+    private Map<String, String> tenantAdminTokens = new LinkedHashMap<>();
+
+    /** 读取租户管理员主体到令牌映射。 */
+    public Map<String, String> getTenantAdminTokens() {
+      return tenantAdminTokens;
+    }
+
+    /** 配置租户管理员主体到令牌映射。 */
+    public void setTenantAdminTokens(Map<String, String> value) {
+      this.tenantAdminTokens = value;
+    }
+
+    /** 运营人员主体到令牌映射；可处理差异和补投，不能修改配置。 */
+    private Map<String, String> operatorTokens = new LinkedHashMap<>();
+
+    /** 读取运营人员主体到令牌映射。 */
+    public Map<String, String> getOperatorTokens() {
+      return operatorTokens;
+    }
+
+    /** 配置运营人员主体到令牌映射。 */
+    public void setOperatorTokens(Map<String, String> value) {
+      this.operatorTokens = value;
+    }
+
+    /** 只读用户主体到令牌映射；只能查看目录、结果和观测页面。 */
+    private Map<String, String> viewerTokens = new LinkedHashMap<>();
+
+    /** 读取只读用户主体到令牌映射。 */
+    public Map<String, String> getViewerTokens() {
+      return viewerTokens;
+    }
+
+    /** 配置只读用户主体到令牌映射。 */
+    public void setViewerTokens(Map<String, String> value) {
+      this.viewerTokens = value;
+    }
+
+    /** 可信网关身份头配置；仅在 mode=TRUSTED_HEADER 时生效。 */
+    private TrustedHeader trustedHeader = new TrustedHeader();
+
+    /** 读取可信网关身份头配置。 */
+    public TrustedHeader getTrustedHeader() {
+      return trustedHeader;
+    }
+
+    /** 配置可信网关身份头。 */
+    public void setTrustedHeader(TrustedHeader value) {
+      this.trustedHeader = value;
+    }
+
+    /** SSO网关身份头配置；密钥只从私有配置或环境变量注入。 */
+    public static class TrustedHeader {
+      /** 用户头名称。 */
+      private String userHeader = "X-Reconcile-Auth-User";
+
+      /** 读取用户头名称。 */
+      public String getUserHeader() {
+        return userHeader;
+      }
+
+      /** 配置用户头名称。 */
+      public void setUserHeader(String value) {
+        this.userHeader = value;
+      }
+
+      /** 角色头名称。 */
+      private String roleHeader = "X-Reconcile-Auth-Role";
+
+      /** 读取角色头名称。 */
+      public String getRoleHeader() {
+        return roleHeader;
+      }
+
+      /** 配置角色头名称。 */
+      public void setRoleHeader(String value) {
+        this.roleHeader = value;
+      }
+
+      /** 时间戳头名称。 */
+      private String timestampHeader = "X-Reconcile-Auth-Timestamp";
+
+      /** 读取时间戳头名称。 */
+      public String getTimestampHeader() {
+        return timestampHeader;
+      }
+
+      /** 配置时间戳头名称。 */
+      public void setTimestampHeader(String value) {
+        this.timestampHeader = value;
+      }
+
+      /** 签名头名称。 */
+      private String signatureHeader = "X-Reconcile-Auth-Signature";
+
+      /** 读取签名头名称。 */
+      public String getSignatureHeader() {
+        return signatureHeader;
+      }
+
+      /** 配置签名头名称。 */
+      public void setSignatureHeader(String value) {
+        this.signatureHeader = value;
+      }
+
+      /** 与SSO网关共享的HMAC密钥；至少32字节。 */
+      private String secret;
+
+      /** 读取共享HMAC密钥。 */
+      public String getSecret() {
+        return secret;
+      }
+
+      /** 配置共享HMAC密钥。 */
+      public void setSecret(String value) {
+        this.secret = value;
+      }
+
+      /** 允许的时钟偏差，单位毫秒；默认5分钟。 */
+      private long maxSkewMs = 300000L;
+
+      /** 读取允许的时钟偏差。 */
+      public long getMaxSkewMs() {
+        return maxSkewMs;
+      }
+
+      /** 配置允许的时钟偏差。 */
+      public void setMaxSkewMs(long value) {
+        this.maxSkewMs = value;
+      }
     }
 
     /** 仅管理员可访问的路径或以/结尾的路径前缀；应用令牌在这些入口直接拒绝。 */

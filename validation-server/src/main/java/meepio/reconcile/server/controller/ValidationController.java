@@ -4,6 +4,7 @@ import meepio.reconcile.api.exception.ProtocolException;
 import meepio.reconcile.api.model.Models.*;
 import meepio.reconcile.server.service.ValidationService;
 import meepio.reconcile.web.security.BearerAuthenticationFilter;
+import meepio.reconcile.web.security.RoleAuthorization;
 import org.springframework.web.bind.annotation.*;
 
 /** 平台 Spring MVC 接口。身份来自认证过滤器，注册、上报、查询和差异处理统一调用服务层。 */
@@ -94,7 +95,8 @@ public class ValidationController {
   /** 读取平台诊断统计；当前为低频数据库计数，不代表已实现高吞吐监控系统。 */
   @PostMapping("/metrics")
   public Object metrics(@RequestAttribute(BearerAuthenticationFilter.PRINCIPAL) String principal) {
-    if (!"admin".equals(principal)) throw new ProtocolException(403, "Administrator required");
+    if (!RoleAuthorization.canManageConfiguration(principal))
+      throw new ProtocolException(403, "需要租户管理员权限");
     return service.metrics();
   }
 }
