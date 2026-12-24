@@ -1,0 +1,336 @@
+docs/README.md
+  h_3407f4a8b1f0e2 28,37
+docs/Vue工作台.md
+  h_3407f4a8b1f0e2 27,49,65,120
+docs/catalog.json
+  h_3407f4a8b1f0e2 43,50,239-241,329
+docs/diagrams/identity-approval-2.mmd
+  h_3407f4a8b1f0e2 1-24
+docs/diagrams/storage-1.mmd
+  h_3407f4a8b1f0e2 2
+docs/diagrams/storage-2.mmd
+  h_3407f4a8b1f0e2 10-15
+docs/diagrams/vue-development-1.mmd
+  h_3407f4a8b1f0e2 5
+docs/diagrams/workbench-1.mmd
+  h_3407f4a8b1f0e2 7-10
+docs/存储设计.md
+  h_3407f4a8b1f0e2 3,13,35,39,61,148-153,288
+docs/数据库字段字典.md
+  h_3407f4a8b1f0e2 3,164-192,195
+docs/规则工作台.md
+  h_3407f4a8b1f0e2 25-28,34-35
+docs/身份与审批体系接入TODO.md
+  h_3407f4a8b1f0e2 139,141,143,145-150,152-159,161,163-188,190,192,194-201,203,205-221,223,225,227
+docs/配置统一管理.md
+  h_3407f4a8b1f0e2 103-106,117,144-145
+validation-console-vue/src/App.vue
+  h_3407f4a8b1f0e2 7,39,119-125,185,229
+validation-console-vue/src/api/platform.ts
+  h_3407f4a8b1f0e2 3-6,90-95
+validation-console-vue/src/features/management/ApprovalList.vue
+  h_3407f4a8b1f0e2 1-90
+validation-console-vue/src/features/preview/PreviewPage.vue
+  h_3407f4a8b1f0e2 9-10,143,147-152
+validation-console-vue/src/main/resources/vue-console-assets/assets/index-BFf23xOh.js
+  h_3407f4a8b1f0e2 1-2
+validation-console-vue/src/main/resources/vue-console-assets/index.html
+  h_3407f4a8b1f0e2 7
+validation-console-vue/src/main/resources/vue-console-assets/public-assets.txt
+  h_3407f4a8b1f0e2 1
+validation-console-vue/src/main/resources/vue-console-assets/source-digests.json
+  h_3407f4a8b1f0e2 6-7,14,36,44,48
+validation-console-vue/src/state/workbench.ts
+  h_3407f4a8b1f0e2 20,40,56-58,80-83,228-237,247-287,461-463,468,480-481
+validation-console-vue/src/types.ts
+  h_3407f4a8b1f0e2 19-27,293-354,397-398
+validation-console-vue/tests/components.test.ts
+  h_3407f4a8b1f0e2 64
+validation-console-vue/tests/onboarding.test.ts
+  h_3407f4a8b1f0e2 14
+validation-console-vue/tests/workbench.test.ts
+  h_3407f4a8b1f0e2 6-13,50-52,154-193,263-284
+validation-console/src/main/resources/console-assets/docs/architecture.html
+  h_3407f4a8b1f0e2 2
+validation-console/src/main/resources/console-assets/docs/business-notifications.html
+  h_3407f4a8b1f0e2 2
+validation-console/src/main/resources/console-assets/docs/capacity.html
+  h_3407f4a8b1f0e2 2
+validation-console/src/main/resources/console-assets/docs/client-delivery.html
+  h_3407f4a8b1f0e2 2
+validation-console/src/main/resources/console-assets/docs/concepts.html
+  h_3407f4a8b1f0e2 2
+validation-console/src/main/resources/console-assets/docs/configuration.html
+  h_3407f4a8b1f0e2 2,44-45,57-59
+validation-console/src/main/resources/console-assets/docs/console-development.html
+  h_3407f4a8b1f0e2 2
+validation-console/src/main/resources/console-assets/docs/contract.html
+  h_3407f4a8b1f0e2 2
+validation-console/src/main/resources/console-assets/docs/correlation.html
+  h_3407f4a8b1f0e2 2
+validation-console/src/main/resources/console-assets/docs/cross-language-discovery.html
+  h_3407f4a8b1f0e2 2
+validation-console/src/main/resources/console-assets/docs/cross-language-rpc.html
+  h_3407f4a8b1f0e2 2
+validation-console/src/main/resources/console-assets/docs/cross-language.html
+  h_3407f4a8b1f0e2 2
+validation-console/src/main/resources/console-assets/docs/data-lifecycle.html
+  h_3407f4a8b1f0e2 2
+validation-console/src/main/resources/console-assets/docs/deployment.html
+  h_3407f4a8b1f0e2 2
+validation-console/src/main/resources/console-assets/docs/diagram-identity-approval-2-59698679b387.svg
+  h_3407f4a8b1f0e2 1-111
+validation-console/src/main/resources/console-assets/docs/diagram-storage-1-6e6df7ee62f8.svg
+  h_3407f4a8b1f0e2 103,105
+validation-console/src/main/resources/console-assets/docs/diagram-storage-2-2944fbf1be62.svg
+  h_3407f4a8b1f0e2 1,29-48,50-51,53-71,74-75,78-79,82-83,86-87,90-91,94-95,98-99,102-107,110-123,126-127,130-131,134-135,138-139,142-143,146-147
+validation-console/src/main/resources/console-assets/docs/diagram-vue-development-1-67abe7df53f3.svg
+  h_3407f4a8b1f0e2 1,29-30,32,34-35,41-42,52-54,61-62,65-66,69-70
+validation-console/src/main/resources/console-assets/docs/diagram-workbench-1-56e3e28b5d6d.svg
+  h_3407f4a8b1f0e2 1,29-48,50-51,54-55,58-59,62-63,66-67,70-79,81-83,86-87,90-91,94-95
+validation-console/src/main/resources/console-assets/docs/discovery.html
+  h_3407f4a8b1f0e2 2
+validation-console/src/main/resources/console-assets/docs/docs-maintenance.html
+  h_3407f4a8b1f0e2 2
+validation-console/src/main/resources/console-assets/docs/example-businessingressexamples-java.html
+  h_3407f4a8b1f0e2 2
+validation-console/src/main/resources/console-assets/docs/example-collection-http-xml.html
+  h_3407f4a8b1f0e2 2
+validation-console/src/main/resources/console-assets/docs/example-evidence-baseline-json.html
+  h_3407f4a8b1f0e2 2
+validation-console/src/main/resources/console-assets/docs/example-evidence-candidate-json.html
+  h_3407f4a8b1f0e2 2
+validation-console/src/main/resources/console-assets/docs/example-httpcollectionconfiguration-java.html
+  h_3407f4a8b1f0e2 2
+validation-console/src/main/resources/console-assets/docs/example-limit-single-json.html
+  h_3407f4a8b1f0e2 2
+validation-console/src/main/resources/console-assets/docs/example-limit_capture-py.html
+  h_3407f4a8b1f0e2 2
+validation-console/src/main/resources/console-assets/docs/example-limit_go-go.html
+  h_3407f4a8b1f0e2 2
+validation-console/src/main/resources/console-assets/docs/example-limit_rpc-py.html
+  h_3407f4a8b1f0e2 2
+validation-console/src/main/resources/console-assets/docs/example-limit_rpc_go-go.html
+  h_3407f4a8b1f0e2 2
+validation-console/src/main/resources/console-assets/docs/example-plan-json.html
+  h_3407f4a8b1f0e2 2
+validation-console/src/main/resources/console-assets/docs/example-reconcile-baseline-json.html
+  h_3407f4a8b1f0e2 2
+validation-console/src/main/resources/console-assets/docs/example-reconcile-candidate-json.html
+  h_3407f4a8b1f0e2 2
+validation-console/src/main/resources/console-assets/docs/example-reconcile-go-json.html
+  h_3407f4a8b1f0e2 2
+validation-console/src/main/resources/console-assets/docs/example-reconcile-json.html
+  h_3407f4a8b1f0e2 2
+validation-console/src/main/resources/console-assets/docs/example-registry_rpc-py.html
+  h_3407f4a8b1f0e2 2
+validation-console/src/main/resources/console-assets/docs/example-registry_rpc_go-go.html
+  h_3407f4a8b1f0e2 2
+validation-console/src/main/resources/console-assets/docs/example-rocketmqcollectionconfiguration-java.html
+  h_3407f4a8b1f0e2 2
+validation-console/src/main/resources/console-assets/docs/execution.html
+  h_3407f4a8b1f0e2 2
+validation-console/src/main/resources/console-assets/docs/expressions.html
+  h_3407f4a8b1f0e2 2
+validation-console/src/main/resources/console-assets/docs/faq.html
+  h_3407f4a8b1f0e2 2
+validation-console/src/main/resources/console-assets/docs/file-buffer.html
+  h_3407f4a8b1f0e2 2
+validation-console/src/main/resources/console-assets/docs/identity-approval.html
+  h_3407f4a8b1f0e2 2,82-128
+validation-console/src/main/resources/console-assets/docs/index.html
+  h_3407f4a8b1f0e2 2,12
+validation-console/src/main/resources/console-assets/docs/local-mysql.html
+  h_3407f4a8b1f0e2 2
+validation-console/src/main/resources/console-assets/docs/low-intrusion.html
+  h_3407f4a8b1f0e2 2
+validation-console/src/main/resources/console-assets/docs/module-boot.html
+  h_3407f4a8b1f0e2 2
+validation-console/src/main/resources/console-assets/docs/module-console-vue.html
+  h_3407f4a8b1f0e2 2
+validation-console/src/main/resources/console-assets/docs/module-console.html
+  h_3407f4a8b1f0e2 2
+validation-console/src/main/resources/console-assets/docs/module-operators.html
+  h_3407f4a8b1f0e2 2
+validation-console/src/main/resources/console-assets/docs/module-spring-example-collectionsetup.html
+  h_3407f4a8b1f0e2 2
+validation-console/src/main/resources/console-assets/docs/module-spring.html
+  h_3407f4a8b1f0e2 2
+validation-console/src/main/resources/console-assets/docs/modules.html
+  h_3407f4a8b1f0e2 2
+validation-console/src/main/resources/console-assets/docs/monitoring-api.html
+  h_3407f4a8b1f0e2 2
+validation-console/src/main/resources/console-assets/docs/monitoring-deployment.html
+  h_3407f4a8b1f0e2 2
+validation-console/src/main/resources/console-assets/docs/monitoring-otlp.html
+  h_3407f4a8b1f0e2 2
+validation-console/src/main/resources/console-assets/docs/monitoring-prometheus.html
+  h_3407f4a8b1f0e2 2
+validation-console/src/main/resources/console-assets/docs/monitoring-skywalking.html
+  h_3407f4a8b1f0e2 2
+validation-console/src/main/resources/console-assets/docs/monitoring.html
+  h_3407f4a8b1f0e2 2
+validation-console/src/main/resources/console-assets/docs/onboarding.html
+  h_3407f4a8b1f0e2 2
+validation-console/src/main/resources/console-assets/docs/operator-extension.html
+  h_3407f4a8b1f0e2 2
+validation-console/src/main/resources/console-assets/docs/packages.html
+  h_3407f4a8b1f0e2 2
+validation-console/src/main/resources/console-assets/docs/project-overview.html
+  h_3407f4a8b1f0e2 2
+validation-console/src/main/resources/console-assets/docs/quick-onboarding.html
+  h_3407f4a8b1f0e2 2
+validation-console/src/main/resources/console-assets/docs/quickstart.html
+  h_3407f4a8b1f0e2 2
+validation-console/src/main/resources/console-assets/docs/reliability.html
+  h_3407f4a8b1f0e2 2,47
+validation-console/src/main/resources/console-assets/docs/report-brpc-example-brpcreportingconfiguration.html
+  h_3407f4a8b1f0e2 2
+validation-console/src/main/resources/console-assets/docs/report-brpc.html
+  h_3407f4a8b1f0e2 2
+validation-console/src/main/resources/console-assets/docs/report-dubbo-example-dubboreportingconfiguration.html
+  h_3407f4a8b1f0e2 2
+validation-console/src/main/resources/console-assets/docs/report-dubbo.html
+  h_3407f4a8b1f0e2 2
+validation-console/src/main/resources/console-assets/docs/report-grpc-example-grpcreportingconfiguration.html
+  h_3407f4a8b1f0e2 2
+validation-console/src/main/resources/console-assets/docs/report-grpc.html
+  h_3407f4a8b1f0e2 2
+validation-console/src/main/resources/console-assets/docs/report-http-discovery-example-httpdiscoveryreportingconfiguration.html
+  h_3407f4a8b1f0e2 2
+validation-console/src/main/resources/console-assets/docs/report-http-discovery.html
+  h_3407f4a8b1f0e2 2
+validation-console/src/main/resources/console-assets/docs/report-http.html
+  h_3407f4a8b1f0e2 2
+validation-console/src/main/resources/console-assets/docs/report-openfeign.html
+  h_3407f4a8b1f0e2 2
+validation-console/src/main/resources/console-assets/docs/report-rocketmq.html
+  h_3407f4a8b1f0e2 2
+validation-console/src/main/resources/console-assets/docs/report-rpc.html
+  h_3407f4a8b1f0e2 2
+validation-console/src/main/resources/console-assets/docs/report-sofa-example-sofareportingconfiguration.html
+  h_3407f4a8b1f0e2 2
+validation-console/src/main/resources/console-assets/docs/report-sofa.html
+  h_3407f4a8b1f0e2 2
+validation-console/src/main/resources/console-assets/docs/report-tars-example-tarsreportingconfiguration.html
+  h_3407f4a8b1f0e2 2
+validation-console/src/main/resources/console-assets/docs/report-tars.html
+  h_3407f4a8b1f0e2 2
+validation-console/src/main/resources/console-assets/docs/report-thrift-example-thriftreportingconfiguration.html
+  h_3407f4a8b1f0e2 2
+validation-console/src/main/resources/console-assets/docs/report-thrift.html
+  h_3407f4a8b1f0e2 2
+validation-console/src/main/resources/console-assets/docs/reporting-contract.html
+  h_3407f4a8b1f0e2 2
+validation-console/src/main/resources/console-assets/docs/reporting-modules.html
+  h_3407f4a8b1f0e2 2
+validation-console/src/main/resources/console-assets/docs/results.html
+  h_3407f4a8b1f0e2 2
+validation-console/src/main/resources/console-assets/docs/rocketmq.html
+  h_3407f4a8b1f0e2 2
+validation-console/src/main/resources/console-assets/docs/rules.html
+  h_3407f4a8b1f0e2 2
+validation-console/src/main/resources/console-assets/docs/scenarios.html
+  h_3407f4a8b1f0e2 2
+validation-console/src/main/resources/console-assets/docs/schema.html
+  h_3407f4a8b1f0e2 2-3,36-40
+validation-console/src/main/resources/console-assets/docs/sdk-go-rpc.html
+  h_3407f4a8b1f0e2 2
+validation-console/src/main/resources/console-assets/docs/sdk-go.html
+  h_3407f4a8b1f0e2 2
+validation-console/src/main/resources/console-assets/docs/sdk-python.html
+  h_3407f4a8b1f0e2 2
+validation-console/src/main/resources/console-assets/docs/sdk.html
+  h_3407f4a8b1f0e2 2
+validation-console/src/main/resources/console-assets/docs/search-index.js
+  h_3407f4a8b1f0e2 33,40,214-215,218,281,288,299
+validation-console/src/main/resources/console-assets/docs/server-brpc.html
+  h_3407f4a8b1f0e2 2
+validation-console/src/main/resources/console-assets/docs/server-distribution.html
+  h_3407f4a8b1f0e2 2
+validation-console/src/main/resources/console-assets/docs/server-dubbo.html
+  h_3407f4a8b1f0e2 2
+validation-console/src/main/resources/console-assets/docs/server-grpc.html
+  h_3407f4a8b1f0e2 2
+validation-console/src/main/resources/console-assets/docs/server-http.html
+  h_3407f4a8b1f0e2 2
+validation-console/src/main/resources/console-assets/docs/server-rocketmq.html
+  h_3407f4a8b1f0e2 2
+validation-console/src/main/resources/console-assets/docs/server-rpc.html
+  h_3407f4a8b1f0e2 2
+validation-console/src/main/resources/console-assets/docs/server-sofa.html
+  h_3407f4a8b1f0e2 2
+validation-console/src/main/resources/console-assets/docs/server-tars.html
+  h_3407f4a8b1f0e2 2
+validation-console/src/main/resources/console-assets/docs/server-thrift.html
+  h_3407f4a8b1f0e2 2
+validation-console/src/main/resources/console-assets/docs/source-rocketmq.html
+  h_3407f4a8b1f0e2 2
+validation-console/src/main/resources/console-assets/docs/storage.html
+  h_3407f4a8b1f0e2 2-3,7-8,27-28,31,53,62-67,156
+validation-console/src/main/resources/console-assets/docs/transports-tenancy.html
+  h_3407f4a8b1f0e2 2
+validation-console/src/main/resources/console-assets/docs/verification-history.html
+  h_3407f4a8b1f0e2 2
+validation-console/src/main/resources/console-assets/docs/vue-development.html
+  h_3407f4a8b1f0e2 2,9,27,36,40,65
+validation-console/src/main/resources/console-assets/docs/work-operations.html
+  h_3407f4a8b1f0e2 2,57
+validation-console/src/main/resources/console-assets/docs/work-scheduling.html
+  h_3407f4a8b1f0e2 2
+validation-console/src/main/resources/console-assets/docs/workbench.html
+  h_3407f4a8b1f0e2 2,11,17-20,24
+validation-console/src/main/resources/console-assets/public-assets.txt
+  h_3407f4a8b1f0e2 35,60-61,68,71
+validation-examples/src/test/java/meepio/reconcile/ManagedConfigTest.java
+  h_3407f4a8b1f0e2 13-14,26-27,46-47,55-60,198-274
+validation-server/src/main/java/meepio/reconcile/server/approval/BuiltinPublishApprovalService.java
+  h_3407f4a8b1f0e2 1-44
+validation-server/src/main/java/meepio/reconcile/server/approval/ManagedDesignApprovalKeys.java
+  h_3407f4a8b1f0e2 1-21
+validation-server/src/main/java/meepio/reconcile/server/approval/PublishApproval.java
+  h_3407f4a8b1f0e2 17-27
+validation-server/src/main/java/meepio/reconcile/server/approval/PublishApprovalModeGuard.java
+  h_3407f4a8b1f0e2 1-49
+validation-server/src/main/java/meepio/reconcile/server/config/ValidationServerConfiguration.java
+  h_3407f4a8b1f0e2 128-147
+validation-server/src/main/java/meepio/reconcile/server/config/ValidationServerProperties.java
+  h_3407f4a8b1f0e2 184-186,190-199,211-222
+validation-server/src/main/java/meepio/reconcile/server/controller/DesignerController.java
+  h_3407f4a8b1f0e2 33-34,47,67,188-211
+validation-server/src/main/java/meepio/reconcile/server/model/ManagedDesignModels.java
+  h_3407f4a8b1f0e2 119-149
+validation-server/src/main/java/meepio/reconcile/server/service/ManagedDesignService.java
+  h_3407f4a8b1f0e2 8-10,19,33-36,40-42,44-45,47-50,55-62,140,150,157,177-297,303-309,311-327,335-348
+validation-server/src/main/java/meepio/reconcile/server/service/ValidationService.java
+  h_3407f4a8b1f0e2 160-166,171-180
+validation-server/src/test/java/meepio/reconcile/server/approval/PublishApprovalTest.java
+  h_3407f4a8b1f0e2 18,46,51,57-84,141-146
+validation-store/src/main/java/meepio/reconcile/store/entity/ManagedRows.java
+  h_3407f4a8b1f0e2 222-263
+validation-store/src/main/java/meepio/reconcile/store/mapper/ManagedMapper.java
+  h_3407f4a8b1f0e2 44-62
+validation-store/src/main/resources/mapper/reconcile/ManagedMapper.xml
+  h_3407f4a8b1f0e2 21-30
+validation-store/src/main/resources/migrations/publish-approval-h2.sql
+  h_3407f4a8b1f0e2 1-24
+validation-store/src/main/resources/migrations/publish-approval-mysql.sql
+  h_3407f4a8b1f0e2 1-23
+validation-store/src/main/resources/schema-mysql.sql
+  h_3407f4a8b1f0e2 443-466
+validation-store/src/main/resources/schema.sql
+  h_3407f4a8b1f0e2 452-476
+validation-web/src/main/java/meepio/reconcile/web/security/HttpAccessPolicy.java
+  h_3407f4a8b1f0e2 74,79-80
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "74e239f31cc88b2c26917c3ae077085433eea948",
+  "prompts": {},
+  "humans": {
+    "h_3407f4a8b1f0e2": {
+      "author": "linzixiang199141 <45085325+linzixiang199141@users.noreply.github.com>"
+    }
+  }
+}
