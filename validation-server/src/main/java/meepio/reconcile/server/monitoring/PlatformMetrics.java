@@ -290,7 +290,7 @@ public final class PlatformMetrics implements AutoCloseable {
           tenant,
           value ->
               Counter.builder("reconcile.platform.tenant.rejections")
-                  .description("Local tenant quota rejections before database access")
+                  .description("Tenant quota rejections before business database access")
                   .tag("tenant", value)
                   .register(registry));
       tenantLaneRejections.computeIfAbsent(
@@ -302,7 +302,7 @@ public final class PlatformMetrics implements AutoCloseable {
               lanes.put(
                   direction,
                   Counter.builder("reconcile.platform.tenant.lane.rejections")
-                      .description("Local tenant quota rejections split by traffic direction")
+                      .description("Tenant quota rejections by traffic direction")
                       .tag("tenant", value)
                       .tag("direction", direction.name())
                       .register(registry));

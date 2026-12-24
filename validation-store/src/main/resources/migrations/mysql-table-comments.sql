@@ -218,6 +218,14 @@ ALTER TABLE `evidence_inbox`
   COMMENT='上报事件去重表；一条已接受上报事件的身份及内容摘要；防止重投重复处理，并识别同事件编号不同内容的冲突。';
 
 -- 持久调度队列表：仅更新注释，保留字段完整定义、默认值和索引。
+-- 租户全局速率令牌桶：每个租户物理库最多WRITE/READ两行，服务实例按小块租约取用。
+ALTER TABLE `tenant_global_quota`
+  MODIFY COLUMN `quota_key` varchar(16) COLLATE utf8mb4_bin NOT NULL COMMENT '全局配额方向：WRITE写路径，READ读路径；按租户物理库存放',
+  MODIFY COLUMN `tokens` double NOT NULL COMMENT '当前全局可用令牌数；多实例通过行锁和短事务串行更新',
+  MODIFY COLUMN `last_refill_ms` bigint NOT NULL COMMENT '上次令牌补充时间，Unix毫秒；用于按配置QPS增量补充',
+  MODIFY COLUMN `updated_at` bigint NOT NULL DEFAULT 0 COMMENT '最近一次全局桶更新时间，Unix毫秒；用于运维观察',
+  COMMENT='租户全局速率令牌桶；每个租户库按配置最多WRITE/READ两行，未单独配置读限额时读复用WRITE行，限制所有服务实例的合计速率。';
+
 ALTER TABLE `durable_work`
   MODIFY COLUMN `work_id` varchar(128) COLLATE utf8mb4_bin NOT NULL COMMENT '工作幂等键；平台使用case-deadline:实例ID、dispatch:任务ID或task-deadline:任务ID',
   MODIFY COLUMN `queue_name` varchar(32) COLLATE utf8mb4_bin NOT NULL COMMENT '平台队列：DISPATCH规则派发，DEADLINE到期检查，ROCKETMQ_OUTBOUND内部调度消息待发；客户端不写此表',

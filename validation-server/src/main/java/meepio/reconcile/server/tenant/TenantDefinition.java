@@ -91,6 +91,58 @@ public final class TenantDefinition {
   public void setReadQps(int value) {
     readQps = value;
   }
+
+  /** 全部服务实例共享的租户写速率上限；0 表示不启用数据库全局令牌桶。 */
+  private int globalIngestQps = 0;
+
+  /** 读取全部服务实例共享的租户写速率上限；0 表示不启用数据库全局令牌桶。 */
+  public int getGlobalIngestQps() {
+    return globalIngestQps;
+  }
+
+  /** 配置全部服务实例共享的租户写速率上限；0 表示仅使用本节点限额。 */
+  public void setGlobalIngestQps(int value) {
+    globalIngestQps = value;
+  }
+
+  /** 全部服务实例共享的租户读速率上限；0 表示在启用全局写限额时沿用全局写限额。 */
+  private int globalReadQps = 0;
+
+  /** 读取全部服务实例共享的租户读速率上限；0 表示沿用 global-ingest-qps。 */
+  public int getGlobalReadQps() {
+    return globalReadQps;
+  }
+
+  /** 配置全部服务实例共享的租户读速率上限；0 表示在启用全局写限额时沿用全局写限额。 */
+  public void setGlobalReadQps(int value) {
+    globalReadQps = value;
+  }
+
+  /** 全局令牌桶可积攒的秒数，用于容忍短促突发；范围1至60秒。 */
+  private int globalBurstSeconds = 1;
+
+  /** 读取全局令牌桶可积攒的秒数。 */
+  public int getGlobalBurstSeconds() {
+    return globalBurstSeconds;
+  }
+
+  /** 配置全局令牌桶可积攒的秒数；过大会放大节点崩溃后的容量损失。 */
+  public void setGlobalBurstSeconds(int value) {
+    globalBurstSeconds = value;
+  }
+
+  /** 单次从全局令牌桶取回的本节点令牌数；0 表示按全局速率自动计算。 */
+  private int globalLeaseTokens = 0;
+
+  /** 读取单次从全局令牌桶取回的本节点令牌数。 */
+  public int getGlobalLeaseTokens() {
+    return globalLeaseTokens;
+  }
+
+  /** 配置单次从全局令牌桶取回的本节点令牌数；值越大数据库压力越小，但公平性越弱。 */
+  public void setGlobalLeaseTokens(int value) {
+    globalLeaseTokens = value;
+  }
   /** 本节点租户同时执行的入口请求上限。 */
   private int maxConcurrent = 16;
   /** 读取本节点租户同时执行的入口请求上限。 */

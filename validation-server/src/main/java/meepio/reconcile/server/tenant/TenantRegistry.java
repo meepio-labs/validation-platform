@@ -7,7 +7,7 @@ import java.util.*;
 import java.util.concurrent.Semaphore;
 
 /** 从已认证主体解析租户及租户内部身份，入口限流在执行 SQL 前生效。 */
-public final class TenantRegistry {
+public final class TenantRegistry implements AutoCloseable {
   /** 入口流量方向；读写使用独立令牌桶和并发槽，避免查询洪峰挤占上报通道。 */
   public enum Direction {
     /** 数据上报、回报和管理变更等写路径。 */
@@ -24,6 +24,8 @@ public final class TenantRegistry {
   private final Map<String, TenantDefinition> definitions = new LinkedHashMap<>();
   /** 各租户本节点配额。 */
   private final Map<String, Quota> quotas = new LinkedHashMap<>();
+  /** 可选的多实例全局配额协调器；null 表示只使用本节点配额。 */
+  private final TenantGlobalQuota globalQuota;
   /** 各租户显式配置的场景配额；key 由租户、应用和场景组成，不从请求动态扩容。 */
   private final Map<SceneKey, Lane> sceneLanes = new LinkedHashMap<>();
   /** 对外只读的身份授权。 */
@@ -40,12 +42,26 @@ public final class TenantRegistry {
   }
   /** 注册并检查租户配置，一名认证主体只能明确归属一个租户。 */
   public TenantRegistry(Map<String, TenantDefinition> source) {
-    this(source, meepio.reconcile.server.monitoring.PlatformMetrics.DISABLED);
+    this(source, meepio.reconcile.server.monitoring.PlatformMetrics.DISABLED, null);
   }
   /** 使用平台共享指标记录本节点租户配额拒绝；配置仍独立校验。 */
   public TenantRegistry(
       Map<String, TenantDefinition> source,
       meepio.reconcile.server.monitoring.PlatformMetrics metrics) {
+    this(source, metrics, null);
+  }
+
+  /**
+   * 使用平台共享指标和可选全局配额创建注册表。
+   *
+   * <p>全局配额在本地租户配额通过后执行。它失败时按容量不可用处理并释放本地并发槽位，不能放大本
+   * 节点预算绕过集群限制。
+   */
+  public TenantRegistry(
+      Map<String, TenantDefinition> source,
+      meepio.reconcile.server.monitoring.PlatformMetrics metrics,
+      TenantGlobalQuota globalQuota) {
+    this.globalQuota = globalQuota;
     this.metrics = java.util.Objects.requireNonNull(metrics, "metrics");
     if (source.isEmpty()) throw new IllegalArgumentException("At least one tenant required");
     source.forEach(
@@ -142,7 +158,28 @@ public final class TenantRegistry {
       metrics.tenantRejected(grant.tenantId, direction);
       throw failure;
     }
+    boolean globalAllowed;
+    try {
+      globalAllowed =
+          globalQuota == null
+              || globalQuota.acquire(grant.tenantId, direction, System.nanoTime() / 1000000L);
+    } catch (RuntimeException failure) {
+      q.release(direction);
+      metrics.tenantRejected(grant.tenantId, direction);
+      throw new ProtocolException(503, "Global tenant quota unavailable", failure);
+    }
+    if (!globalAllowed) {
+      q.release(direction);
+      metrics.tenantRejected(grant.tenantId, direction);
+      throw new ProtocolException(429, "Global tenant capacity exceeded");
+    }
     return new Permit(q, direction, TenantContext.open(grant.tenantId));
+  }
+
+  /** 容器销毁前归还全局租约中的闲置令牌，避免滚动发布浪费容量。 */
+  @Override
+  public void close() {
+    if (globalQuota != null) globalQuota.close();
   }
 
   /**

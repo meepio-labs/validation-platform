@@ -10,4 +10,10 @@ public final class ProtocolException extends RuntimeException {
     super(message);
     this.status = status;
   }
+
+  /** 构造ProtocolException并保留底层原因；用于准入、存储或传输故障，不改变对外状态码。 */
+  public ProtocolException(int status, String message, Throwable cause) {
+    super(message, cause);
+    this.status = status;
+  }
 }
