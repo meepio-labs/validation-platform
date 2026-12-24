@@ -234,6 +234,13 @@
           "keywords": ""
         },
         {
+          "path": "docs/RocketMQ可靠性演练.md",
+          "slug": "rocketmq-reliability",
+          "title": "RocketMQ 可靠性演练",
+          "summary": "确认后崩溃、Broker不可用、毒消息、提前到达和重复投递的验收方法。",
+          "keywords": "RocketMQ SEND_OK RECONSUME_LATER DEAD DLQ 幂等"
+        },
+        {
           "path": "docs/身份与审批体系接入TODO.md",
           "slug": "identity-approval",
           "title": "身份认证、审批与权限",
