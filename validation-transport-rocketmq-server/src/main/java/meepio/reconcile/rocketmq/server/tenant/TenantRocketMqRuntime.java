@@ -2,8 +2,12 @@ package meepio.reconcile.rocketmq.server.tenant;
 
 import meepio.reconcile.engine.operator.RuleOperatorRegistry;
 import meepio.reconcile.engine.spi.RuleExecutor;
+import meepio.reconcile.monitoring.rocketmq.DefaultRocketMqBacklogProvider;
+import meepio.reconcile.monitoring.rocketmq.RocketMqBacklogMonitor;
+import meepio.reconcile.monitoring.rocketmq.RocketMqConsumerChannel;
 import meepio.reconcile.rocketmq.server.config.RocketMqServerOptions;
 import meepio.reconcile.rocketmq.server.schedule.*;
+import meepio.reconcile.server.monitoring.PlatformMetrics;
 import meepio.reconcile.server.schedule.PlatformWorker;
 import meepio.reconcile.server.tenant.*;
 import java.util.*;
@@ -18,18 +22,24 @@ public final class TenantRocketMqRuntime implements AutoCloseable {
   private final List<AutoCloseable> owned = new ArrayList<>();
   /** 资源管理器，后台与数据库始终绑定同一租户。 */
   private final TenantResources resources;
+  /** 平台共享指标；多租户位点差指标使用固定租户标签。 */
+  private final PlatformMetrics metrics;
   /** 创建后即启动，Spring 仅在显式多租户 MQ 模式创建此 Bean。 */
   public TenantRocketMqRuntime(
       TenantProperties tenants,
       TenantRocketMqProperties mq,
       TenantRegistry registry,
       TenantResources resources,
+      PlatformMetrics metrics,
       RuleOperatorRegistry operators,
       Map<String, RuleExecutor> extensions)
       throws Exception {
     this.resources = resources;
+    this.metrics = metrics == null ? PlatformMetrics.DISABLED : metrics;
     validate(tenants, mq, registry);
     try {
+      List<RocketMqConsumerChannel> backlogChannels = new ArrayList<>();
+      long intervalMs = 300000L;
       for (Map.Entry<String, RocketMqServerOptions> entry : mq.getTenants().entrySet()) {
         String tenant = entry.getKey();
         RocketMqServerOptions o = entry.getValue();
@@ -52,6 +62,21 @@ public final class TenantRocketMqRuntime implements AutoCloseable {
         extensions.forEach(worker::registerRule);
         owned.add(worker);
         worker.start();
+        if (o.isBacklogMonitorEnabled()) {
+          backlogChannels.add(
+              new RocketMqConsumerChannel(
+                  tenant, "EVIDENCE", o.getEvidenceTopic(), o.getEvidenceGroup(),
+                  o.getNamesrvAddr()));
+          backlogChannels.add(
+              new RocketMqConsumerChannel(
+                  tenant, "DISPATCH", o.getDispatchTopic(), o.getScheduleGroup(),
+                  o.getNamesrvAddr()));
+          backlogChannels.add(
+              new RocketMqConsumerChannel(
+                  tenant, "DEADLINE", o.getDeadlineTopic(), o.getScheduleGroup(),
+                  o.getNamesrvAddr()));
+          intervalMs = Math.min(intervalMs, o.getBacklogMonitorIntervalMs());
+        }
         consume(
             tenant,
             o.getEvidenceGroup(),
@@ -67,10 +92,23 @@ public final class TenantRocketMqRuntime implements AutoCloseable {
             o.getDispatchTopic(),
             o.getDeadlineTopic());
       }
+      RocketMqBacklogMonitor monitor = startBacklogMonitor(backlogChannels, intervalMs);
+      if (monitor != null) owned.add(monitor);
     } catch (Exception e) {
       close();
       throw e;
     }
+  }
+  /** 全部消费者启动后再启动位点差监控；未启用的租户不注册通道。 */
+  private RocketMqBacklogMonitor startBacklogMonitor(
+      List<RocketMqConsumerChannel> channels, long intervalMs) {
+    if (metrics.registry() == null || channels.isEmpty()) return null;
+    return RocketMqBacklogMonitor.start(
+        metrics.registry(),
+        channels,
+        new DefaultRocketMqBacklogProvider(channels),
+        intervalMs,
+        System::currentTimeMillis);
   }
   /** 启动前检查完整资源映射；不同租户不得共用消息 Topic、消费组或内部签名。 */
   public static void validate(

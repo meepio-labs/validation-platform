@@ -88,3 +88,13 @@ metricsRules:
     exp: reconcile_business_rule_timeouts.increase("PT1M").sum(['service', 'instance'])
   - name: reconcile_business_differences_all
     exp: reconcile_business_case_completed.tagEqual('status', 'DIFF').increase("PT1M").sum(['service', 'instance'])
+  - name: reconcile_rocketmq_backlog
+    exp: reconcile_rocketmq_consumer_backlog.sum(['service', 'instance', 'tenant', 'channel', 'topic', 'group'])
+  - name: reconcile_rocketmq_inflight
+    exp: reconcile_rocketmq_consumer_inflight.sum(['service', 'instance', 'tenant', 'channel', 'topic', 'group'])
+  - name: reconcile_rocketmq_stale
+    exp: reconcile_rocketmq_consumer_stale.sum(['service', 'instance', 'tenant', 'channel', 'topic', 'group'])
+  - name: reconcile_rocketmq_collection_errors
+    exp: reconcile_rocketmq_consumer_collection_errors.sum(['service', 'instance', 'tenant', 'channel', 'topic', 'group'])
+  - name: reconcile_rocketmq_last_success_age
+    exp: reconcile_rocketmq_consumer_last_success_age_seconds.sum(['service', 'instance', 'tenant', 'channel', 'topic', 'group'])

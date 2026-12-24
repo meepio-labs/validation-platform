@@ -152,6 +152,11 @@ public final class PlatformMetrics implements AutoCloseable {
     return business;
   }
 
+  /** 暴露平台持有的 Micrometer 注册表；仅供平台内部监控扩展绑定指标。 */
+  public MeterRegistry registry() {
+    return registry;
+  }
+
   /** 每种操作一组固定标签指标。 */
   private final Map<Operation, OperationMeters> operations = new EnumMap<>(Operation.class);
   /** 固定后台事件计数。 */

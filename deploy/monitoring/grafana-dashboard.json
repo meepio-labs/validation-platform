@@ -1200,6 +1200,147 @@
           "placement": "bottom"
         }
       }
+    },
+    {
+      "id": 35,
+      "title": "RocketMQ 消费未提交位点差",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "reconcile-prometheus"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 136,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "max by (tenant,channel,topic,group) (reconcile_rocketmq_consumer_backlog{job=\"reconcile-platform\",monitoring_transport=~\"${monitoring_transport:raw}\"})",
+          "legendFormat": "{{tenant}} {{channel}} {{topic}}"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        }
+      }
+    },
+    {
+      "id": 36,
+      "title": "RocketMQ 消费中位点差",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "reconcile-prometheus"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 136,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "max by (tenant,channel,topic,group) (reconcile_rocketmq_consumer_inflight{job=\"reconcile-platform\",monitoring_transport=~\"${monitoring_transport:raw}\"})",
+          "legendFormat": "{{tenant}} {{channel}} {{topic}}"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        }
+      }
+    },
+    {
+      "id": 37,
+      "title": "RocketMQ 位点采集健康",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "reconcile-prometheus"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 144,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "max by (tenant,channel,topic,group) (reconcile_rocketmq_consumer_stale{job=\"reconcile-platform\",monitoring_transport=~\"${monitoring_transport:raw}\"})",
+          "legendFormat": "stale {{tenant}} {{channel}}"
+        },
+        {
+          "refId": "B",
+          "expr": "max by (tenant,channel,topic,group) (reconcile_rocketmq_consumer_last_success_age_seconds{job=\"reconcile-platform\",monitoring_transport=~\"${monitoring_transport:raw}\"})",
+          "legendFormat": "age {{tenant}} {{channel}}"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        }
+      }
+    },
+    {
+      "id": 38,
+      "title": "RocketMQ 位点采集失败次数",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "reconcile-prometheus"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 144,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "max by (tenant,channel,topic,group) (reconcile_rocketmq_consumer_collection_errors{job=\"reconcile-platform\",monitoring_transport=~\"${monitoring_transport:raw}\"})",
+          "legendFormat": "{{tenant}} {{channel}}"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        }
+      }
     }
   ],
   "templating": {

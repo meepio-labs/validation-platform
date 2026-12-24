@@ -1,9 +1,15 @@
 package meepio.reconcile.rocketmq.server.config;
 
+import java.util.Arrays;
+import java.util.List;
 import meepio.reconcile.rocketmq.server.consumer.RocketMqPlatformListener;
 import meepio.reconcile.rocketmq.server.schedule.DefaultRocketMqScheduledMessageSender;
 import meepio.reconcile.rocketmq.server.schedule.RocketMqScheduleListener;
 import meepio.reconcile.rocketmq.server.schedule.RocketMqScheduleTransport;
+import meepio.reconcile.monitoring.rocketmq.DefaultRocketMqBacklogProvider;
+import meepio.reconcile.monitoring.rocketmq.RocketMqBacklogMonitor;
+import meepio.reconcile.monitoring.rocketmq.RocketMqConsumerChannel;
+import meepio.reconcile.server.monitoring.PlatformMetrics;
 import meepio.reconcile.server.config.ValidationServerProperties;
 import meepio.reconcile.server.schedule.PlatformScheduleTransport;
 import meepio.reconcile.server.schedule.PlatformWorker;
@@ -73,6 +79,40 @@ public class RocketMqServerConfiguration {
         new RocketMqScheduleListener(worker, options.getPlatformSecret()),
         options.getDispatchTopic(),
         options.getDeadlineTopic());
+  }
+  /** 低频采集平台三个内部消费通道的位点差；网络失败只标记 stale，不影响业务消费。 */
+  @Bean(destroyMethod = "close")
+  public RocketMqBacklogMonitor platformRocketMqBacklogMonitor(
+      PlatformMetrics metrics, RocketMqServerOptions options) {
+    options.validate();
+    if (!options.isBacklogMonitorEnabled() || metrics == null || metrics.registry() == null)
+      return RocketMqBacklogMonitor.disabled();
+    List<RocketMqConsumerChannel> channels =
+        Arrays.asList(
+            new RocketMqConsumerChannel(
+                "platform",
+                "EVIDENCE",
+                options.getEvidenceTopic(),
+                options.getEvidenceGroup(),
+                options.getNamesrvAddr()),
+            new RocketMqConsumerChannel(
+                "platform",
+                "DISPATCH",
+                options.getDispatchTopic(),
+                options.getScheduleGroup(),
+                options.getNamesrvAddr()),
+            new RocketMqConsumerChannel(
+                "platform",
+                "DEADLINE",
+                options.getDeadlineTopic(),
+                options.getScheduleGroup(),
+                options.getNamesrvAddr()));
+    return RocketMqBacklogMonitor.start(
+        metrics.registry(),
+        channels,
+        new DefaultRocketMqBacklogProvider(channels),
+        options.getBacklogMonitorIntervalMs(),
+        System::currentTimeMillis);
   }
   /** 配置统一重试、单条批次和受限线程数；首次启动从可用最早消息开始，避免跳过历史积压。 */
   private DefaultMQPushConsumer consumer(

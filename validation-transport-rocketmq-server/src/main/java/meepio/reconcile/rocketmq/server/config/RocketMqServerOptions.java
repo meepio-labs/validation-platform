@@ -32,6 +32,10 @@ public class RocketMqServerOptions {
   private int maxReconsumeTimes = 16;
   /** 最大延迟跨度，默认一天，必须与 Broker timerMaxDelaySec 一致。 */
   private long maxDelayMs = 86400000L;
+  /** 是否低频采集 RocketMQ 内部消费通道位点差；默认开启，采集失败只标记 stale。 */
+  private boolean backlogMonitorEnabled = true;
+  /** RocketMQ 位点差采集间隔；必须介于 1 秒到 5 分钟，默认 30 秒。 */
+  private long backlogMonitorIntervalMs = 30000L;
   /** 读取NameServer 地址。 */
   public String getNamesrvAddr() {
     return namesrvAddr;
@@ -144,6 +148,22 @@ public class RocketMqServerOptions {
   public void setMaxDelayMs(long value) {
     this.maxDelayMs = value;
   }
+  /** 读取 RocketMQ 消费位点差监控开关。 */
+  public boolean isBacklogMonitorEnabled() {
+    return backlogMonitorEnabled;
+  }
+  /** 配置 RocketMQ 消费位点差监控开关。 */
+  public void setBacklogMonitorEnabled(boolean value) {
+    this.backlogMonitorEnabled = value;
+  }
+  /** 读取 RocketMQ 消费位点差采集间隔。 */
+  public long getBacklogMonitorIntervalMs() {
+    return backlogMonitorIntervalMs;
+  }
+  /** 配置 RocketMQ 消费位点差采集间隔。 */
+  public void setBacklogMonitorIntervalMs(long value) {
+    this.backlogMonitorIntervalMs = value;
+  }
 
   /** 启动前验证结构，拒绝重复主题和消费组，避免不同协议被同组竞争消费。 */
   public void validate() {
@@ -174,7 +194,9 @@ public class RocketMqServerOptions {
         || consumeThreadMin < 1
         || consumeThreadMax < consumeThreadMin
         || maxReconsumeTimes < 0
-        || maxDelayMs < 1)
+        || maxDelayMs < 1
+        || backlogMonitorIntervalMs < 1000
+        || backlogMonitorIntervalMs > 300000)
       throw new IllegalArgumentException("Invalid RocketMQ timeout/thread/retry settings");
   }
 }

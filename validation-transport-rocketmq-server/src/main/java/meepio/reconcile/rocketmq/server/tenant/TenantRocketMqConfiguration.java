@@ -1,6 +1,7 @@
 package meepio.reconcile.rocketmq.server.tenant;
 
 import meepio.reconcile.engine.operator.RuleOperatorRegistry;
+import meepio.reconcile.server.monitoring.PlatformMetrics;
 import meepio.reconcile.server.tenant.*;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
@@ -19,6 +20,7 @@ public class TenantRocketMqConfiguration {
       TenantRocketMqProperties mq,
       TenantRegistry registry,
       TenantResources resources,
+    PlatformMetrics metrics,
       RuleOperatorRegistry operators,
       org.springframework.context.ApplicationContext context)
       throws Exception {
@@ -27,6 +29,7 @@ public class TenantRocketMqConfiguration {
         mq,
         registry,
         resources,
+        metrics,
         operators,
         context.getBeansOfType(meepio.reconcile.engine.spi.RuleExecutor.class));
   }

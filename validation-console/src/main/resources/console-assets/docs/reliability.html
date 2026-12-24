@@ -25,7 +25,7 @@
     R -.待实现：可靠结果变更.-&gt; G[增量统计 / 分析库 / 数仓]</code></pre></details>
 <p>运行告警与业务问题通知分开：上报失败、重试增长、入口拒绝、查询变慢属于平台运行问题；限额判断差异、上下游缺数属于具体业务问题。Prometheus 的结果变更计数是进程运行信号，不是权威业务报表。</p>
 <h2 id="三运行监控">三、运行监控</h2>
-<p>Prometheus + Grafana + Alertmanager 和 SkyWalking 共用平台运行埋点，可以分别或同时启用。具体开关、指标名称、单位、部署模板与环境验收统一见 <a href="monitoring.html">监控平台接入</a>。运行告警不能替代按场景配置的业务问题通知。</p>
+<p>Prometheus + Grafana + Alertmanager 和 SkyWalking 共用平台运行埋点，可以分别或同时启用；RocketMQ 服务端模式额外输出 Evidence、Dispatch、Deadline 通道的位点差、消费中位点差和采集健康状态。具体开关、指标名称、单位、部署模板与环境验收统一见 <a href="monitoring.html">监控平台接入</a>。运行告警不能替代按场景配置的业务问题通知。</p>
 <h2 id="四幂等处理与消息可靠性">四、幂等处理与消息可靠性</h2>
 <h3 id="现有幂等边界">现有幂等边界</h3>
 <div class="table-wrap"><table><thead><tr><th>层次</th><th>标识 / 处理</th></tr></thead><tbody><tr><td>租户</td><td>可信身份路由到独立库，消息正文不能指定别人的库</td></tr><tr><td>传输事件</td><td>主体 + 应用 + 场景 + eventId；相同正文返回 DUPLICATE，不同正文拒绝 409</td></tr><tr><td>对账实例</td><td>应用 + 场景 + 计划 + runId + 阶段 + matchKey 规范化摘要</td></tr><tr><td>单侧事实</td><td>同实例同 side 不可覆盖；新 eventId 也不能更改已有终态证据</td></tr><tr><td>规则任务</td><td>实例 + 规则摘要 + 证据摘要 + 执行器；报告检查摘要及覆盖范围</td></tr><tr><td>结果报告</td><td>同任务同报告返回 DUPLICATE，冲突报告拒绝；实例锁内汇总</td></tr><tr><td>后台工作</td><td>持久工作键 + 租约 token；完成/重试更新校验当前租约</td></tr></tbody></table></div>
