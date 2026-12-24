@@ -67,4 +67,65 @@ public final class PlatformMetricsTest {
           0.0);
     }
   }
+
+  /** 多租户Worker共享指标注册表时，各租户队列快照必须独立，不能被后刷新的租户覆盖。 */
+  @Test
+  public void exportsIsolatedTenantDurableQueueGauges() {
+    final MeterRegistry registry = new SimpleMeterRegistry();
+    MonitoringBackend backend =
+        new MonitoringBackend() {
+          @Override
+          public MeterRegistry registry() {
+            return registry;
+          }
+
+          @Override
+          public void close() {
+            registry.close();
+          }
+        };
+    try (PlatformMetrics metrics = new PlatformMetrics(backend)) {
+      long now = 1_800_000_000_000L;
+      metrics.registerTenantQueue("tenant-a");
+      metrics.registerTenantQueue("tenant-b");
+      metrics.queueStates("tenant-a", 11, 2, now - 3000L, now - 70000L, now);
+      metrics.queueStates("tenant-b", 5, 0, now - 1500L, 0, now);
+      assertEquals(
+          11.0,
+          registry
+              .get("reconcile.platform.queue")
+              .tag("tenant", "tenant-a")
+              .tag("state", "PENDING")
+              .gauge()
+              .value(),
+          0.0);
+      assertEquals(
+          5.0,
+          registry
+              .get("reconcile.platform.queue")
+              .tag("tenant", "tenant-b")
+              .tag("state", "PENDING")
+              .gauge()
+              .value(),
+          0.0);
+      assertEquals(
+          3.0,
+          registry
+              .get("reconcile.platform.queue.oldest.age.seconds")
+              .tag("tenant", "tenant-a")
+              .tag("state", "PENDING")
+              .gauge()
+              .value(),
+          0.0);
+      assertEquals(
+          0.0,
+          registry
+              .get("reconcile.platform.queue.oldest.age.seconds")
+              .tag("tenant", "tenant-b")
+              .tag("state", "DEAD")
+              .gauge()
+              .value(),
+          0.0);
+    }
+  }
 }

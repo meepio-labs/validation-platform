@@ -182,6 +182,21 @@ public final class PlatformMetrics implements AutoCloseable {
   private final AtomicLong queuePendingAgeMs = new AtomicLong();
   /** 当前负责逻辑桶内最老死信停留的毫秒数；死信数量为0时为0。 */
   private final AtomicLong queueDeadAgeMs = new AtomicLong();
+  /** 已配置租户的独立队列快照；key来自部署配置，禁止请求内容创建新标签。 */
+  private final Map<String, TenantQueueState> tenantQueues =
+      new java.util.concurrent.ConcurrentHashMap<>();
+
+  /** 单个可信租户的持久队列内存快照，与全局单租户指标隔离。 */
+  private static final class TenantQueueState {
+    /** 该租户当前负责逻辑桶内的待处理任务数。 */
+    private final AtomicLong pending = new AtomicLong();
+    /** 该租户当前负责逻辑桶内的死信任务数。 */
+    private final AtomicLong dead = new AtomicLong();
+    /** 该租户最老待处理任务超过可竞争时间的毫秒数；计划内延迟为0。 */
+    private final AtomicLong pendingAgeMs = new AtomicLong();
+    /** 该租户最老死信停留的毫秒数；死信数量为0时为0。 */
+    private final AtomicLong deadAgeMs = new AtomicLong();
+  }
 
   /** 初始化有界指标目录；关闭时保留直接调用业务的行为。 */
   public PlatformMetrics(boolean enabled) {
@@ -390,6 +405,62 @@ public final class PlatformMetrics implements AutoCloseable {
     queuePendingAgeMs.set(
         pending > 0 ? overdueAgeMs(now, pendingOldestNextClaimAt) : 0);
     queueDeadAgeMs.set(dead > 0 ? overdueAgeMs(now, deadOldestNextClaimAt) : 0);
+  }
+
+  /** 后台低频刷新指定可信租户的队列快照；多租户实例必须使用此入口避免互相覆盖。 */
+  public void queueStates(
+      String tenant,
+      long pending,
+      long dead,
+      long pendingOldestNextClaimAt,
+      long deadOldestNextClaimAt,
+      long now) {
+    if (tenant == null || tenant.trim().isEmpty()) {
+      queueStates(pending, dead, pendingOldestNextClaimAt, deadOldestNextClaimAt, now);
+      return;
+    }
+    TenantQueueState state = tenantQueues.computeIfAbsent(tenant, this::createTenantQueueState);
+    state.pending.set(Math.max(0, pending));
+    state.dead.set(Math.max(0, dead));
+    state.pendingAgeMs.set(
+        pending > 0 ? overdueAgeMs(now, pendingOldestNextClaimAt) : 0);
+    state.deadAgeMs.set(dead > 0 ? overdueAgeMs(now, deadOldestNextClaimAt) : 0);
+  }
+
+  /** 为部署配置的租户预注册队列指标；监控关闭时仅保留内存对象，不访问注册表。 */
+  public void registerTenantQueue(String tenant) {
+    if (tenant == null || tenant.trim().isEmpty() || tenant.length() > 128)
+      throw new IllegalArgumentException("Trusted tenant id required for queue metrics");
+    tenantQueues.computeIfAbsent(tenant, this::createTenantQueueState);
+  }
+
+  /** 注册固定租户标签的四个队列Gauge；失败抛出并阻止Worker继续启动。 */
+  private TenantQueueState createTenantQueueState(String tenant) {
+    TenantQueueState state = new TenantQueueState();
+    if (registry == null) return state;
+    Gauge.builder("reconcile.platform.queue", state.pending, AtomicLong::get)
+        .description("Durable queue tasks in current tenant assigned buckets")
+        .tags("tenant", tenant, "state", "PENDING")
+        .register(registry);
+    Gauge.builder("reconcile.platform.queue", state.dead, AtomicLong::get)
+        .description("Durable queue tasks in current tenant assigned buckets")
+        .tags("tenant", tenant, "state", "DEAD")
+        .register(registry);
+    Gauge.builder(
+            "reconcile.platform.queue.oldest.age.seconds",
+            state.pendingAgeMs,
+            ageMsSeconds())
+        .description("Seconds since tenant oldest overdue pending durable work")
+        .tags("tenant", tenant, "state", "PENDING")
+        .register(registry);
+    Gauge.builder(
+            "reconcile.platform.queue.oldest.age.seconds",
+            state.deadAgeMs,
+            ageMsSeconds())
+        .description("Seconds since tenant oldest dead durable work became terminal")
+        .tags("tenant", tenant, "state", "DEAD")
+        .register(registry);
+    return state;
   }
 
   /** 将毫秒时间戳快照转换为秒级Gauge取值函数；负数表示尚未到期，导出为0。 */
