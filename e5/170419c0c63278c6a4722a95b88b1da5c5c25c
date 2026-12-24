@@ -1,0 +1,62 @@
+README.md
+  h_3407f4a8b1f0e2 50
+docs/catalog.json
+  h_3407f4a8b1f0e2 282-283
+docs/diagrams/data-lifecycle-5.mmd
+  h_3407f4a8b1f0e2 2-10
+docs/diagrams/data-lifecycle-6.mmd
+  h_3407f4a8b1f0e2 1-11
+docs/存储设计.md
+  h_3407f4a8b1f0e2 368
+docs/容量与隔离.md
+  h_3407f4a8b1f0e2 20
+docs/数据生命周期与限速补偿.md
+  h_3407f4a8b1f0e2 146-177,199,258-261,281,293,295,300
+docs/调度与超时扩展.md
+  h_3407f4a8b1f0e2 123
+docs/部署与运行.md
+  h_3407f4a8b1f0e2 121
+validation-console/src/main/resources/console-assets/docs/capacity.html
+  h_3407f4a8b1f0e2 5
+validation-console/src/main/resources/console-assets/docs/data-lifecycle.html
+  h_3407f4a8b1f0e2 2,78-94,97,108,150-153,164,166-167,169
+validation-console/src/main/resources/console-assets/docs/deployment.html
+  h_3407f4a8b1f0e2 49
+validation-console/src/main/resources/console-assets/docs/diagram-data-lifecycle-5-35959d5aa8d5.svg
+  h_3407f4a8b1f0e2 1-90
+validation-console/src/main/resources/console-assets/docs/project-overview.html
+  h_3407f4a8b1f0e2 19
+validation-console/src/main/resources/console-assets/docs/search-index.js
+  h_3407f4a8b1f0e2 257,260
+validation-console/src/main/resources/console-assets/docs/storage.html
+  h_3407f4a8b1f0e2 191
+validation-console/src/main/resources/console-assets/docs/work-scheduling.html
+  h_3407f4a8b1f0e2 77
+validation-console/src/main/resources/console-assets/public-assets.txt
+  h_3407f4a8b1f0e2 32-33
+validation-examples/src/test/java/meepio/reconcile/LifecycleTest.java
+  h_3407f4a8b1f0e2 354-426
+validation-server/src/main/java/meepio/reconcile/server/lifecycle/LifecycleConfiguration.java
+  h_3407f4a8b1f0e2 125-130
+validation-server/src/main/java/meepio/reconcile/server/lifecycle/LifecycleProperties.java
+  h_3407f4a8b1f0e2 238-280,306-311
+validation-server/src/main/java/meepio/reconcile/server/lifecycle/LifecycleService.java
+  h_3407f4a8b1f0e2 29-30,237-330
+validation-server/src/main/java/meepio/reconcile/server/monitoring/PlatformMetrics.java
+  h_3407f4a8b1f0e2 120-128
+validation-store/src/main/java/meepio/reconcile/store/mapper/LifecycleMapper.java
+  h_3407f4a8b1f0e2 82-111
+validation-store/src/main/resources/mapper/reconcile/LifecycleMapper.xml
+  h_3407f4a8b1f0e2 120-166
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "e5170419c0c63278c6a4722a95b88b1da5c5c25c",
+  "prompts": {},
+  "humans": {
+    "h_3407f4a8b1f0e2": {
+      "author": "linzixiang199141 <45085325+linzixiang199141@users.noreply.github.com>"
+    }
+  }
+}
