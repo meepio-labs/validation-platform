@@ -180,7 +180,7 @@ export const searchIndex = [
     "summary": "私有配置、数据库结构和启动方式。",
     "group": "部署与运维",
     "href": "local-mysql.html",
-    "terms": " 一、准备数据库 二、保存私有配置 三、IDEA 启动 四、终端启动"
+    "terms": " 一、准备数据库 二、保存私有配置 三、IDEA 启动 四、终端启动 五、真实 MySQL 全链路回归"
   },
   {
     "title": "协议入口与租户配置",
