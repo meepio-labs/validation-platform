@@ -195,6 +195,46 @@ public class LifecycleProperties {
   public void setTombstoneRetentionMs(long value) {
     tombstoneRetentionMs = value;
   }
+  /** 是否清理冷存储中无实例指针引用的孤立段；默认关闭。 */
+  private boolean segmentCleanupEnabled = false;
+  /** 获取是否清理冷存储中无实例指针引用的孤立段。 */
+  public boolean getSegmentCleanupEnabled() {
+    return segmentCleanupEnabled;
+  }
+  /** 配置是否清理冷存储中无实例指针引用的孤立段。 */
+  public void setSegmentCleanupEnabled(boolean value) {
+    segmentCleanupEnabled = value;
+  }
+  /** 每轮冷存储段治理完成后的等待毫秒，最小1000，默认5分钟。 */
+  private long segmentCleanupIntervalMs = 300000L;
+  /** 获取每轮冷存储段治理完成后的等待毫秒。 */
+  public long getSegmentCleanupIntervalMs() {
+    return segmentCleanupIntervalMs;
+  }
+  /** 配置每轮冷存储段治理完成后的等待毫秒。 */
+  public void setSegmentCleanupIntervalMs(long value) {
+    segmentCleanupIntervalMs = value;
+  }
+  /** 每轮最多列出的冷存储段数，范围1至1000，默认500。 */
+  private int segmentCleanupBatchSize = 500;
+  /** 获取每轮最多列出的冷存储段数。 */
+  public int getSegmentCleanupBatchSize() {
+    return segmentCleanupBatchSize;
+  }
+  /** 配置每轮最多列出的冷存储段数。 */
+  public void setSegmentCleanupBatchSize(int value) {
+    segmentCleanupBatchSize = value;
+  }
+  /** 段最后修改后必须等待的保护毫秒，最小60秒，默认30分钟。 */
+  private long orphanSegmentGraceMs = 1800000L;
+  /** 获取段最后修改后必须等待的保护毫秒。 */
+  public long getOrphanSegmentGraceMs() {
+    return orphanSegmentGraceMs;
+  }
+  /** 配置段最后修改后必须等待的保护毫秒。 */
+  public void setOrphanSegmentGraceMs(long value) {
+    orphanSegmentGraceMs = value;
+  }
   /** 启动前校验容量、周期及保留期，防止负值造成误清理或忙轮询。 */
   public void validate() {
     if (directory == null
@@ -216,6 +256,10 @@ public class LifecycleProperties {
         || governanceBatchSize > 1000
         || outcomeRetentionMs < 0
         || tombstoneRetentionMs < 0
+        || segmentCleanupIntervalMs < 1000
+        || segmentCleanupBatchSize < 1
+        || segmentCleanupBatchSize > 1000
+        || orphanSegmentGraceMs < 60000
         || maxEntryBytes < 1024
         || maxEntryBytes > 67108864
         || maxBatchBytes < maxEntryBytes

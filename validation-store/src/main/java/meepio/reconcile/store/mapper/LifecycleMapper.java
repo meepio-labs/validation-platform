@@ -75,6 +75,8 @@ public interface LifecycleMapper {
   int deleteOutcomes(@Param("ids") List<String> ids);
   /** 治理第二批：读取超过墓碑保留期的去重事件键。 */
   List<TombstoneRow> expiredTombstones(@Param("before") long before, @Param("limit") int limit);
+  /** 批量查询当前仍被实例指针引用的归档段键；段回收必须以此为唯一引用依据。 */
+  List<String> referencedArchiveKeys(@Param("keys") List<String> keys);
   /** 删除到期墓碑，返回本批清理行数。 */
   int deleteTombstones(@Param("keys") List<String> keys);
 }

@@ -116,6 +116,12 @@ public class LifecycleConfiguration {
               () -> job.archive.governOnce(System.currentTimeMillis()),
               policy.getGovernanceIntervalMs(),
               "governance");
+        if (policy.getSegmentCleanupEnabled())
+          start(
+              job,
+              () -> job.archive.cleanupArchiveSegments(System.currentTimeMillis()),
+              policy.getSegmentCleanupIntervalMs(),
+              "archive-segment-cleanup");
       }
     }
     /** 固定延迟调度，每次显式建立租户上下文并恢复；异常不取消后续轮次。 */

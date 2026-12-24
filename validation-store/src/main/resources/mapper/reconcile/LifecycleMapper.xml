@@ -109,6 +109,10 @@
  SELECT event_key,digest,case_id,archived_at FROM evidence_tombstone WHERE archived_at&lt;=#{before}
  ORDER BY archived_at,event_key LIMIT #{limit}
 </select>
+<select id="referencedArchiveKeys" timeout="5" resultType="string">
+ SELECT DISTINCT archive_key FROM validation_case WHERE archived_at&gt;0 AND archive_key IN
+ <foreach collection="keys" item="key" open="(" separator="," close=")">#{key}</foreach>
+</select>
 <delete id="deleteTombstones" timeout="5">
  DELETE FROM evidence_tombstone WHERE event_key IN
  <foreach collection="keys" item="key" open="(" separator="," close=")">#{key}</foreach>
