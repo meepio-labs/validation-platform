@@ -5,19 +5,36 @@
   <select id="job" resultType="meepio.reconcile.api.model.StatisticsModels$JobState">
     SELECT job_id AS jobId,last_scanned_updated_at AS lastScannedUpdatedAt,
       last_scanned_case_id AS lastScannedCaseId,completed_through AS completedThrough,
-      last_run_at AS lastRunAt,updated_at AS updatedAt
+      last_run_at AS lastRunAt,updated_at AS updatedAt,lease_owner AS leaseOwner,
+      lease_expires_at AS leaseExpiresAt
     FROM stat_job_state WHERE job_id=#{jobId}
   </select>
   <insert id="insertJob">
     INSERT INTO stat_job_state(job_id,last_scanned_updated_at,last_scanned_case_id,
-      completed_through,last_run_at,updated_at)
-    VALUES(#{jobId},0,'',0,0,#{now})
+      completed_through,last_run_at,updated_at,lease_owner,lease_expires_at)
+    VALUES(#{jobId},0,'',0,0,#{now},NULL,0)
   </insert>
+  <update id="acquireJobLease">
+    UPDATE stat_job_state SET lease_owner=#{leaseOwner},
+      lease_expires_at=#{leaseExpiresAt},updated_at=#{now}
+    WHERE job_id=#{jobId}
+      AND (lease_owner IS NULL OR lease_owner='' OR lease_expires_at&lt;=#{now})
+  </update>
+  <update id="renewJobLease">
+    UPDATE stat_job_state SET lease_expires_at=#{leaseExpiresAt},updated_at=#{now}
+    WHERE job_id=#{jobId} AND lease_owner=#{leaseOwner}
+      AND lease_expires_at&gt;#{now}
+  </update>
+  <update id="releaseJobLease">
+    UPDATE stat_job_state SET lease_owner=NULL,lease_expires_at=0,updated_at=#{now}
+    WHERE job_id=#{jobId} AND lease_owner=#{leaseOwner}
+  </update>
   <update id="updateJob">
     UPDATE stat_job_state SET last_scanned_updated_at=#{cursorAt},
       last_scanned_case_id=#{cursorId},completed_through=#{completedThrough},
-      last_run_at=#{now},updated_at=#{now}
-    WHERE job_id=#{jobId} AND last_scanned_updated_at&lt;=#{cursorAt}
+      last_run_at=#{now},updated_at=#{now},lease_owner=NULL,lease_expires_at=0
+    WHERE job_id=#{jobId} AND lease_owner=#{leaseOwner} AND lease_expires_at&gt;#{now}
+      AND last_scanned_updated_at&lt;=#{cursorAt}
   </update>
   <!-- 增量扫描依赖 validation_case(updated_at,case_id) 索引，避免与在线创建时间查询共用索引。 -->
   <select id="updatedCases" resultType="meepio.reconcile.api.model.StatisticsModels$UpdatedCaseRow" timeout="10">
@@ -111,7 +128,8 @@
   <select id="findJob" resultType="meepio.reconcile.api.model.StatisticsModels$JobState">
     SELECT job_id AS jobId,last_scanned_updated_at AS lastScannedUpdatedAt,
       last_scanned_case_id AS lastScannedCaseId,completed_through AS completedThrough,
-      last_run_at AS lastRunAt,updated_at AS updatedAt
+      last_run_at AS lastRunAt,updated_at AS updatedAt,lease_owner AS leaseOwner,
+      lease_expires_at AS leaseExpiresAt
     FROM stat_job_state WHERE job_id=#{jobId}
   </select>
   <!-- 查询侧只读取聚合表；planKeys为空时不过滤，非空时按授权计划过滤。 -->

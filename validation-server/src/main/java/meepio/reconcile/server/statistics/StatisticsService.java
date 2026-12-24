@@ -43,13 +43,20 @@ public final class StatisticsService {
    * <p>扫描 updated_at 变化只用于发现脏桶；真正落库时会按应用、场景和小时整桶重算。
    * 这样同一条实例在一个小时内多次变化不会累计错误，人工处理状态恢复也能覆盖旧计数。
    */
-  public synchronized void runOnce(long now) {
+  public synchronized boolean runOnce(long now) {
     StatisticsMapper mapper = db.mapper(StatisticsMapper.class);
     db.tx(
         c -> {
           if (mapper.findJob(JOB_ID) == null) mapper.insertJob(JOB_ID, now);
           return null;
         });
+    long leaseExpiresAt = now + currentLeaseMs();
+    int acquired =
+        db.tx(
+            c ->
+                mapper.acquireJobLease(
+                    JOB_ID, properties.getLeaseOwner(), leaseExpiresAt, now));
+    if (acquired != 1) return false;
     JobState state = db.read(c -> mapper.findJob(JOB_ID));
     List<UpdatedCaseRow> rows =
         db.read(
@@ -71,6 +78,7 @@ public final class StatisticsService {
       if (selected.contains(new BucketKey(hour(row.createdAt), row.appId, row.sceneId)))
         lastSelected = row;
     }
+    if (!renewLease(mapper, now)) return false;
     List<CaseStatRow> caseRows = new ArrayList<>();
     List<CheckStatRow> checkRows = new ArrayList<>();
     List<CoverageStatRow> coverageRows = new ArrayList<>();
@@ -96,13 +104,35 @@ public final class StatisticsService {
 
     db.tx(
         c -> {
+      if (mapper.renewJobLease(
+              JOB_ID, properties.getLeaseOwner(), now + currentLeaseMs(), now)
+          != 1) throw new IllegalStateException("statistics lease lost before commit");
           for (BucketKey key : selected) {
             replace(mapper, key, caseRows, checkRows, coverageRows);
           }
-          mapper.updateJob(
-              JOB_ID, stableCursorAt, stableCursorId, stableCompletedThrough, now);
+          int updated =
+              mapper.updateJob(
+                  JOB_ID, stableCursorAt, stableCursorId, stableCompletedThrough, now,
+                  properties.getLeaseOwner());
+          if (updated != 1) throw new IllegalStateException("statistics lease lost during commit");
           return null;
         });
+    return true;
+  }
+
+  /** 重算前续租；租约丢失时当前实例必须放弃本轮写入。 */
+  private boolean renewLease(StatisticsMapper mapper, long now) {
+    return db.tx(
+            c ->
+                mapper.renewJobLease(
+                    JOB_ID, properties.getLeaseOwner(), now + currentLeaseMs(), now))
+        == 1;
+  }
+
+  /** 服务正常停止时主动释放租约；只影响本实例持有的租约。 */
+  public synchronized void releaseLease(long now) {
+    StatisticsMapper mapper = db.mapper(StatisticsMapper.class);
+    db.tx(c -> mapper.releaseJobLease(JOB_ID, properties.getLeaseOwner(), now));
   }
 
   /** 查询指定授权集合的实例聚合行；planKeys为null表示不过滤。 */
@@ -252,6 +282,11 @@ public final class StatisticsService {
   /** 当前配置扫描滞后；测试可直接构造服务，使用保守默认值。 */
   private long currentLag() {
     return properties.getScanLagMs();
+  }
+
+  /** 当前配置租约时长；必须明显大于一轮正常数据库操作耗时。 */
+  private long currentLeaseMs() {
+    return properties.getLeaseMs();
   }
 
   /** 可排序的脏桶标识。 */

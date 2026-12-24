@@ -8,6 +8,7 @@ import java.util.List;
 import java.util.UUID;
 import meepio.reconcile.api.model.ObservabilityModels.*;
 import meepio.reconcile.api.model.StatisticsModels.CoverageStatRow;
+import meepio.reconcile.api.model.StatisticsModels.JobState;
 import meepio.reconcile.store.Database;
 import meepio.reconcile.server.service.ObservabilityService;
 import meepio.reconcile.server.service.ValidationService;
@@ -93,6 +94,57 @@ public final class StatisticsServiceTest {
     assertEquals(1, o.buckets.size());
     assertEquals(2L, o.buckets.get(0).total);
     assertEquals(Long.valueOf(2L), o.buckets.get(0).statuses.get("DIFF"));
+  }
+
+  /** 另一个实例持有数据库租约时，当前实例不能写入；租约过期后可以接管。 */
+  @Test
+  public void onlyOneServiceInstanceCanAggregateSameDatabase() throws Exception {
+    Database db =
+        Database.driver(
+            "jdbc:h2:mem:" + UUID.randomUUID() + ";DB_CLOSE_DELAY=-1;LOCK_TIMEOUT=5000",
+            "sa",
+            "");
+    db.initialize("/schema.sql");
+    seed(db);
+
+    StatisticsMapper mapper = db.mapper(StatisticsMapper.class);
+    long now = 10 * HOUR + 60000L;
+    db.tx(
+        c -> {
+          mapper.insertJob(StatisticsService.JOB_ID, now);
+          assertEquals(
+              1,
+              mapper.acquireJobLease(
+                  StatisticsService.JOB_ID, "owner-a", now + 120000L, now));
+          return null;
+        });
+
+    StatisticsProperties secondProperties = new StatisticsProperties();
+    secondProperties.setLeaseOwner("owner-b");
+    StatisticsService second = new StatisticsService(db, secondProperties);
+    assertEquals(false, second.runOnce(now));
+    db.tx(
+        c -> {
+          assertEquals(
+              0, mapper.updateJob(StatisticsService.JOB_ID, now, "", now, now, "owner-b"));
+          return null;
+        });
+
+    db.tx(
+        c -> {
+          int updated =
+              c.prepareStatement(
+                      "UPDATE stat_job_state SET lease_expires_at=" + (now - 1L)
+                          + " WHERE job_id='" + StatisticsService.JOB_ID + "'")
+                  .executeUpdate();
+          assertEquals(1, updated);
+          return null;
+        });
+
+    assertEquals(true, second.runOnce(now));
+    JobState state = db.read(c -> mapper.findJob(StatisticsService.JOB_ID));
+    assertEquals(null, state.leaseOwner);
+    assertEquals(0L, state.leaseExpiresAt);
   }
 
   /** 写入两个计划的最小事实；OPEN/RESULT 事件只写轻量收件箱，不携带业务正文。 */

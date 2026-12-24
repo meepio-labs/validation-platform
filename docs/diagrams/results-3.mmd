@@ -1,0 +1,9 @@
+flowchart TD
+    C[(validation_case等运行事实)] --> S[按 updated_at + case_id 扫描脏桶]
+    S --> D[得到应用 + 场景 + 小时桶]
+    D --> R[整桶重算实例状态、异常规则、采集覆盖]
+    R --> W[(stat_case_hour / stat_check_hour / stat_coverage_hour)]
+    W --> Q[看板按小时聚合查询]
+    J[(stat_job_state)] --> Q
+    J -->|completed_through| Q
+    Q -->|复杂筛选| P[回退在线精确统计]

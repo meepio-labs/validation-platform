@@ -1,0 +1,89 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 601.5129999999999 722.5999999999999" width="601.5129999999999" height="722.5999999999999" style="--bg:#ffffff;--fg:#25334a;--line:#8190a5;--accent:#245bd4;--muted:#4c5d75;background:var(--bg)">
+<style>
+  500;600;700&amp;display=swap');
+  text { font-family: "PingFang SC", "Microsoft YaHei", system-ui, sans-serif; }
+  svg {
+    /* Derived from --bg and --fg (overridable via --line, --accent, etc.) */
+    --_text:          var(--fg);
+    --_text-sec:      var(--muted, color-mix(in srgb, var(--fg) 60%, var(--bg)));
+    --_text-muted:    var(--muted, color-mix(in srgb, var(--fg) 40%, var(--bg)));
+    --_text-faint:    color-mix(in srgb, var(--fg) 25%, var(--bg));
+    --_line:          var(--line, color-mix(in srgb, var(--fg) 50%, var(--bg)));
+    --_arrow:         var(--accent, color-mix(in srgb, var(--fg) 85%, var(--bg)));
+    --_node-fill:     var(--surface, color-mix(in srgb, var(--fg) 3%, var(--bg)));
+    --_node-stroke:   var(--border, color-mix(in srgb, var(--fg) 20%, var(--bg)));
+    --_group-fill:    var(--bg);
+    --_group-hdr:     color-mix(in srgb, var(--fg) 5%, var(--bg));
+    --_inner-stroke:  color-mix(in srgb, var(--fg) 12%, var(--bg));
+    --_key-badge:     color-mix(in srgb, var(--fg) 10%, var(--bg));
+  }
+</style>
+<defs>
+  <marker id="arrowhead" markerWidth="8" markerHeight="5" refX="7" refY="2.5" orient="auto">
+    <polygon points="0 0, 8 2.5, 0 5" fill="var(--_arrow)" stroke="var(--_arrow)" stroke-width="0.75" stroke-linejoin="round" />
+  </marker>
+  <marker id="arrowhead-start" markerWidth="8" markerHeight="5" refX="1" refY="2.5" orient="auto-start-reverse">
+    <polygon points="8 0, 0 2.5, 8 5" fill="var(--_arrow)" stroke="var(--_arrow)" stroke-width="0.75" stroke-linejoin="round" />
+  </marker>
+</defs>
+<polyline class="edge" data-from="C" data-to="S" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="226.95899999999995,90.9 226.959,138.9" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="S" data-to="D" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="226.959,175.8 226.959,223.8" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="D" data-to="R" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="226.959,260.70000000000005 226.95899999999997,301.70000000000005" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="R" data-to="W" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="226.95899999999997,338.6 226.95899999999997,393.6" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="W" data-to="Q" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="226.95899999999997,444.5 226.95899999999997,480.5 395.3719166666666,480.5 395.3719166666666,492.5" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="J" data-to="Q" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="450.4673333333333,352.6000000000001 450.4673333333333,412.19999999999993 440.544,412.19999999999993 440.544,480.5 439.20441666666665,480.5 439.20441666666665,492.5" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="J" data-to="Q" data-style="solid" data-arrow-start="false" data-arrow-end="true" data-label="completed_through" points="491.62066666666664,352.6000000000001 491.62066666666664,412.19999999999993 501.544,412.19999999999993 501.544,480.5 483.0369166666666,480.5 483.0369166666666,492.5" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="Q" data-to="P" data-style="solid" data-arrow-start="false" data-arrow-end="true" data-label="复杂筛选" points="439.20441666666665,529.4 439.20441666666665,645.6999999999999" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<g class="edge-label" data-from="J" data-to="Q" data-label="completed_through">
+  <rect x="447.544" y="419.19999999999993" width="107.93800000000002" height="30.3" rx="2" ry="2" fill="var(--bg)" stroke="var(--_inner-stroke)" stroke-width="1" />
+  <text x="501.513" y="434.3499999999999" text-anchor="middle" font-size="11" font-weight="400" fill="var(--_text-sec)" dy="3.8499999999999996">completed_through</text>
+</g>
+<g class="edge-label" data-from="Q" data-to="P" data-label="复杂筛选">
+  <rect x="406.20441666666665" y="572.4" width="65.17" height="30.3" rx="2" ry="2" fill="var(--bg)" stroke="var(--_inner-stroke)" stroke-width="1" />
+  <text x="438.7894166666666" y="587.55" text-anchor="middle" font-size="11" font-weight="400" fill="var(--_text-sec)" dy="3.8499999999999996">复杂筛选</text>
+</g>
+<g class="node" data-id="C" data-label="validation_case等运行事实" data-shape="cylinder">
+  <rect x="122.25099999999998" y="47" width="209.41599999999997" height="36.900000000000006" fill="var(--_node-fill)" stroke="none" />
+  <line x1="122.25099999999998" y1="47" x2="122.25099999999998" y2="83.9" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <line x1="331.6669999999999" y1="47" x2="331.6669999999999" y2="83.9" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <ellipse cx="226.95899999999995" cy="83.9" rx="104.70799999999998" ry="7" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <ellipse cx="226.95899999999995" cy="47" rx="104.70799999999998" ry="7" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="226.95899999999995" y="65.45" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">validation_case等运行事实</text>
+</g>
+<g class="node" data-id="S" data-label="按 updated_at + case_id 扫描脏桶" data-shape="rectangle">
+  <rect x="104.46699999999998" y="138.9" width="244.984" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="226.959" y="157.35000000000002" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">按 updated_at + case_id 扫描脏桶</text>
+</g>
+<g class="node" data-id="D" data-label="得到应用 + 场景 + 小时桶" data-shape="rectangle">
+  <rect x="127.43799999999999" y="223.8" width="199.042" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="226.959" y="242.25" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">得到应用 + 场景 + 小时桶</text>
+</g>
+<g class="node" data-id="R" data-label="整桶重算实例状态、异常规则、采集覆盖" data-shape="rectangle">
+  <rect x="72.60399999999998" y="301.70000000000005" width="308.71" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="226.95899999999997" y="320.15000000000003" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">整桶重算实例状态、异常规则、采集覆盖</text>
+</g>
+<g class="node" data-id="W" data-label="stat_case_hour / stat_check_hour / stat_coverage_hour" data-shape="cylinder">
+  <rect x="40" y="400.6" width="373.91799999999995" height="36.900000000000006" fill="var(--_node-fill)" stroke="none" />
+  <line x1="40" y1="400.6" x2="40" y2="437.5" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <line x1="413.91799999999995" y1="400.6" x2="413.91799999999995" y2="437.5" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <ellipse cx="226.95899999999997" cy="437.5" rx="186.95899999999997" ry="7" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <ellipse cx="226.95899999999997" cy="400.6" rx="186.95899999999997" ry="7" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="226.95899999999997" y="419.05" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">stat_case_hour / stat_check_hour / stat_coverage_hour</text>
+</g>
+<g class="node" data-id="Q" data-label="看板按小时聚合查询" data-shape="rectangle">
+  <rect x="351.5394166666666" y="492.5" width="175.32999999999998" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="439.2044166666666" y="510.95" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">看板按小时聚合查询</text>
+</g>
+<g class="node" data-id="J" data-label="stat_job_state" data-shape="cylinder">
+  <rect x="409.31399999999996" y="308.70000000000005" width="123.46" height="36.900000000000006" fill="var(--_node-fill)" stroke="none" />
+  <line x1="409.31399999999996" y1="308.70000000000005" x2="409.31399999999996" y2="345.6" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <line x1="532.774" y1="308.70000000000005" x2="532.774" y2="345.6" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <ellipse cx="471.044" cy="345.6" rx="61.73" ry="7" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <ellipse cx="471.044" cy="308.70000000000005" rx="61.73" ry="7" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="471.044" y="327.15000000000003" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">stat_job_state</text>
+</g>
+<g class="node" data-id="P" data-label="回退在线精确统计" data-shape="rectangle">
+  <rect x="358.94941666666665" y="645.6999999999999" width="160.51" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="439.20441666666665" y="664.15" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">回退在线精确统计</text>
+</g>
+</svg>

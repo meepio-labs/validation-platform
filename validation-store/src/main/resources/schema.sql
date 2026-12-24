@@ -547,6 +547,8 @@ CREATE TABLE IF NOT EXISTS stat_job_state (
   completed_through BIGINT NOT NULL,
   last_run_at BIGINT NOT NULL,
   updated_at BIGINT NOT NULL,
+  lease_owner VARCHAR(128),
+  lease_expires_at BIGINT NOT NULL,
   PRIMARY KEY (job_id)
 );
 COMMENT ON TABLE stat_job_state IS '统计聚合任务水位；记录增量扫描游标和已完成数据时间上界';
@@ -556,6 +558,8 @@ COMMENT ON COLUMN stat_job_state.last_scanned_case_id IS '同更新时间时的�
 COMMENT ON COLUMN stat_job_state.completed_through IS '已完成聚合的数据时间上界，Unix毫秒，包含该值';
 COMMENT ON COLUMN stat_job_state.last_run_at IS '最近一次成功运行时间';
 COMMENT ON COLUMN stat_job_state.updated_at IS '水位最近更新时间';
+COMMENT ON COLUMN stat_job_state.lease_owner IS '当前持有统计任务租约的服务实例标识，空闲时为NULL';
+COMMENT ON COLUMN stat_job_state.lease_expires_at IS '统计任务租约到期时间，Unix毫秒；0表示没有实例持有';
 
 CREATE TABLE IF NOT EXISTS stat_case_hour (
   bucket_at BIGINT NOT NULL,

@@ -46,6 +46,7 @@ docs/diagram-report-openfeign-1-0a2b36a3bfa0.svg
 docs/diagram-reporting-modules-1-d4c811e9bc0c.svg
 docs/diagram-results-1-19692a2665a9.svg
 docs/diagram-results-2-f502282d93f6.svg
+docs/diagram-results-3-c8a0122231f1.svg
 docs/diagram-rocketmq-1-019196724d09.svg
 docs/diagram-rules-1-12cb67ba8414.svg
 docs/diagram-scenarios-1-bd7dba65322e.svg
