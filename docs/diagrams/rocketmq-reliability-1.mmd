@@ -1,0 +1,16 @@
+flowchart TD
+  A[业务证据入库] --> B[事务内登记 durable_work]
+  B --> C[ROCKETMQ_OUTBOUND 待发项]
+  C --> D{发送 Broker}
+  D -->|SEND_OK| E{本地完成登记}
+  D -->|失败或无确认| F[保留待发项并退避重试]
+  E -->|成功| G[消息进入 Topic]
+  E -->|进程崩溃| G
+  F -->|预算耗尽| H[DEAD 死信页可见]
+  G --> I[平台消费者验签]
+  I -->|失败| J[RECONSUME_LATER]
+  I -->|有效| K{平台事务处理}
+  K -->|成功| L[CONSUME_SUCCESS]
+  K -->|失败或未到执行时间| J
+  J -->|超过消费次数| M[Broker 死信队列]
+  L --> N[结果、看板和异常处理]

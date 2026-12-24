@@ -211,6 +211,13 @@ export const searchIndex = [
     "terms": " 一、目标与实施顺序 二、数据、指标和通知链路 三、运行监控 四、幂等处理与消息可靠性 现有幂等边界 后续可靠消息验收 五、隔离和结果查询 六、问题通知与处理 七、验证边界"
   },
   {
+    "title": "RocketMQ 可靠性演练",
+    "summary": "确认后崩溃、Broker不可用、毒消息、提前到达和重复投递的验收方法。",
+    "group": "部署与运维",
+    "href": "rocketmq-reliability.html",
+    "terms": "RocketMQ SEND_OK RECONSUME_LATER DEAD DLQ 幂等 一、解决什么问题 二、自动化演练覆盖 三、真实 Broker 验收 四、演练结论与边界"
+  },
+  {
     "title": "身份认证、审批与权限",
     "summary": "静态令牌、SSO网关、RBAC、内置发布审批流与外部审批模式。",
     "group": "部署与运维",

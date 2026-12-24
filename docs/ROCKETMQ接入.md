@@ -77,6 +77,8 @@ Broker 使用 RocketMQ 5 并启用定时消息（`timerWheelEnable=true`）；`r
 
 监听器全部业务处理成功才返回 `CONSUME_SUCCESS`，失败返回 `RECONSUME_LATER`。批次固定一条，重复消费由平台事件/状态幂等处理。超过 `max-reconsume-times` 后监控死信队列；验签失败同样不得确认成业务成功。
 
+发送确认、进程崩溃、毒消息、提前到达和重复投递的自动演练与真实 Broker 验收步骤见 [RocketMQ 可靠性演练](RocketMQ可靠性演练.md)。
+
 切回 MySQL 调度前必须排空平台待发项及 Broker 普通/延迟在途消息，或安排接管。此开关不是运行期无损热切换。
 
 ## 可配置上下文
