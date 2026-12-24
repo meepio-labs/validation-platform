@@ -3,6 +3,7 @@ sequenceDiagram
     participant E as 协议入口
     participant R as TenantRegistry
     participant Q as 租户配额
+    participant C as 租户全局并发槽
     participant G as 租户全局令牌桶
     participant D as Database路由
     U->>E: 凭据＋数据，可带tenantId提示
@@ -12,6 +13,8 @@ sequenceDiagram
     E->>R: 校验提示tenantId与应用权限
     E->>Q: 申请本租户速率／并发额度
     Q-->>E: 本节点允许或返回429
+    E->>C: 已启用全局并发时申请全局槽位
+    C-->>E: 允许、429容量满或503存储不可用
     E->>G: 已启用全局速率时申请全局令牌
     G-->>E: 允许、429容量满或503存储不可用
     E->>D: 可信TenantContext下执行业务

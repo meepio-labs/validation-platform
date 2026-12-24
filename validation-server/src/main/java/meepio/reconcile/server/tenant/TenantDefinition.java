@@ -143,6 +143,59 @@ public final class TenantDefinition {
   public void setGlobalLeaseTokens(int value) {
     globalLeaseTokens = value;
   }
+
+  /** 全部服务实例共享的租户写并发上限；0 表示不启用全局写并发配额。 */
+  private int globalMaxConcurrent = 0;
+
+  /** 读取全部服务实例共享的租户写并发上限。 */
+  public int getGlobalMaxConcurrent() {
+    return globalMaxConcurrent;
+  }
+
+  /** 配置全部服务实例共享的租户写并发上限；用于限制同一租户在多个实例上的合计在途请求。 */
+  public void setGlobalMaxConcurrent(int value) {
+    globalMaxConcurrent = value;
+  }
+
+  /** 全部服务实例共享的租户读并发上限；0 表示不启用全局读并发配额。 */
+  private int globalMaxReadConcurrent = 0;
+
+  /** 读取全部服务实例共享的租户读并发上限。 */
+  public int getGlobalMaxReadConcurrent() {
+    return globalMaxReadConcurrent;
+  }
+
+  /** 配置全部服务实例共享的租户读并发上限；读写可分别约束，也可只约束写方向。 */
+  public void setGlobalMaxReadConcurrent(int value) {
+    globalMaxReadConcurrent = value;
+  }
+
+  /** 全局并发实例租约有效期，毫秒；过期后其他实例可回收该实例未续租的容量。 */
+  private int globalConcurrencyLeaseMs = 5000;
+
+  /** 读取全局并发实例租约有效期。 */
+  public int getGlobalConcurrencyLeaseMs() {
+    return globalConcurrencyLeaseMs;
+  }
+
+  /** 配置全局并发实例租约有效期；过短会增加数据库压力，过长会延长实例故障后的容量损失。 */
+  public void setGlobalConcurrencyLeaseMs(int value) {
+    globalConcurrencyLeaseMs = value;
+  }
+
+  /** 全局并发容量按本节点读写配额做权重分配；权重越大可获得的公平份额越高。 */
+  private int globalConcurrencyWeight = 0;
+
+  /** 读取全局并发容量权重；0 表示按本节点对应方向的并发配置自动推导。 */
+  public int getGlobalConcurrencyWeight() {
+    return globalConcurrencyWeight;
+  }
+
+  /** 配置全局并发容量权重；0 表示写方向使用 max-concurrent，读方向使用 max-read-concurrent。 */
+  public void setGlobalConcurrencyWeight(int value) {
+    globalConcurrencyWeight = value;
+  }
+
   /** 本节点租户同时执行的入口请求上限。 */
   private int maxConcurrent = 16;
   /** 读取本节点租户同时执行的入口请求上限。 */

@@ -18,8 +18,9 @@ public class TenantServerConfiguration {
   public TenantRegistry tenantRegistry(
       TenantProperties p,
       meepio.reconcile.server.monitoring.PlatformMetrics metrics,
-      TenantGlobalQuota globalQuota) {
-    return new TenantRegistry(p.getTenants(), metrics, globalQuota);
+      TenantGlobalQuota globalQuota,
+      TenantGlobalConcurrency globalConcurrency) {
+    return new TenantRegistry(p.getTenants(), metrics, globalQuota, globalConcurrency);
   }
   /** 创建独立存储资源；容器关闭时统一回收。 */
   @Bean(destroyMethod = "close")
@@ -42,6 +43,12 @@ public class TenantServerConfiguration {
   public TenantGlobalQuota tenantGlobalQuota(
       TenantProperties p, TenantResources resources) {
     return new TenantGlobalQuota(p, resources);
+  }
+  /** 创建租户库全局并发槽协调器；未配置全局限额时不建立数据库行。 */
+  @Bean
+  public TenantGlobalConcurrency tenantGlobalConcurrency(
+      TenantProperties p, TenantResources resources) {
+    return new TenantGlobalConcurrency(p, resources);
   }
   /** 与原服务的 Qualifier 一致，已有业务及管理 Mapper 均经过可信租户路由。 */
   @Bean
