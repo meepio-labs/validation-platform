@@ -25,7 +25,10 @@ import org.springframework.context.annotation.*;
 
 /** 平台 Spring Boot 装配。创建平台数据源、MyBatis-Plus 存储和异步规则调度器。 */
 @Configuration(proxyBeanMethods = false)
-@EnableConfigurationProperties(ValidationServerProperties.class)
+@EnableConfigurationProperties({
+  ValidationServerProperties.class,
+  meepio.reconcile.server.service.ObservabilityProperties.class
+})
 @Import({
   meepio.reconcile.server.lifecycle.LifecycleConfiguration.class,
   ValidationExceptionHandler.class,

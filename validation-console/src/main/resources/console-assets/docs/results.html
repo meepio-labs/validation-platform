@@ -53,7 +53,8 @@
 <p>应用、场景、时间窗、计划、阶段、业务键、当前状态、人工状态、异常规则筛选均影响统计分母。异常分析的默认实例列表额外限制“曾产生异常记录”，而顶部原因统计保留整个查询范围，用于发现非必选规则异常。页面明确分别展示口径。</p>
 <h3 id="小时聚合如何降低查询压力">小时聚合如何降低查询压力</h3>
 <p>看板优先调用 <code>POST /observability/statistics</code>，读取4张小时聚合表；复杂筛选会自动回退到在线精确统计。后台任务按 <code>updated_at + case_id</code> 找到脏桶，再按“应用 + 场景 + 小时”整桶重算，最后在同一事务内删除旧桶、写入新桶并推进水位。这样实例状态变化会覆盖旧计数，不会把同一实例多次累计。</p>
-<figure class="architecture-figure mermaid-figure"><a href="diagram-results-3-c8a0122231f1.svg" target="_blank" rel="noopener" aria-label="查看大图：架构流程图"><img src="diagram-results-3-c8a0122231f1.svg" alt="架构流程图" loading="lazy"></a><figcaption>架构流程图 · 点击查看大图，可使用浏览器缩放</figcaption></figure><details><summary>查看图表源码（Mermaid）</summary><div class="code-label">mermaid</div><pre tabindex="0"><code>flowchart TD
+<p>读侧容量分成两个独立并发池：小时聚合查询默认4个槽，在线精确分析默认2个槽，均支持1~64配置。两类查询不互相占用；对应池满时直接返回429，不在请求线程里排队。聚合查询使用5秒SQL超时，在线分析继续使用5000实例上限。</p>
+<figure class="architecture-figure mermaid-figure"><a href="diagram-results-3-72472cd79b60.svg" target="_blank" rel="noopener" aria-label="查看大图：架构流程图"><img src="diagram-results-3-72472cd79b60.svg" alt="架构流程图" loading="lazy"></a><figcaption>架构流程图 · 点击查看大图，可使用浏览器缩放</figcaption></figure><details><summary>查看图表源码（Mermaid）</summary><div class="code-label">mermaid</div><pre tabindex="0"><code>flowchart TD
     C[(validation_case等运行事实)] --&gt; S[按 updated_at + case_id 扫描脏桶]
     S --&gt; D[得到应用 + 场景 + 小时桶]
     D --&gt; R[整桶重算实例状态、异常规则、采集覆盖]
@@ -61,10 +62,12 @@
     W --&gt; Q[看板按小时聚合查询]
     J[(stat_job_state)] --&gt; Q
     J --&gt;|completed_through| Q
-    Q --&gt;|复杂筛选| P[回退在线精确统计]</code></pre></details>
+    Q --&gt;|复杂筛选| P[回退在线精确统计]
+    Q --&gt;|统计池满| R429[返回429]
+    P --&gt;|分析池满| A429[返回429]</code></pre></details>
 <p>接口响应会明确说明数据来源：</p>
-<div class="table-wrap"><table><thead><tr><th>字段</th><th>含义</th></tr></thead><tbody><tr><td><code>statisticsSource</code></td><td><code>AGGREGATE</code> 表示小时聚合；<code>PRECISE</code> 表示在线精确统计</td></tr><tr><td><code>statisticsReady</code></td><td>聚合是否覆盖整个请求窗口</td></tr><tr><td><code>readyThrough</code></td><td>聚合已完成的数据时间上界，包含该毫秒</td></tr><tr><td><code>fromAt</code> / <code>toAt</code></td><td>实际使用的小时边界；查询会向左右扩展到整小时</td></tr><tr><td><code>requestedFromAt</code> / <code>requestedToAt</code></td><td>用户原始请求边界</td></tr></tbody></table></div>
-<p><code>matchKey</code>、<code>stage</code>、状态、人工状态、异常规则筛选等无法由小时聚合精确表达时，接口自动回退在线统计。聚合水位落后时，页面仍能查询已有小时的数据，并通过 <code>readyThrough</code> 提示当前覆盖范围；空数据不会伪装成完整统计。</p>
+<div class="table-wrap"><table><thead><tr><th>字段</th><th>含义</th></tr></thead><tbody><tr><td><code>statisticsSource</code></td><td><code>AGGREGATE</code> 表示小时聚合；<code>PRECISE</code> 表示在线精确统计</td></tr><tr><td><code>statisticsReady</code></td><td>聚合是否覆盖整个请求窗口</td></tr><tr><td><code>readyThrough</code></td><td>聚合已完成的数据时间上界，包含该毫秒</td></tr><tr><td><code>fromAt</code> / <code>toAt</code></td><td>实际使用的小时边界；查询会向左右扩展到整小时</td></tr><tr><td><code>requestedFromAt</code> / <code>requestedToAt</code></td><td>用户原始请求边界</td></tr><tr><td><code>statisticsWindowExpanded</code></td><td>请求边界不是整小时时，是否已扩展到小时桶边界</td></tr><tr><td><code>statisticsFallback</code></td><td>是否因筛选条件无法由聚合表表达而回退在线统计</td></tr><tr><td><code>statisticsFallbackReason</code></td><td>当前固定为 <code>UNSUPPORTED_FILTER</code></td></tr><tr><td><code>statisticsCoverageNotice</code></td><td><code>AGGREGATION_PENDING</code> 表示请求窗口超过聚合水位，返回的是未完整覆盖的已有聚合数据</td></tr></tbody></table></div>
+<p><code>matchKey</code>、<code>stage</code>、状态、人工状态、<code>findingsOnly</code>、检查项、原因码、规则状态等无法由小时聚合精确表达时，接口自动回退在线统计，并返回 <code>statisticsFallback=true</code> 与 <code>UNSUPPORTED_FILTER</code>。聚合水位落后时，页面仍能查询已有小时的数据，并通过 <code>readyThrough</code> 与 <code>AGGREGATION_PENDING</code> 提示覆盖范围；空数据不会伪装成完整统计。</p>
 <h2 id="五接口与代码">五、接口与代码</h2>
 <div class="table-wrap"><table><thead><tr><th>入口</th><th>用途</th><th>实现</th></tr></thead><tbody><tr><td><code>POST /observability/cases</code></td><td>筛选、游标分页</td><td><code>ObservabilityController</code> → <code>ObservabilityService.list</code></td></tr><tr><td><code>POST /observability/detail</code></td><td>实例一致性详情</td><td><code>ObservabilityService.detail</code></td></tr><tr><td><code>POST /observability/overview</code></td><td>看板与异常分组</td><td><code>ObservabilityService.overview</code></td></tr><tr><td><code>POST /observability/statistics</code></td><td>优先读取小时聚合，不满足条件时回退精确统计</td><td><code>ObservabilityService.statisticsOverview</code></td></tr><tr><td><code>POST /findings/handle</code></td><td>人工处理</td><td>复用 <code>ValidationService.handleFinding</code></td></tr></tbody></table></div>
 <div class="code-label">json</div><pre tabindex="0"><code>{
@@ -95,6 +98,6 @@
 <h2 id="八本地验证">八、本地验证</h2>
 <ol><li>在 IDEA 重新启动 <code>meepio.reconcile.server.ServerApplication</code>，刷新 <code>/studio-vue</code>。</li><li>查询已有真实接入场景，确认成功、差异、等待、缺数按实际状态显示；没有数据先执行采集上报。</li><li>从异常原因组下钻，检查上下文、规则配置和实际/预期值。单边不会展示不存在的对照结果。</li><li>按原业务键重新执行生成另一个通过实例，再标记已修复。查看原实例仍为差异，人工状态为已修复。</li></ol>
 <p>自动化验证使用隔离 H2 数据库，不往用户 MySQL 写测试数据；前端验证包括身份切换、旧响应隔离、游标、处理校验和空样本展示。实际 ROCKETMQ、生产规模性能和认证/告警对接不在本次验证范围。</p>
-<p>本次验证结果：后端 44 项测试通过，前端 28 项测试通过，Vue 类型检查、生产构建与资源摘要检查通过。无头 Chrome 使用随机端口和独立 H2 库完成真实采集 → 结果详情 → 人工处理 → 原因下钻 → 看板差异率 → 状态下钻；两条实例（一条差异、一条通过）显示差异率 50%。临时测试服务在验证后关闭。</p>
+<p>当前验证覆盖：服务端全量回归、小时聚合与复杂筛选回退、归档快照回读、墓碑幂等和到期治理；前端验证包括身份切换、旧响应隔离、游标、处理校验和空样本展示。实际 ROCKETMQ、生产规模性能和认证/告警对接不在本地验证范围。</p>
 <h2 id="数据保留与归档">数据保留与归档</h2>
 <p>大字段归档、完成任务清理、详情透明回读与低频到期复核见 <a href="data-lifecycle.html">数据生命周期与限速补偿</a>。已有库部署前先执行该文档列出的生命周期迁移；新能力默认关闭，未自动修改本地数据库。</p><nav class="reading-links" aria-label="继续阅读"><a href="reporting-contract.html">下一篇：事件协议与联调</a></nav><footer>来源：docs/对账结果与异常分析.md · 随平台构建更新 · <a href="index.html">返回文档首页</a></footer></main></div></body></html>

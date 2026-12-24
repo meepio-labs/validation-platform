@@ -194,6 +194,14 @@ public final class ObservabilityModels {
     public String statisticsSource = "PRECISE";
     /** 聚合数据是否覆盖到本次统计窗口上界。 */
     public boolean statisticsReady = true;
+    /** true表示本次请求无法使用小时聚合，已回退到有界在线精确统计。 */
+    public boolean statisticsFallback;
+    /** 回退原因；当前固定为UNSUPPORTED_FILTER，表示筛选维度未被聚合表覆盖。 */
+    public String statisticsFallbackReason;
+    /** true表示为命中完整小时桶，响应时间边界已从请求边界向外扩展。 */
+    public boolean statisticsWindowExpanded;
+    /** 聚合未覆盖窗口时的提示；AGGREGATION_PENDING表示聚合任务仍在追赶。 */
+    public String statisticsCoverageNotice;
     /** 聚合任务已完成的数据时间上界，包含该值。 */
     public long readyThrough;
     /** 本次查询时间下界。 */

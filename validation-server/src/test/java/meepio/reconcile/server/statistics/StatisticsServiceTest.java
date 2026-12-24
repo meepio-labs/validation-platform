@@ -2,13 +2,17 @@ package meepio.reconcile.server.statistics;
 
 import static org.junit.Assert.assertEquals;
 
+import java.lang.reflect.Field;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
+import java.util.concurrent.Semaphore;
 import java.util.List;
 import java.util.UUID;
+import meepio.reconcile.api.exception.ProtocolException;
 import meepio.reconcile.api.model.ObservabilityModels.*;
 import meepio.reconcile.api.model.StatisticsModels.CoverageStatRow;
 import meepio.reconcile.api.model.StatisticsModels.JobState;
+import meepio.reconcile.server.service.ObservabilityProperties;
 import meepio.reconcile.store.Database;
 import meepio.reconcile.server.service.ObservabilityService;
 import meepio.reconcile.server.service.ValidationService;
@@ -89,11 +93,105 @@ public final class StatisticsServiceTest {
     assertEquals("AGGREGATE", o.statisticsSource);
     assertEquals(Boolean.TRUE, o.statisticsReady);
     assertEquals(bucket + HOUR, o.toAt);
+    assertEquals(Boolean.TRUE, o.statisticsWindowExpanded);
+    assertEquals(bucket + 100L, o.requestedFromAt);
+    assertEquals(bucket + 200L, o.requestedToAt);
     assertEquals(2L, o.total);
     assertEquals(Long.valueOf(2L), o.statuses.get("DIFF"));
     assertEquals(1, o.buckets.size());
     assertEquals(2L, o.buckets.get(0).total);
     assertEquals(Long.valueOf(2L), o.buckets.get(0).statuses.get("DIFF"));
+  }
+
+  /** 聚合延迟用于看板告警：未运行返回-1，成功运行后返回非负延迟。 */
+  @Test
+  public void aggregationLagIsUnknownUntilFirstSuccessfulRun() throws Exception {
+    Database db =
+        Database.driver(
+            "jdbc:h2:mem:" + UUID.randomUUID() + ";DB_CLOSE_DELAY=-1;LOCK_TIMEOUT=5000",
+            "sa",
+            "");
+    db.initialize("/schema.sql");
+    seed(db);
+
+    StatisticsService service = new StatisticsService(db);
+    long now = 10 * HOUR + 5000L;
+    assertEquals(-1D, service.aggregationLagSeconds(now), 0.001D);
+    assertEquals(true, service.runOnce(now));
+
+    // 默认scanLagMs=5000；成功运行后水位落在上一小时边界，这里只验证延迟非负且有界。
+    double lag = service.aggregationLagSeconds(now + 1000L);
+    assertEquals(true, lag >= 0D);
+    assertEquals(true, lag < 61 * 60D);
+  }
+
+  /** 聚合表无法表达的筛选必须回退在线统计，并显式标记回退原因。 */
+  @Test
+  public void unsupportedFilterFallsBackToPreciseOverview() throws Exception {
+    Database db =
+        Database.driver(
+            "jdbc:h2:mem:" + UUID.randomUUID() + ";DB_CLOSE_DELAY=-1;LOCK_TIMEOUT=5000",
+            "sa",
+            "");
+    db.initialize("/schema.sql");
+    seed(db);
+    long bucket = 10 * HOUR;
+    new StatisticsService(db).runOnce(bucket + HOUR + 5000L);
+
+    ObservabilityService observability =
+        new ObservabilityService(db, new ValidationService(db, () -> bucket + HOUR + 5000L));
+    Query q = new Query();
+    q.appId = "stats-app";
+    q.sceneId = "STATS_SCENE";
+    q.fromAt = bucket + 100L;
+    q.toAt = bucket + 200L;
+    q.status = "DIFF";
+    Overview o = observability.statisticsOverview("stats-app", q);
+
+    assertEquals("PRECISE", o.statisticsSource);
+    assertEquals(Boolean.TRUE, o.statisticsFallback);
+    assertEquals("UNSUPPORTED_FILTER", o.statisticsFallbackReason);
+    assertEquals(Boolean.FALSE, o.statisticsWindowExpanded);
+    assertEquals(bucket + 100L, o.fromAt);
+    assertEquals(bucket + 200L, o.toAt);
+    assertEquals(2L, o.total);
+  }
+
+  /** 统计读配额独立于在线分析；配额占满时快速失败为429，不让请求排队放大数据库压力。 */
+  @Test
+  public void statisticsOverviewRejectsWhenStatisticsQuotaIsFull() throws Exception {
+    Database db =
+        Database.driver(
+            "jdbc:h2:mem:" + UUID.randomUUID() + ";DB_CLOSE_DELAY=-1;LOCK_TIMEOUT=5000",
+            "sa",
+            "");
+    db.initialize("/schema.sql");
+    seed(db);
+
+    ObservabilityProperties properties = new ObservabilityProperties();
+    properties.setStatisticsConcurrency(1);
+    ObservabilityService observability =
+        new ObservabilityService(
+            db, new ValidationService(db, System::currentTimeMillis), properties);
+    Field field = ObservabilityService.class.getDeclaredField("statisticsSlots");
+    field.setAccessible(true);
+    Semaphore slots = (Semaphore) field.get(observability);
+    slots.acquire();
+    try {
+      Query q = new Query();
+      q.appId = "stats-app";
+      q.sceneId = "STATS_SCENE";
+      q.fromAt = 10 * HOUR;
+      q.toAt = 10 * HOUR + 1000L;
+      try {
+        observability.statisticsOverview("stats-app", q);
+        throw new AssertionError("统计配额占满时必须返回429");
+      } catch (ProtocolException e) {
+        assertEquals(429, e.status);
+      }
+    } finally {
+      slots.release();
+    }
   }
 
   /** 另一个实例持有数据库租约时，当前实例不能写入；租约过期后可以接管。 */

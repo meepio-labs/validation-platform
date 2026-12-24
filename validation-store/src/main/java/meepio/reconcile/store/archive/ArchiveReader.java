@@ -22,11 +22,12 @@ public final class ArchiveReader {
       throw new IllegalStateException("Archive checksum mismatch");
     ArchivePayload payload =
         Json.read(new String(bytes, StandardCharsets.UTF_8), ArchivePayload.class);
-    if (payload.format != 1
+    if ((payload.format != 1 && payload.format != 2)
         || !row.getCaseId().equals(payload.caseId)
         || !db.archiveNamespace().equals(payload.namespace)
         || payload.evidence == null
-        || payload.checks == null)
+        || payload.checks == null
+        || (payload.format == 2 && (payload.tasks == null || payload.history == null)))
       throw new IllegalStateException("Archive identity/format mismatch");
     return payload;
   }

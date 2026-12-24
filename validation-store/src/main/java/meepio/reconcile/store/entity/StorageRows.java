@@ -234,6 +234,17 @@ public final class StorageRows {
     /** 该条历史登记时间，Unix毫秒。 */
     public long createdAt;
   }
+  /** 去重账本的冷数据墓碑，只保留判断重投所需的身份与摘要。 */
+  public static class TombstoneRow {
+    /** 上报事件幂等键，与原evidence_inbox.event_key一致。 */
+    public String eventKey;
+    /** 首次接收事件的内容摘要，用于识别同键不同内容的冲突。 */
+    public String digest;
+    /** 事件所属对账实例，用于问题排查与按实例治理。 */
+    public String caseId;
+    /** 收件箱行压缩为墓碑的时间，Unix毫秒。 */
+    public long archivedAt;
+  }
   /** 追加的认定事件头。 */
   public static class OutcomeRow {
     /** 批量读取游标，严格增量需CDC。 */

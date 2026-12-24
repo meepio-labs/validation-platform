@@ -263,6 +263,50 @@ public class LifecycleTest {
     assertEquals(history, Json.write(after));
     assertEquals(0, cycle(archive, now + 1000));
   }
+
+  /** 归档压缩任务、历史和收件箱；治理到期后清流水与墓碑，冷详情仍从归档完整回读。 */
+  @Test
+  public void governanceDeletesExpiredOutcomesAndTombstonesAfterArchive() throws Exception {
+    PlatformTest p = setup(files());
+    EvidenceEvent event = LimitExample.evidence("governance-idem", "PASS");
+    Receipt receipt = p.service.submitEvidence(event.appId, event);
+    CaseView cv = p.service.queryCase(event.appId, receipt.id);
+    p.all(cv, CheckStatus.FAIL);
+    Handling handling = new Handling();
+    handling.caseId = cv.caseId;
+    handling.resolution = "EXPECTED";
+    handling.note = "已核实差异属于预期";
+    p.service.handleFinding(cv.appId, handling);
+    String finding = Json.write(p.service.queryFinding(cv.appId, cv.caseId));
+
+    LifecycleProperties policy = policy();
+    LifecycleService archive = new LifecycleService(p.db, policy, PlatformMetrics.DISABLED);
+    long archivedAt = p.now.get() + 2000;
+    assertEquals(1, cycle(archive, archivedAt));
+    assertEquals(0, count(p.db, "SELECT COUNT(*) FROM validation_task"));
+    assertEquals(0, count(p.db, "SELECT COUNT(*) FROM validation_finding_history"));
+    assertEquals(0, count(p.db, "SELECT COUNT(*) FROM evidence_inbox"));
+    assertEquals(1, count(p.db, "SELECT COUNT(*) FROM evidence_tombstone"));
+    assertEquals("DUPLICATE", p.service.submitEvidence(event.appId, event).status);
+    assertEquals(finding, Json.write(p.service.queryFinding(cv.appId, cv.caseId)));
+    assertFalse(p.service.queryCase(cv.appId, cv.caseId).tasks.isEmpty());
+
+    policy.setGovernanceEnabled(true);
+    policy.setOutcomeRetentionMs(1000L);
+    policy.setTombstoneRetentionMs(1000L);
+    policy.validate();
+    int cleaned = archive.governOnce(archivedAt + 2000);
+    assertTrue(cleaned >= 2);
+    assertEquals(0, count(p.db, "SELECT COUNT(*) FROM validation_outcome"));
+    assertEquals(0, count(p.db, "SELECT COUNT(*) FROM validation_outcome_evidence"));
+    assertEquals(0, count(p.db, "SELECT COUNT(*) FROM validation_outcome_task"));
+    assertEquals(0, count(p.db, "SELECT COUNT(*) FROM evidence_tombstone"));
+    assertEquals(finding, Json.write(p.service.queryFinding(cv.appId, cv.caseId)));
+    CaseView cold = p.service.queryCase(cv.appId, cv.caseId);
+    assertFalse(cold.tasks.isEmpty());
+    for (TaskState task : cold.tasks.values()) assertNotNull(task.report);
+    assertEquals(0, p.service.outcomes("admin", 0, 500).size());
+  }
   /** 未处理异常不归档，关闭后需再等待保留期；归档后仍可重新标记为OPEN且证据可读。 */
   @Test
   public void openFindingProtectedThenClosedAndReadable() throws Exception {

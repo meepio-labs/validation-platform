@@ -128,6 +128,9 @@ public final class LifecycleService {
                     throw new IllegalStateException("Archive race");
                   mapper().clearEvidence(original.caseId);
                   mapper().clearChecks(original.caseId);
+                  archiveInbox(original.caseId, now);
+                  mapper().deleteTasks(original.caseId);
+                  mapper().deleteHistory(original.caseId);
                   return true;
                 });
         if (done) {
@@ -138,6 +141,54 @@ public final class LifecycleService {
       return committed;
     } catch (RuntimeException e) {
       metrics.work(ARCHIVE_ERROR);
+      throw e;
+    }
+  }
+  /** 归档后治理第一批：只清理已归档且超过保留期的认定流水，未归档数据永不删除。 */
+  public synchronized int governOnce(long now) {
+    if (!policy.getGovernanceEnabled()) return 0;
+    try {
+      int total = 0;
+      if (policy.getOutcomeRetentionMs() > 0) {
+        List<CaseRecord> rows =
+            db.read(
+                c ->
+                    mapper()
+                        .governanceCases(
+                            now - policy.getOutcomeRetentionMs(),
+                            policy.getGovernanceBatchSize()));
+        if (!rows.isEmpty()) {
+          List<String> ids = new ArrayList<>();
+          for (CaseRecord row : rows) ids.add(row.getCaseId());
+          Integer deleted =
+              db.tx(
+                  c -> {
+                    mapper().deleteOutcomeEvidence(ids);
+                    mapper().deleteOutcomeTask(ids);
+                    return mapper().deleteOutcomes(ids);
+                  });
+          total += deleted == null ? 0 : deleted;
+        }
+      }
+      if (policy.getTombstoneRetentionMs() > 0) {
+        List<TombstoneRow> rows =
+            db.read(
+                c ->
+                    mapper()
+                        .expiredTombstones(
+                            now - policy.getTombstoneRetentionMs(),
+                            policy.getGovernanceBatchSize()));
+        if (!rows.isEmpty()) {
+          List<String> keys = new ArrayList<>();
+          for (TombstoneRow row : rows) keys.add(row.eventKey);
+          Integer deleted = db.tx(c -> mapper().deleteTombstones(keys));
+          total += deleted == null ? 0 : deleted;
+        }
+      }
+      metrics.work(GOVERNANCE_OK);
+      return total;
+    } catch (RuntimeException e) {
+      metrics.work(GOVERNANCE_ERROR);
       throw e;
     }
   }
@@ -186,8 +237,27 @@ public final class LifecycleService {
     p.namespace = db.archiveNamespace();
     p.caseId = id;
     p.evidence = sql.evidence(id);
+    p.tasks = sql.tasks(id);
+    p.history = sql.history(id);
     for (TaskRow task : sql.tasks(id)) p.checks.addAll(sql.checks(task.taskId));
     return p;
+  }
+  /** 把实例的去重账本压缩为墓碑；事件键和摘要保持不变，重投仍可幂等或报冲突。 */
+  private void archiveInbox(String caseId, long now) {
+    List<InboxRow> rows = mapper().inboxByCase(caseId);
+    if (rows.isEmpty()) return;
+    mapper().deleteTombstonesByCase(caseId);
+    List<TombstoneRow> tombstones = new ArrayList<>();
+    for (InboxRow row : rows) {
+      TombstoneRow tombstone = new TombstoneRow();
+      tombstone.eventKey = row.eventKey;
+      tombstone.digest = row.digest;
+      tombstone.caseId = row.caseId;
+      tombstone.archivedAt = now;
+      tombstones.add(tombstone);
+    }
+    mapper().insertTombstones(tombstones);
+    mapper().deleteInbox(caseId);
   }
   /** 用确定消息键兼容历史无case_id消息；新消息直接使用case_id索引。 */
   private List<String> workIds(String id) {
