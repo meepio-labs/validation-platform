@@ -155,7 +155,7 @@ public final class ValidationService {
   }
 
   /** 在调用方已开启的事务内注册计划，供配置产物与计划原子发布；禁止直接对外暴露。 */
-  // TODO(APPROVAL_PROVIDER): 将/scenes直接注册和全部工作台发布入口纳入同一审批服务授权，防止旁路发布。
+  // 直连/scenes注册同样复用发布校验器：BUILTIN/EXTERNAL模式缺少审批上下文会拒绝；DIRECT/AUTO模式按部署配置允许直接发布。
   void registerSceneInTransaction(String principal, ScenePlan incoming) {
     registerSceneInTransaction(principal, incoming, null);
   }

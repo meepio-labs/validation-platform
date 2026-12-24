@@ -72,7 +72,7 @@
 <p><code>NotificationChannel</code> 是平台侧可扩展接口，声明 <code>type()</code>、启动校验 <code>validate()</code> 和单次 <code>send()</code>。Spring声明Bean后按类型装配，无需修改分发代码。内置通道是通用JSON Webhook，企业IM、邮件、短信需实现对应协议适配，不表示已经内置这些渠道。</p>
 <p>普通Spring手工装配时，创建 <code>NotificationRegistry</code>、<code>NotificationService</code>，在 <code>ValidationService.setNotifications(service)</code> 装配事务登记入口，再以固定数据库/租户创建 <code>NotificationWorker</code>，在容器生命周期中调用 <code>start(pollMs)</code> 和 <code>close()</code>。每个产生结果的服务实例都必须装配，不仅HTTP控制器。</p>
 <h2 id="五接口与通知正文">五、接口与通知正文</h2>
-<p>接口均为同源JSON POST，携带认证令牌；租户由认证映射，正文不能选择别人的租户。组织SSO、正式权限及发布审批保持原有TODO。</p>
+<p>接口均为同源JSON POST，携带认证令牌；租户由认证映射，正文不能选择别人的租户。内置发布审批已支持；组织SSO、正式权限和外部审批流仍保持待接入状态。</p>
 <div class="table-wrap"><table><thead><tr><th>接口</th><th>用途</th><th>权限</th></tr></thead><tbody><tr><td><code>/notifications/catalog</code></td><td>部署开关、可选渠道安全元信息、事件类型</td><td>已认证身份，当前租户范围</td></tr><tr><td><code>/notifications/subscriptions</code></td><td><code>appId + sceneId</code> 查询订阅</td><td>归属应用或管理员</td></tr><tr><td><code>/notifications/save</code></td><td>新建、修改、暂停订阅</td><td>管理员</td></tr><tr><td><code>/notifications/list</code></td><td>批次列表，应用、场景、创建时间及可选状态</td><td>归属应用或管理员</td></tr><tr><td><code>/notifications/detail</code></td><td><code>deliveryId</code> 查询事件索引，<code>afterEventId</code>继续翻页</td><td>归属应用或管理员</td></tr></tbody></table></div>
 <p>订阅新建时 <code>revision=0</code>，更新带回当前序号。相同ID、旧序号和相同内容的直接重试返回已提交配置；过期序号修改内容返回409。应用和场景创建后不能改变。页面遇到不确定网络失败时冻结原命令，重试复用相同ID和正文。</p>
 <p>列表查询时间最多31天，每页50条，<code>beforeAt + beforeId</code> 翻页，不执行全表COUNT。事件详情每页50条。<code>caseId</code>、<code>eventSeq</code> 和 <code>sourceKey</code> 可定位当时结果，当前结论到结果详情读取。</p>
