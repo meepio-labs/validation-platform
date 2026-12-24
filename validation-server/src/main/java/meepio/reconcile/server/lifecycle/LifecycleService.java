@@ -48,6 +48,9 @@ public final class LifecycleService {
     String status = statuses[statusIndex];
     statusIndex = (statusIndex + 1) % statuses.length;
     long retention = retention(status);
+    // 场景覆盖值可能比部署默认更短；取最小值得到最晚截止时间，候选窗口覆盖所有场景。
+    final long defaultRetention = retention;
+    retention = db.read(c -> mapper().minimumRetention(status, defaultRetention));
     if (retention == 0) return 0;
     long before = now - retention;
     Cursor cursor = cursors.computeIfAbsent(status, k -> new Cursor());
@@ -56,9 +59,17 @@ public final class LifecycleService {
             c ->
                 mapper().candidates(status, before, cursor.time, cursor.id, policy.getBatchSize()));
     if (rows.isEmpty()) {
-      cursor.time = 0;
-      cursor.id = "";
-      return 0;
+      // 被场景级长保留期跳过的实例会推进游标；空页时重置并立即重查一次，避免到期后多等一轮。
+      if (cursor.time != 0 || !cursor.id.isEmpty()) {
+        cursor.time = 0;
+        cursor.id = "";
+        rows =
+            db.read(
+                c ->
+                    mapper()
+                        .candidates(status, before, cursor.time, cursor.id, policy.getBatchSize()));
+      }
+      if (rows.isEmpty()) return 0;
     }
     List<ArchivePayload> payloads = new ArrayList<>();
     List<byte[]> bytes = new ArrayList<>();
@@ -138,14 +149,24 @@ public final class LifecycleService {
         ? policy.getMissingRetentionMs()
         : policy.getResolvedRetentionMs();
   }
+  /** 计算单个实例的最终保留期；场景覆盖值优先，空值继承部署配置。 */
+  private long retention(LifecycleCandidate row) {
+    Long override =
+        Arrays.asList("MATCH", "PASS", "OBSERVED").contains(row.getStatus())
+            ? row.getSuccessRetentionMs()
+            : "MISSING".equals(row.getStatus())
+                ? row.getMissingRetentionMs()
+                : row.getResolvedRetentionMs();
+    return override == null ? retention(row.getStatus()) : override;
+  }
   /** 在一致性读或实例锁内二次验证终态、处理状态、待执行任务、消息租约与容量。 */
   private ArchivePayload snapshot(String id, long before, long now) {
-    CaseRecord row = db.mapper(CaseMapper.class).selectById(id);
+    LifecycleCandidate row = mapper().candidateById(id);
     if (row == null
         || row.getArchivedAt() != 0
         || "WAIT".equals(row.getStatus())
-        || retention(row.getStatus()) == 0
-        || row.getUpdatedAt() > now - retention(row.getStatus())
+        || retention(row) == 0
+        || row.getUpdatedAt() > now - retention(row)
         || mapper().waitingTasks(id)) return null;
     PlatformSqlMapper sql = db.mapper(PlatformSqlMapper.class);
     FindingRow finding = sql.finding(id);
@@ -153,7 +174,7 @@ public final class LifecycleService {
     if ((!success && finding == null)
         || (finding != null
             && ("OPEN".equals(finding.resolution)
-                || finding.updatedAt > now - retention(row.getStatus())))) return null;
+                || finding.updatedAt > now - retention(row)))) return null;
     if (mapper().blockingWork(id, now) || mapper().blockingLegacyWork(workIds(id), now))
       return null;
     // JSON字符串再序列化会产生转义，6字节/字符保守预估；完整长度还会在序列化后检查。

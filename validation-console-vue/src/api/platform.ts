@@ -5,9 +5,11 @@ import type {
   Design,
   Detail,
   HistoryRow,
+  LifecycleSave,
   Plan,
   Preview,
   Save,
+  Scene,
   SceneKey,
   ScenePage,
 } from "../types";
@@ -98,6 +100,15 @@ export function createPlatformApi(
       }),
     state: (body: Change & { status: string }) =>
       post<Detail>("scenes/state", { ...change(body), status: body.status }),
+    getLifecycle: (key: SceneKey) =>
+      post<Scene>("scenes/lifecycle/get", sceneKey(key)),
+    saveLifecycle: (body: LifecycleSave) =>
+      post<Scene>("scenes/lifecycle/save", {
+        ...change(body),
+        successRetentionMs: body.successRetentionMs,
+        resolvedRetentionMs: body.resolvedRetentionMs,
+        missingRetentionMs: body.missingRetentionMs,
+      }),
     history: (key: SceneKey & { before?: number; limit: number }) =>
       post<HistoryRow[]>("scenes/history", {
         ...sceneKey(key),

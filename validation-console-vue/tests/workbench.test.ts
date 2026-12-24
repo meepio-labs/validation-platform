@@ -42,6 +42,8 @@ function mockApi() {
     publish: vi.fn(),
     copy: vi.fn(),
     state: vi.fn(),
+    getLifecycle: vi.fn(),
+    saveLifecycle: vi.fn(),
     history: vi.fn(),
     historical: vi.fn(),
     restore: vi.fn(),
@@ -152,6 +154,35 @@ describe("Vue 工作台管理流程", () => {
     expect(w.rows.value[0].status).toBe("PAUSED");
     expect(w.design.value.plan.planId).toBe("local-edit");
     expect(w.current.value?.revision).toBe(8);
+  });
+  it("保存场景生命周期策略更新列表并携带并发序号", async () => {
+    const api = mockApi();
+    const oldScene = detail(8).scene;
+    const latest = { ...oldScene, revision: 9, successRetentionMs: 172800000 };
+    api.saveLifecycle.mockResolvedValue(latest);
+    const w = createWorkbench(api);
+    w.rows.value = [oldScene];
+    w.selected.set(oldScene.sceneKey, oldScene);
+    await w.saveLifecycle(
+      oldScene,
+      {
+        successRetentionMs: 172800000,
+        resolvedRetentionMs: null,
+        missingRetentionMs: 0,
+      },
+      "调整在线保留",
+    );
+    expect(api.saveLifecycle).toHaveBeenCalledWith({
+      appId: oldScene.appId,
+      sceneId: oldScene.sceneId,
+      expectedRevision: 8,
+      note: "调整在线保留",
+      successRetentionMs: 172800000,
+      resolvedRetentionMs: null,
+      missingRetentionMs: 0,
+    });
+    expect(w.rows.value[0]).toStrictEqual(latest);
+    expect(w.selected.get(oldScene.sceneKey)).toStrictEqual(latest);
   });
   it("读取已发布配置只使用冻结产物，不使用当前草稿", async () => {
     const api = mockApi();

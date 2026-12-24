@@ -68,6 +68,15 @@ public final class ManagedDesignModels {
     /** 目标状态：ACTIVE、PAUSED或OFFLINE。 */
     public String status;
   }
+  /** 保存场景级在线数据保留策略；null继承部署配置，0表示不归档。 */
+  public static class LifecycleSave extends Change {
+    /** MATCH/PASS/OBSERVED在线保留毫秒。 */
+    public Long successRetentionMs;
+    /** 已关闭DIFF/ERROR/UNCOMPARABLE在线保留毫秒。 */
+    public Long resolvedRetentionMs;
+    /** 已关闭MISSING在线保留毫秒。 */
+    public Long missingRetentionMs;
+  }
   /** 复制当前已保存草稿到一个新场景。 */
   public static class Copy extends Change {
     /** 新场景归属应用。 */

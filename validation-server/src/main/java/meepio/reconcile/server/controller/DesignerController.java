@@ -122,6 +122,20 @@ public class DesignerController {
       @RequestBody ManagedDesignModels.State body) {
     return management.state(principal, body);
   }
+  /** 读取场景级在线数据保留策略。 */
+  @PostMapping("/designer/scenes/lifecycle/get")
+  public meepio.reconcile.store.entity.ManagedRows.SceneRow managedLifecycle(
+      @RequestAttribute(BearerAuthenticationFilter.PRINCIPAL) String principal,
+      @RequestBody ManagedDesignModels.Key body) {
+    return management.lifecycle(principal, body);
+  }
+  /** 保存场景级在线数据保留策略，并记录操作历史。 */
+  @PostMapping("/designer/scenes/lifecycle/save")
+  public meepio.reconcile.store.entity.ManagedRows.SceneRow managedLifecycleSave(
+      @RequestAttribute(BearerAuthenticationFilter.PRINCIPAL) String principal,
+      @RequestBody ManagedDesignModels.LifecycleSave body) {
+    return management.saveLifecycle(principal, body);
+  }
   /** 查询场景操作历史。 */
   @PostMapping("/designer/scenes/history")
   public java.util.List<meepio.reconcile.store.entity.ManagedRows.HistoryRow> managedHistory(

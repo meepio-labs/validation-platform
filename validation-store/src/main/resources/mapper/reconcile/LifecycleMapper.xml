@@ -6,6 +6,34 @@
  AND (updated_at &gt; #{afterAt} OR (updated_at=#{afterAt} AND case_id &gt; #{afterId}))
  ORDER BY updated_at,case_id LIMIT #{limit}
 </select>
+<select id="minimumRetention" timeout="5" resultType="long">
+ SELECT MIN(v.retention) FROM (
+   SELECT #{retention} AS retention
+   UNION ALL
+   SELECT
+   <choose>
+     <when test="status == 'MATCH' or status == 'PASS' or status == 'OBSERVED'">success_retention_ms</when>
+     <when test="status == 'MISSING'">missing_retention_ms</when>
+     <otherwise>resolved_retention_ms</otherwise>
+   </choose>
+   FROM managed_scene
+   WHERE
+   <choose>
+     <when test="status == 'MATCH' or status == 'PASS' or status == 'OBSERVED'">success_retention_ms</when>
+     <when test="status == 'MISSING'">missing_retention_ms</when>
+     <otherwise>resolved_retention_ms</otherwise>
+   </choose>
+   IS NOT NULL
+ ) v
+</select>
+<select id="candidateById" timeout="5" resultType="meepio.reconcile.store.entity.LifecycleCandidate">
+ SELECT c.*,s.success_retention_ms AS success_retention_ms,
+   s.resolved_retention_ms AS resolved_retention_ms,
+   s.missing_retention_ms AS missing_retention_ms
+ FROM validation_case c
+ LEFT JOIN managed_scene s ON s.app_id=c.app_id AND s.scene_id=c.scene_id
+ WHERE c.case_id=#{caseId}
+</select>
 <select id="payloadCharacters" timeout="5" resultType="long">
  SELECT COALESCE((SELECT SUM(COALESCE(CHAR_LENGTH(input_json),0)+COALESCE(CHAR_LENGTH(result_json),0)+COALESCE(CHAR_LENGTH(context_json),0)+COALESCE(CHAR_LENGTH(execution_error),0)) FROM validation_evidence WHERE case_id=#{caseId}),0)
  +COALESCE((SELECT SUM(COALESCE(CHAR_LENGTH(message),0)+COALESCE(CHAR_LENGTH(expected_json),0)+COALESCE(CHAR_LENGTH(actual_json),0)+COALESCE(CHAR_LENGTH(evidence_json),0)) FROM validation_check_result WHERE case_id=#{caseId}),0)

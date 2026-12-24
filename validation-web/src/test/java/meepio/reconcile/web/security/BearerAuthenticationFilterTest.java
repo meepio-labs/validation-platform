@@ -163,6 +163,19 @@ public final class BearerAuthenticationFilterTest {
     assertNull(AuthenticatedRoleContext.current());
   }
 
+  /** 认证后的未知GET先返回协议级405，保持静态资源入口的历史拒绝语义。 */
+  @Test
+  public void unknownGetPathReturnsMethodRejectionBeforeRbac() throws Exception {
+    MockHttpServletRequest request = new MockHttpServletRequest("GET", "/studio/not-public.js");
+    request.setServletPath("/studio/not-public.js");
+    request.addHeader("Authorization", "Bearer platform-admin-token-123456");
+    MockHttpServletResponse response = new MockHttpServletResponse();
+    MockFilterChain chain = new MockFilterChain();
+    filter().doFilter(request, response, chain);
+    assertEquals(405, response.getStatus());
+    assertNull(chain.getRequest());
+  }
+
   /** 用户名不参与新角色授权，防止主体恰好叫admin时绕过角色限制。 */
   @Test
   public void principalNameCannotOverrideRole() throws Exception {
@@ -183,5 +196,34 @@ public final class BearerAuthenticationFilterTest {
     assertFalse(RoleAuthorization.canManageConfiguration("admin"));
     assertFalse(RoleAuthorization.canOperate("admin"));
     assertTrue(RoleAuthorization.canReadTenantData("admin"));
+  }
+
+  /** 旧tokens-only构造保持历史约定；同时覆盖MockMvc只有requestURI、servletPath为空的场景。 */
+  @Test
+  public void legacyConstructorKeepsAdminAndApplicationSemantics() throws Exception {
+    Map<String, String> legacyTokens = new LinkedHashMap<>();
+    legacyTokens.put("admin", "legacy-admin-token-12345678");
+    legacyTokens.put("trade-app", "legacy-app-token-123456789");
+    BearerAuthenticationFilter legacy = new BearerAuthenticationFilter(legacyTokens);
+
+    final List<Object[]> seen = new ArrayList<>();
+    FilterChain chain =
+        new FilterChain() {
+          @Override
+          public void doFilter(ServletRequest request, ServletResponse response) {
+            seen.add(new Object[] {
+                request.getAttribute(BearerAuthenticationFilter.PRINCIPAL),
+                request.getAttribute(BearerAuthenticationFilter.ROLE)});
+          }
+        };
+    MockHttpServletRequest request = new MockHttpServletRequest("POST", "/operations/work/retry");
+    request.addHeader("Authorization", "Bearer legacy-admin-token-12345678");
+    request.setContent("{}".getBytes(StandardCharsets.UTF_8));
+    MockHttpServletResponse response = new MockHttpServletResponse();
+    legacy.doFilter(request, response, chain);
+    assertEquals(200, response.getStatus());
+    assertEquals(1, seen.size());
+    assertEquals("admin", seen.get(0)[0]);
+    assertEquals(BearerAuthenticationFilter.Role.ADMIN, seen.get(0)[1]);
   }
 }

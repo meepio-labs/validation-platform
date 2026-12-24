@@ -49,6 +49,18 @@ public final class ManagedRows {
     public long createdAt;
     /** 最后修改时刻，Unix毫秒。 */
     public long updatedAt;
+    /** 成功类在线保留毫秒；null继承部署默认，0表示本场景不归档。 */
+    @com.baomidou.mybatisplus.annotation.TableField(
+        updateStrategy = com.baomidou.mybatisplus.annotation.FieldStrategy.IGNORED)
+    public Long successRetentionMs;
+    /** 已关闭异常类在线保留毫秒；null继承部署默认，0表示本场景不归档。 */
+    @com.baomidou.mybatisplus.annotation.TableField(
+        updateStrategy = com.baomidou.mybatisplus.annotation.FieldStrategy.IGNORED)
+    public Long resolvedRetentionMs;
+    /** 已关闭缺边类在线保留毫秒；null继承部署默认，0表示本场景不归档。 */
+    @com.baomidou.mybatisplus.annotation.TableField(
+        updateStrategy = com.baomidou.mybatisplus.annotation.FieldStrategy.IGNORED)
+    public Long missingRetentionMs;
   }
   /** 不可变配置快照，固定字段拍平。 */
   public static class DesignRow {

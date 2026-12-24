@@ -12,6 +12,7 @@ import type {
   Design,
   Detail,
   HistoryRow,
+  LifecycleSave,
   Preview,
   Save,
   Scene,
@@ -259,6 +260,43 @@ export function createWorkbench(injected?: PlatformApi) {
       message.value = "平台接收状态已更新，SDK 本地配置未自动改变";
     });
   }
+  /** 读取场景生命周期策略；返回最新场景摘要，避免用旧序号提交。 */
+  async function getLifecycle(row: Scene): Promise<Scene | null> {
+    let latest: Scene | undefined;
+    await run(async () => {
+      latest = await api.getLifecycle(row);
+      replaceScene(latest);
+    });
+    return latest ?? null;
+  }
+  /** 保存场景级保留期，不改变采集草稿和已发布规则指针。 */
+  async function saveLifecycle(
+    row: Scene,
+    policy: Omit<LifecycleSave, "appId" | "sceneId" | "expectedRevision" | "note">,
+    note: string,
+  ) {
+    await run(async () => {
+      const latest = await api.saveLifecycle({
+        appId: row.appId,
+        sceneId: row.sceneId,
+        expectedRevision: row.revision,
+        note,
+        ...policy,
+      });
+      replaceScene(latest);
+      if (current.value?.sceneKey === latest.sceneKey) {
+        current.value = { ...current.value, ...latest };
+      }
+      message.value = "生命周期策略已保存，只影响后续归档";
+    });
+  }
+  /** 用服务端返回的场景摘要替换列表和跨页选择中的旧数据。 */
+  function replaceScene(latest: Scene) {
+    rows.value = rows.value.map((r) =>
+      r.sceneKey === latest.sceneKey ? latest : r,
+    );
+    if (selected.has(latest.sceneKey)) selected.set(latest.sceneKey, latest);
+  }
   async function showHistory(key: SceneKey, before?: number) {
     await run(async () => {
       const [d, h] = await Promise.all([
@@ -378,6 +416,8 @@ export function createWorkbench(injected?: PlatformApi) {
     publish,
     copyScene,
     changeState,
+    getLifecycle,
+    saveLifecycle,
     showHistory,
     inspectHistory,
     restore,

@@ -335,6 +335,9 @@ CREATE TABLE IF NOT EXISTS managed_scene (
   sample_rate DOUBLE NOT NULL,
   created_at BIGINT NOT NULL,
   updated_at BIGINT NOT NULL,
+  success_retention_ms BIGINT,
+  resolved_retention_ms BIGINT,
+  missing_retention_ms BIGINT,
   PRIMARY KEY (scene_key),
   UNIQUE (app_id, scene_id)
 );

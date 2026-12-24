@@ -6,11 +6,18 @@ import type { Scene } from "../../types";
 /** 场景列表、游标翻页、跨页选择与复制。打开和复制前保护未保存编辑。 */
 const w = inject(WorkbenchKey)!;
 const copying = ref<Scene | null>(null);
+const lifecycleRow = ref<Scene | null>(null);
 const target = reactive({
   targetAppId: "",
   targetSceneId: "",
   targetPlanId: "",
   title: "",
+});
+const lifecycleForm = reactive({
+  successDays: "",
+  resolvedDays: "",
+  missingDays: "",
+  note: "",
 });
 function canReplace() {
   return !w.dirty.value || confirm("当前草稿有未保存内容，确认替换？");
@@ -31,6 +38,53 @@ function startCopy(row: Scene) {
 async function copy() {
   await w.copyScene(copying.value!, { ...target });
   if (!w.error.value) copying.value = null;
+}
+function dayText(value?: number | null) {
+  if (value === null || value === undefined) return "";
+  if (value === 0) return "0";
+  if (value % 86400000 === 0) return String(value / 86400000);
+  return String(value);
+}
+function formatRetention(value?: number | null) {
+  if (value === null || value === undefined) return "默认";
+  if (value === 0) return "不归档";
+  return value % 86400000 === 0 ? value / 86400000 + "天" : value + "ms";
+}
+function retentionValue(text: string) {
+  if (!text.trim()) return null;
+  const days = Number(text);
+  if (!Number.isFinite(days) || days < 0 || !Number.isInteger(days))
+    throw Error("保留期必须为空、0或正整数天");
+  return days * 86400000;
+}
+async function startLifecycle(row: Scene) {
+  const latest = await w.getLifecycle(row);
+  if (!latest) return;
+  lifecycleRow.value = latest;
+  Object.assign(lifecycleForm, {
+    successDays: dayText(latest.successRetentionMs),
+    resolvedDays: dayText(latest.resolvedRetentionMs),
+    missingDays: dayText(latest.missingRetentionMs),
+    note: "",
+  });
+}
+async function saveLifecycle() {
+  const row = lifecycleRow.value;
+  if (!row) return;
+  try {
+    await w.saveLifecycle(
+      row,
+      {
+        successRetentionMs: retentionValue(lifecycleForm.successDays),
+        resolvedRetentionMs: retentionValue(lifecycleForm.resolvedDays),
+        missingRetentionMs: retentionValue(lifecycleForm.missingDays),
+      },
+      lifecycleForm.note,
+    );
+    if (!w.error.value) lifecycleRow.value = null;
+  } catch (e) {
+    w.error.value = e instanceof Error ? e.message : String(e);
+  }
 }
 function change(row: Scene, status: string) {
   const note = prompt(
@@ -102,6 +156,22 @@ function select(row: Scene, e: Event) {
       ><button @click="copying = null">取消</button>
     </div>
   </section>
+  <section v-if="lifecycleRow" class="panel">
+    <h2>场景生命周期策略</h2>
+    <p class="hint">
+      {{ lifecycleRow.appId }} / {{ lifecycleRow.sceneId }}。空值继承部署配置，0表示本类别不归档；修改只影响后续归档，不改变已归档数据。
+    </p>
+    <div class="grid three">
+      <label class="field">成功类保留（天）<input v-model="lifecycleForm.successDays" placeholder="继承默认" /></label>
+      <label class="field">已关闭异常保留（天）<input v-model="lifecycleForm.resolvedDays" placeholder="继承默认" /></label>
+      <label class="field">已关闭缺边保留（天）<input v-model="lifecycleForm.missingDays" placeholder="继承默认" /></label>
+    </div>
+    <label class="field">变更说明<input v-model="lifecycleForm.note" placeholder="记录本次调整原因" /></label>
+    <div class="actions">
+      <button class="primary" @click="saveLifecycle">保存策略</button>
+      <button @click="lifecycleRow = null">取消</button>
+    </div>
+  </section>
   <section class="panel">
     <div class="section-heading">
       <h2>
@@ -129,6 +199,7 @@ function select(row: Scene, e: Event) {
             <th>应用 / 场景</th>
             <th>名称 / 负责人</th>
             <th>状态</th>
+            <th>在线保留</th>
             <th>已发布计划</th>
             <th>操作</th>
           </tr>
@@ -143,6 +214,9 @@ function select(row: Scene, e: Event) {
                 :checked="w.selected.has(row.sceneKey)"
                 @change="select(row, $event)"
               />
+            </td>
+            <td>
+              成功{{ formatRetention(row.successRetentionMs) }}<small>异常{{ formatRetention(row.resolvedRetentionMs) }}</small><small>缺边{{ formatRetention(row.missingRetentionMs) }}</small>
             </td>
             <td>
               <strong>{{ row.sceneId }}</strong
@@ -162,6 +236,7 @@ function select(row: Scene, e: Event) {
                 <button @click="open(row)">打开</button
                 ><button @click="startCopy(row)">复制</button
                 ><button @click="w.showHistory(row)">历史</button
+                ><button @click="startLifecycle(row)">保留策略</button
                 ><button
                   v-if="row.publishedKey"
                   @click="w.downloadPublished([row])"

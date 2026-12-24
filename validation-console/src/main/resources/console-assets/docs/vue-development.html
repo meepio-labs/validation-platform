@@ -6,7 +6,7 @@
 <div class="table-wrap"><table><thead><tr><th>项目</th><th>原版</th><th>Vue 版</th></tr></thead><tbody><tr><td>Maven 模块</td><td>validation-console</td><td>validation-console-vue</td></tr><tr><td>服务访问入口</td><td><code>/studio</code></td><td><code>/studio-vue/</code></td></tr><tr><td>页面实现</td><td>原生 JS ES modules</td><td>Vue SFC + TypeScript</td></tr><tr><td>静态资源</td><td>console-assets</td><td>vue-console-assets</td></tr><tr><td>控制器</td><td>ConsoleController</td><td>VueConsoleController</td></tr><tr><td>后端接口</td><td><code>/designer/*</code></td><td>相同接口</td></tr></tbody></table></div>
 <p>两套页面读取和更新同一份平台配置。草稿、已发布产物和并发序号仍由服务端管理；从不同页面同时编辑也会通过 409 拒绝覆盖。业务 SDK、规则引擎和数据库结构没有因此调整。</p>
 <h2 id="已接通功能">已接通功能</h2>
-<ul><li>场景列表：应用/场景/状态筛选、游标分页、跨页选择、打开、复制、暂停、恢复接收和下线。</li><li>采集编辑：样例文本与文件上传、字段路径提示、结果/依据预览、关联键映射、上下文模式、多数据侧、采样与同步/异步投递、队列满策略和线程池参数。</li><li>规则编辑：ValidationType、RuleMode、ExecutorType 分类，服务端算子目录，字段/断言/聚合/完整性，递归计算、ROOT/CURRENT、集合过滤/投影/展开、平台 Lua 和已部署扩展参数。</li><li>试算发布：默认与附加样例、预期结果、实际/期望值、关联快照和取值轨迹。发布前先保存并使用返回序号重新调用平台试算和发布。</li><li>配置管理：保存、导入/导出设计、历史查看和恢复、已发布规则与采集配置查看/复制/下载、多场景合并导出。</li></ul>
+<ul><li>场景列表：应用/场景/状态筛选、游标分页、跨页选择、打开、复制、暂停、恢复接收、下线和在线保留策略编辑。</li><li>采集编辑：样例文本与文件上传、字段路径提示、结果/依据预览、关联键映射、上下文模式、多数据侧、采样与同步/异步投递、队列满策略和线程池参数。</li><li>规则编辑：ValidationType、RuleMode、ExecutorType 分类，服务端算子目录，字段/断言/聚合/完整性，递归计算、ROOT/CURRENT、集合过滤/投影/展开、平台 Lua 和已部署扩展参数。</li><li>试算发布：默认与附加样例、预期结果、实际/期望值、关联快照和取值轨迹。发布前先保存并使用返回序号重新调用平台试算和发布。</li><li>配置管理：保存、导入/导出设计、历史查看和恢复、已发布规则与采集配置查看/复制/下载、多场景合并导出。</li></ul>
 <p>样例只为编辑提供初始数据，不会自动推断业务判定规则。内置算子来自服务端目录；平台仍是唯一业务规则执行方。复杂规则的高级 JSON 编辑入口保留，用于扩展参数。</p>
 <h2 id="代码目录">代码目录</h2>
 <div class="code-label">text</div><pre tabindex="0"><code>validation-console-vue/

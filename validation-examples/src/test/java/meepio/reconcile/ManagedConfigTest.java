@@ -121,6 +121,20 @@ public class ManagedConfigTest {
     return management.state("admin", s);
   }
 
+  /** 构造场景级生命周期策略请求；空值继承部署默认，0表示不归档。 */
+  private LifecycleSave lifecycle(
+      SceneRow scene, Long success, Long resolved, Long missing, String note) {
+    LifecycleSave r = new LifecycleSave();
+    r.appId = scene.appId;
+    r.sceneId = scene.sceneId;
+    r.expectedRevision = scene.revision;
+    r.successRetentionMs = success;
+    r.resolvedRetentionMs = resolved;
+    r.missingRetentionMs = missing;
+    r.note = note;
+    return r;
+  }
+
   private EvidenceEvent event(Detail d, String side, String match) {
     EvidenceEvent e = new EvidenceEvent();
     e.eventId = UUID.randomUUID().toString();
@@ -254,6 +268,39 @@ public class ManagedConfigTest {
         CollectionOptionsLoader.load(new ByteArrayResource(Json.write(original).getBytes("UTF-8")));
     assertEquals(2, config.bindings.size());
     assertEquals(.1, config.bindings.get(0).sampleRate, 0);
+  }
+
+  /** 场景生命周期策略独立保存，写历史并使用并发序号防止旧页面覆盖。 */
+  @Test
+  public void sceneLifecyclePolicyIsVersionedAndAudited() {
+    Detail d = management.save("admin", save(design(), 0));
+    SceneRow saved =
+        management.saveLifecycle(
+            "admin", lifecycle(d.scene, 0L, 86400000L, null, "按场景差异化保留"));
+    assertEquals(0L, saved.successRetentionMs.longValue());
+    assertEquals(86400000L, saved.resolvedRetentionMs.longValue());
+    assertNull(saved.missingRetentionMs);
+    assertEquals(d.scene.revision + 1, saved.revision);
+    SceneRow current = management.lifecycle("admin", change(d));
+    assertEquals(saved.revision, current.revision);
+    assertEquals(0L, current.successRetentionMs.longValue());
+    History h = new History();
+    h.appId = d.scene.appId;
+    h.sceneId = d.scene.sceneId;
+    HistoryRow history = management.history("admin", h).get(0);
+    assertEquals("LIFECYCLE", history.operation);
+    assertEquals(saved.revision, history.revision);
+    rejected(
+        409,
+        () ->
+            management.saveLifecycle(
+                "admin", lifecycle(d.scene, null, null, null, "使用旧序号提交")));
+    try {
+      management.saveLifecycle("admin", lifecycle(saved, -1L, null, null, "非法保留期"));
+      fail("负数保留期必须拒绝");
+    } catch (IllegalArgumentException expected) {
+      assertEquals("成功类保留期必须为空、0或正毫秒数", expected.getMessage());
+    }
   }
 
   @Test

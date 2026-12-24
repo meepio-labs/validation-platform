@@ -235,6 +235,12 @@ export interface Scene extends SceneKey {
   publishedPlanId?: string;
   /** 最后修改时间，Unix毫秒。 */
   updatedAt: number;
+  /** 成功类在线保留毫秒；空值继承部署配置，0表示本场景不归档。 */
+  successRetentionMs?: number | null;
+  /** 已关闭异常类在线保留毫秒；空值继承部署配置，0表示本场景不归档。 */
+  resolvedRetentionMs?: number | null;
+  /** 已关闭缺边类在线保留毫秒；空值继承部署配置，0表示本场景不归档。 */
+  missingRetentionMs?: number | null;
 }
 export interface Detail {
   /** 当前场景摘要，包含平台状态与并发序号。 */
@@ -265,6 +271,15 @@ export interface Save extends Change {
   owner: string;
   /** 用途或算子参数说明。 */
   description: string;
+}
+/** 场景级生命周期策略；null继承部署配置，0表示对应类别不归档。 */
+export interface LifecycleSave extends Change {
+  /** MATCH/PASS/OBSERVED在线保留毫秒。 */
+  successRetentionMs: number | null;
+  /** 已关闭DIFF/ERROR/UNCOMPARABLE在线保留毫秒。 */
+  resolvedRetentionMs: number | null;
+  /** 已关闭MISSING在线保留毫秒。 */
+  missingRetentionMs: number | null;
 }
 /** 目录由后端返回；前端只解释展示元数据，不执行规则。 */
 export interface Operator {
