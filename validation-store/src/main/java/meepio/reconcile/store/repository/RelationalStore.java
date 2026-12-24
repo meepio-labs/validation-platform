@@ -289,6 +289,13 @@ public final class RelationalStore {
     f.owner = r.owner;
     f.note = r.note;
     f.verifiedCaseId = r.verifiedCaseId;
+    f.createdAt = r.createdAt;
+    f.assignee = r.assignee;
+    f.claimedAt = r.claimedAt;
+    f.dueAt = r.dueAt;
+    f.lastReminderAt = r.lastReminderAt;
+    f.reminderCount = r.reminderCount;
+    f.resolvedAt = r.resolvedAt;
     f.updatedAt = r.updatedAt;
     CaseRecord current = db.mapper(CaseMapper.class).selectById(id);
     ArchivePayload archive = ArchiveReader.read(db, current);
@@ -308,6 +315,13 @@ public final class RelationalStore {
     r.owner = f.owner;
     r.note = f.note;
     r.verifiedCaseId = f.verifiedCaseId;
+    r.createdAt = f.createdAt;
+    r.assignee = f.assignee;
+    r.claimedAt = f.claimedAt;
+    r.dueAt = f.dueAt;
+    r.lastReminderAt = f.lastReminderAt;
+    r.reminderCount = f.reminderCount;
+    r.resolvedAt = f.resolvedAt;
     r.updatedAt = f.updatedAt;
     if (sql.finding(f.caseId) == null) sql.insertFindingRow(r);
     else sql.updateFinding(r);

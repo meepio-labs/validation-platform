@@ -140,6 +140,13 @@ public final class DurableQueue {
     db.tx(
         c -> db.mapper(WorkMapper.class).complete(item.id, item.token, System.currentTimeMillis()));
   }
+
+  /** 在业务事务内完成当前任务；用于问题状态、通知和队列确认原子提交。 */
+  public void complete(Connection c, Item item, long now) {
+    int changed = db.mapper(WorkMapper.class).complete(item.id, item.token, now);
+    if (changed != 1)
+      throw new IllegalStateException("Reminder work lease has been lost");
+  }
   /** 释放租约并设置下一次执行时间；永久失败进入 DEAD 供告警和人工补偿。 */
   public void retry(Item item, long at, String error, boolean permanent) {
     db.tx(
@@ -155,5 +162,12 @@ public final class DurableQueue {
   /** 队列状态计数用于低频运维查询；高吞吐指标应接外部监控。 */
   public long count(String state) {
     return db.tx(c -> db.mapper(WorkMapper.class).count(state));
+  }
+
+  /** 队列状态计数用于低频运维查询；高吞吐指标应接外部监控。 */
+  public long count(String state, QueueClaimOptions options) {
+    java.util.Objects.requireNonNull(options, "options");
+    return db.tx(
+        c -> db.mapper(WorkMapper.class).countBuckets(state, options.bucketFrom, options.bucketTo));
   }
 }

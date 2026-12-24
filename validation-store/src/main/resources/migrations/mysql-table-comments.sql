@@ -300,6 +300,13 @@ ALTER TABLE `validation_finding`
   MODIFY COLUMN `owner` varchar(128) COLLATE utf8mb4_bin DEFAULT NULL COMMENT '最近一次人工处理的认证主体；首次自动创建问题时可为空',
   MODIFY COLUMN `note` mediumtext COLLATE utf8mb4_bin COMMENT '最近一次人工处理说明；标记处理状态时必须填写原因',
   MODIFY COLUMN `verified_case_id` varchar(64) COLLATE utf8mb4_bin DEFAULT NULL COMMENT '用于证明修复的新实例ID；FIXED时要求同应用、场景、业务键、阶段且结果为PASS或MATCH',
+  MODIFY COLUMN `created_at` bigint NOT NULL COMMENT '问题首次创建时间，Unix毫秒；用于处理时长和SLA统计',
+  MODIFY COLUMN `assignee` varchar(128) COLLATE utf8mb4_bin DEFAULT NULL COMMENT '当前待跟进责任人；与最近操作者owner分开保存，取消指派或关闭后可清理',
+  MODIFY COLUMN `claimed_at` bigint DEFAULT NULL COMMENT '责任人认领时间，Unix毫秒；管理员指派但对方未认领时为空',
+  MODIFY COLUMN `due_at` bigint DEFAULT NULL COMMENT '当前处理期限，Unix毫秒；到达后由持久队列触发催办，为空表示不自动催办',
+  MODIFY COLUMN `last_reminder_at` bigint DEFAULT NULL COMMENT '最近一次催办时间，Unix毫秒；用于展示响应效率和避免重复通知',
+  MODIFY COLUMN `reminder_count` int NOT NULL COMMENT '已发送催办次数；超过部署配置上限后停止自动催办',
+  MODIFY COLUMN `resolved_at` bigint DEFAULT NULL COMMENT '人工关闭时间，Unix毫秒；OPEN状态或自动重开时为空',
   MODIFY COLUMN `updated_at` bigint NOT NULL COMMENT '最近状态或处理时间，Unix毫秒',
   COMMENT='异常处理主表；一个曾产生异常的实例当前问题状态；计算结果与人工处理状态分列，供定位、处理和复验。';
 
@@ -307,7 +314,7 @@ ALTER TABLE `validation_finding`
 ALTER TABLE `validation_finding_history`
   MODIFY COLUMN `case_id` varchar(64) COLLATE utf8mb4_bin NOT NULL COMMENT '对账实例键；由应用、场景、方案、批次、阶段、业务关联键生成，关联validation_case',
   MODIFY COLUMN `history_order` int NOT NULL COMMENT '同一异常实例内历史顺序，从0开始；与case_id组成主键',
-  MODIFY COLUMN `action` varchar(32) COLLATE utf8mb4_bin NOT NULL COMMENT '历史动作：STATUS自动认定，HANDLE人工处理，REOPEN异常变化后重新打开',
+  MODIFY COLUMN `action` varchar(32) COLLATE utf8mb4_bin NOT NULL COMMENT '历史动作：STATUS自动认定，HANDLE人工处理，ASSIGN管理员指派，CLAIM责任人认领，UNASSIGN取消指派，REMIND催办，REOPEN异常变化后重新打开',
   MODIFY COLUMN `status` varchar(32) COLLATE utf8mb4_bin NOT NULL COMMENT '写入该条历史时的实例计算状态；与人工处理状态分开记录',
   MODIFY COLUMN `resolution` varchar(16) COLLATE utf8mb4_bin NOT NULL COMMENT '写入该条历史时的处理状态：OPEN、EXPECTED、FIXED或IGNORED',
   MODIFY COLUMN `operator` varchar(128) COLLATE utf8mb4_bin DEFAULT NULL COMMENT '该条记录保存的最近处理人；纯自动状态变化可能为空，不一定是本次执行者',

@@ -67,6 +67,6 @@ export interface Detail {
  /** 继续查询事件的游标。 */ afterEventId:string|null;
 }
 /** 中文展示与协议值分开维护，新增类型仍以后端目录为准。 */
-export const eventLabels:Record<string,string>={DIFF:"结果差异",ERROR:"执行错误",UNCOMPARABLE:"无法比对",MISSING:"超时缺数据或报告",RECOVERED:"同实例恢复通过",HANDLED:"人工处理结论变更"};
+export const eventLabels:Record<string,string>={DIFF:"结果差异",ERROR:"执行错误",UNCOMPARABLE:"无法比对",MISSING:"超时缺数据或报告",RECOVERED:"同实例恢复通过",HANDLED:"人工处理结论变更",REMINDER:"处理期限催办"};
 /** 投递状态不代表人工处理状态。 */
 export const stateLabels:Record<string,string>={PENDING:"等待发送 / 重试 / 已领取",DONE:"渠道已接收",DEAD:"重试耗尽，待补投"};

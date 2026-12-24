@@ -208,6 +208,20 @@ public final class StorageRows {
     public String note;
     /** 证明修复的新实例。 */
     public String verifiedCaseId;
+    /** 问题首次创建时间，Unix毫秒。 */
+    public long createdAt;
+    /** 当前责任人；与最近操作者owner分开保存。 */
+    public String assignee;
+    /** 责任人认领时间，Unix毫秒。 */
+    public Long claimedAt;
+    /** 当前处理期限，Unix毫秒。 */
+    public Long dueAt;
+    /** 最近一次催办时间，Unix毫秒。 */
+    public Long lastReminderAt;
+    /** 已发送催办次数。 */
+    public int reminderCount;
+    /** 人工关闭时间，Unix毫秒；重新打开时清零。 */
+    public Long resolvedAt;
     /** 最近状态或处理时间，Unix毫秒。 */
     public long updatedAt;
   }

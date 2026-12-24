@@ -16,6 +16,14 @@ export const resolutionLabels: Record<string, string> = {
   FIXED: "已修复",
   IGNORED: "已忽略",
 };
+/** 问题流转动作的中文名称，与后端协议一一对应。 */
+export const handlingActionLabels: Record<string, string> = {
+  HANDLE: "处理结论",
+  ASSIGN: "指派责任人",
+  CLAIM: "认领问题",
+  UNASSIGN: "取消指派",
+  REMIND: "安排催办",
+};
 /** 规则状态不等于最终实例状态。 */
 export const checkLabels: Record<string, string> = {
   PASS: "通过",

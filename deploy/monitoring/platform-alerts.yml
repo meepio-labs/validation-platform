@@ -23,6 +23,11 @@ groups:
         expr: increase(reconcile_platform_work_total{job="reconcile-platform",monitoring_transport=~"PULL|^$",event=~"DISPATCH_DEAD|DEADLINE_DEAD|MQ_SEND_DEAD|NOTIFICATION_DEAD"}[10m]) > 0
         labels: {severity: critical}
         annotations: {summary: '平台内部任务进入死信，请在失败任务与补投页面定位并修复'}
+      - alert: ReconcileDurableQueueDead
+        expr: reconcile_platform_queue{job="reconcile-platform",monitoring_transport=~"PULL|^$",state="DEAD"} > 0
+        for: 2m
+        labels: {severity: critical}
+        annotations: {summary: '平台持久队列存在死信，请在失败任务与补投页面定位'}
       - alert: ReconcileTenantOverload
         expr: sum by (job, instance, tenant) (increase(reconcile_platform_tenant_rejections_total{job="reconcile-platform",monitoring_transport=~"PULL|^$"}[5m])) > 20
         for: 2m
@@ -33,6 +38,11 @@ groups:
         for: 5m
         labels: {severity: warning}
         annotations: {summary: '结果查询 P95 超过两秒，且五分钟样本不少于二十次'}
+      - alert: ReconcileFindingReminderRetry
+        expr: sum by (job, instance) (increase(reconcile_platform_work_total{job="reconcile-platform",monitoring_transport=~"PULL|^$",event=~"REMINDER_RETRY|REMINDER_DEAD"}[5m])) > 0
+        for: 2m
+        labels: {severity: warning}
+        annotations: {summary: '问题催办任务出现重试或死信，请检查处理链路与通知配置'}
 
   - name: reconcile-platform-business
     rules:

@@ -29,6 +29,105 @@ public class ValidationServerProperties {
   public void setWorkRetry(WorkRetry value) {
     this.workRetry = java.util.Objects.requireNonNull(value);
   }
+
+  /** 异常处理闭环策略；默认关闭后台催办线程，只保留接口能力。 */
+  private FindingWorkflow findingWorkflow = new FindingWorkflow();
+
+  /** Spring 属性绑定入口，前缀 validation.server.finding-workflow。 */
+  public FindingWorkflow getFindingWorkflow() {
+    return findingWorkflow;
+  }
+
+  /** 替换异常处理闭环策略。 */
+  public void setFindingWorkflow(FindingWorkflow value) {
+    this.findingWorkflow = java.util.Objects.requireNonNull(value);
+  }
+
+  /** 可绑定的异常催办策略；数值在启动时校验，运行期不热切换。 */
+  public static class FindingWorkflow {
+    /** 是否启动异常催办后台线程；关闭时到期任务仍在持久队列中等待。 */
+    private boolean enabled = false;
+    /** 后台轮询间隔，单位毫秒。 */
+    private long pollMs = 1000L;
+    /** 单轮最多领取的催办任务数，避免单租户长期占用线程。 */
+    private int batchSize = 100;
+    /** 催办任务租约时长，单位毫秒；超时后由其他实例重新领取。 */
+    private long leaseMs = 60000L;
+    /** 两次自动催办的最小间隔，单位毫秒。 */
+    private long reminderIntervalMs = 3600000L;
+    /** 单个异常最多自动催办次数；手动催办不受该值限制。 */
+    private int maxReminders = 3;
+
+    /** 读取催办线程开关。 */
+    public boolean getEnabled() {
+      return enabled;
+    }
+
+    /** 配置催办线程开关。 */
+    public void setEnabled(boolean value) {
+      this.enabled = value;
+    }
+
+    /** 读取轮询间隔。 */
+    public long getPollMs() {
+      return pollMs;
+    }
+
+    /** 配置轮询间隔，必须为正数。 */
+    public void setPollMs(long value) {
+      this.pollMs = value;
+    }
+
+    /** 读取单轮任务数。 */
+    public int getBatchSize() {
+      return batchSize;
+    }
+
+    /** 配置单轮任务数。 */
+    public void setBatchSize(int value) {
+      this.batchSize = value;
+    }
+
+    /** 读取任务租约时长。 */
+    public long getLeaseMs() {
+      return leaseMs;
+    }
+
+    /** 配置任务租约时长。 */
+    public void setLeaseMs(long value) {
+      this.leaseMs = value;
+    }
+
+    /** 读取自动催办间隔。 */
+    public long getReminderIntervalMs() {
+      return reminderIntervalMs;
+    }
+
+    /** 配置自动催办间隔。 */
+    public void setReminderIntervalMs(long value) {
+      this.reminderIntervalMs = value;
+    }
+
+    /** 读取最大自动催办次数。 */
+    public int getMaxReminders() {
+      return maxReminders;
+    }
+
+    /** 配置最大自动催办次数。 */
+    public void setMaxReminders(int value) {
+      this.maxReminders = value;
+    }
+
+    /** 启动时校验并冻结策略，非法配置直接失败。 */
+    public FindingWorkflow validated() {
+      if (pollMs < 100 || batchSize < 1 || batchSize > 1000 || leaseMs < 1000
+          || reminderIntervalMs < 60000 || maxReminders < 1 || maxReminders > 100) {
+        throw new IllegalArgumentException("Invalid finding workflow configuration");
+      }
+      return this;
+    }
+  }
+
   /** 可绑定部署参数，实际 Worker 只持有校验后的不可变策略。 */
   public static class WorkRetry {
     /** 一轮自动执行次数，含首次。 */

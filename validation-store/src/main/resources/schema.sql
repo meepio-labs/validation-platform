@@ -174,11 +174,19 @@ CREATE TABLE IF NOT EXISTS validation_finding (
   owner VARCHAR(128),
   note TEXT,
   verified_case_id VARCHAR(64),
+  created_at BIGINT NOT NULL,
+  assignee VARCHAR(128),
+  claimed_at BIGINT,
+  due_at BIGINT,
+  last_reminder_at BIGINT,
+  reminder_count INT NOT NULL,
+  resolved_at BIGINT,
   updated_at BIGINT NOT NULL,
   PRIMARY KEY (case_id)
 );
 
 CREATE INDEX IF NOT EXISTS idx_finding_resolution ON validation_finding (app_id, scene_id, resolution, updated_at);
+CREATE INDEX IF NOT EXISTS idx_finding_due ON validation_finding (resolution, due_at);
 
 CREATE TABLE IF NOT EXISTS validation_finding_history (
   case_id VARCHAR(64) NOT NULL,

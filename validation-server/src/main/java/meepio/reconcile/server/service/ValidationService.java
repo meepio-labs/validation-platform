@@ -34,6 +34,8 @@ public final class ValidationService {
 
   /** 平台待发送调度事件队列；仅 ROCKETMQ 模式使用，沿用 durable_work，无需业务库建表。 */
   public static final String ROCKETMQ_OUTBOUND = "ROCKETMQ_OUTBOUND";
+  /** 问题催办队列名称；队列只保存caseId引用，不保存联系人或业务正文。 */
+  public static final String FINDING_REMINDER = "FINDING_REMINDER";
   /** 本实例固定调度模式，运行期间不热切换。 */
   private final SchedulingMode schedulingMode;
 
@@ -99,6 +101,10 @@ public final class ValidationService {
   private final DurableQueue queue;
   /** 可注入毫秒时钟，测试可控制时间，生产使用系统时钟。 */
   private final LongSupplier clock;
+  /** 两次自动催办的最小间隔，单位毫秒；由部署配置冻结。 */
+  private long reminderIntervalMs = 3600000L;
+  /** 单个问题最多自动催办次数；手动催办单独计数但不绕过上限。 */
+  private int maxReminders = 3;
 
   /** 构造ValidationService，固定所需依赖和运行参数；对账平台状态与事务入口。负责计划发布、证据去重、数据归组、任务生成、结果汇总和差异处理；校验执行不持有实例数据库锁。 */
   public ValidationService(
@@ -117,6 +123,10 @@ public final class ValidationService {
       @org.springframework.beans.factory.annotation.Qualifier("platformDatabase") Database db,
       ValidationServerProperties properties) {
     this(db, System::currentTimeMillis, properties.getSchedulingMode());
+    ValidationServerProperties.FindingWorkflow workflow =
+        properties.getFindingWorkflow().validated();
+    this.reminderIntervalMs = workflow.getReminderIntervalMs();
+    this.maxReminders = workflow.getMaxReminders();
   }
 
   /** 显式指定时钟与调度模式，供普通 Java 装配和集成测试使用。 */
@@ -127,6 +137,14 @@ public final class ValidationService {
     this.store = new RelationalStore(db);
     this.queue = new DurableQueue(db);
     this.clock = clock;
+  }
+
+  /** 手工装配或租户专属服务注入催办策略；空值和非法值直接拒绝。 */
+  public void configureFindingWorkflow(long reminderIntervalMs, int maxReminders) {
+    if (reminderIntervalMs < 60000 || maxReminders < 1 || maxReminders > 100)
+      throw new IllegalArgumentException("Invalid finding workflow configuration");
+    this.reminderIntervalMs = reminderIntervalMs;
+    this.maxReminders = maxReminders;
   }
 
   /** 根据应用、场景、计划生成规范化摘要键，避免字符串拼接碰撞。 */
@@ -688,8 +706,10 @@ public final class ValidationService {
         operationalMetrics.business().event(cv.plan.validationType, Event.FINDING_REOPENED);
         f.history.add("Reopened from " + f.resolution);
         f.resolution = "OPEN";
+        f.resolvedAt = null;
       }
       f.history.add(clock.getAsLong() + " status=" + status + " seq=" + cv.eventSeq);
+      if (f.createdAt == 0) f.createdAt = clock.getAsLong();
       f.status = status;
       f.updatedAt = clock.getAsLong();
       store.saveFinding(f, cv, "STATUS");
@@ -755,13 +775,24 @@ public final class ValidationService {
           if (cv == null) throw new ProtocolException(404, "Unknown case");
           if (!RoleAuthorization.canHandleData(principal, cv.appId))
             throw new ProtocolException(403, "Owner required");
+          String action =
+              (h.action == null || h.action.trim().isEmpty())
+                      && Arrays.asList("OPEN", "EXPECTED", "FIXED", "IGNORED")
+                          .contains(h.resolution)
+                  ? "HANDLE"
+                  : h.action;
           Json.require(
-              Arrays.asList("OPEN", "EXPECTED", "FIXED", "IGNORED").contains(h.resolution)
-                  && h.note != null
-                  && !h.note.trim().isEmpty(),
-              "Resolution and explanation required");
+              Arrays.asList("HANDLE", "ASSIGN", "CLAIM", "UNASSIGN", "REMIND").contains(action),
+              "Unsupported finding action");
           Finding f = store.finding(h.caseId);
           if (f == null) throw new ProtocolException(404, "Unknown finding");
+          if ("HANDLE".equals(action)) {
+            Json.require(
+                Arrays.asList("OPEN", "EXPECTED", "FIXED", "IGNORED").contains(h.resolution)
+                    && h.note != null
+                    && !h.note.trim().isEmpty(),
+                "Resolution and explanation required");
+          }
           if ("FIXED".equals(h.resolution)) {
             CaseView verified = load(c, h.verifiedCaseId, false);
             Json.require(
@@ -774,20 +805,117 @@ public final class ValidationService {
                     && Arrays.asList("PASS", "MATCH").contains(verified.status),
                 "A passing revalidation of this business key is required");
           }
-          boolean resolutionChanged = !Objects.equals(f.resolution, h.resolution);
-          f.history.add(clock.getAsLong() + " " + principal + " " + h.resolution + " " + h.note);
-          if (!Objects.equals(f.resolution, h.resolution))
-            operationalMetrics.business().handled(h.resolution);
-          f.resolution = h.resolution;
+          if (f.createdAt == 0) f.createdAt = clock.getAsLong();
+          long now = clock.getAsLong();
+          boolean resolutionChanged = false;
+          if ("ASSIGN".equals(action)) {
+            Json.require("OPEN".equals(f.resolution), "Only open finding can be assigned");
+            Json.require(
+                h.assignee != null && !h.assignee.trim().isEmpty(), "Assignee is required");
+            Json.require(h.dueAt != null && h.dueAt > now, "Future dueAt is required");
+            f.assignee = h.assignee.trim();
+            f.claimedAt = null;
+            f.dueAt = h.dueAt;
+            f.history.add(now + " " + principal + " ASSIGN " + f.assignee + " " + h.dueAt);
+          } else if ("CLAIM".equals(action)) {
+            Json.require("OPEN".equals(f.resolution), "Only open finding can be claimed");
+            Json.require(h.dueAt != null && h.dueAt > now, "Future dueAt is required");
+            Json.require(
+                f.assignee == null || principal.equals(f.assignee),
+                "Finding has already been assigned to another owner");
+            f.assignee = principal;
+            f.claimedAt = now;
+            f.dueAt = h.dueAt;
+            f.history.add(now + " " + principal + " CLAIM " + h.dueAt);
+          } else if ("UNASSIGN".equals(action)) {
+            Json.require("OPEN".equals(f.resolution), "Only open finding can be unassigned");
+            f.assignee = null;
+            f.claimedAt = null;
+            f.dueAt = null;
+            f.history.add(now + " " + principal + " UNASSIGN");
+          } else if ("REMIND".equals(action)) {
+            Json.require("OPEN".equals(f.resolution), "Only open finding can be reminded");
+            Json.require(f.assignee != null, "Assignee is required before reminder");
+            long triggerAt = h.dueAt == null ? now : h.dueAt;
+            Json.require(triggerAt >= now, "Reminder time cannot be in the past");
+            f.dueAt = triggerAt;
+            f.history.add(now + " " + principal + " REMIND_SCHEDULE " + triggerAt);
+          } else {
+            resolutionChanged = !Objects.equals(f.resolution, h.resolution);
+            f.history.add(now + " " + principal + " " + h.resolution + " " + h.note);
+            if (resolutionChanged) operationalMetrics.business().handled(h.resolution);
+            f.resolution = h.resolution;
+            if ("OPEN".equals(h.resolution)) f.resolvedAt = null;
+            else {
+              f.dueAt = null;
+              f.resolvedAt = now;
+            }
+            f.verifiedCaseId = h.verifiedCaseId;
+            f.note = h.note;
+          }
           f.owner = principal;
-          f.note = h.note;
-          f.verifiedCaseId = h.verifiedCaseId;
-          f.updatedAt = clock.getAsLong();
-          store.saveFinding(f, cv, "HANDLE");
+          f.updatedAt = now;
+          store.saveFinding(f, cv, action);
+          if ("ASSIGN".equals(action) || "CLAIM".equals(action) || "REMIND".equals(action)) {
+            long triggerAt = f.dueAt == null ? now : f.dueAt;
+            queue.enqueueReference(
+                c,
+                FINDING_REMINDER,
+                reminderWorkId(f.caseId, triggerAt),
+                f.caseId,
+                null,
+                triggerAt);
+          }
           if (notifications != null && resolutionChanged)
-            notifications.record(
-                c, cv, "HANDLED", h.resolution, "handling:" + f.history.size(), clock.getAsLong());
+            notifications.record(c, cv, "HANDLED", h.resolution, "handling:" + f.history.size(), now);
           return null;
+        });
+  }
+
+  /** 生成催办工作键；包含触发时间，期限调整后登记新任务，旧任务到期后幂等跳过。 */
+  private static String reminderWorkId(String caseId, long at) {
+    return "finding-reminder:" + caseId + ":" + at;
+  }
+
+  /** 处理一条已领取的催办工作；问题状态、通知和队列确认在同一事务内提交。 */
+  public boolean processFindingReminder(DurableQueue.Item work, long now) {
+    Objects.requireNonNull(work, "work");
+    return db.tx(
+        c -> {
+          Finding f = store.finding(work.caseId);
+          CaseView cv = load(c, work.caseId, true);
+          boolean eligible =
+              f != null
+                  && cv != null
+                  && "OPEN".equals(f.resolution)
+                  && f.assignee != null
+                  && f.dueAt != null
+                  && f.dueAt <= now;
+          if (!eligible) {
+            queue.complete(c, work, now);
+            return false;
+          }
+          f.reminderCount++;
+          f.lastReminderAt = now;
+          f.history.add(
+              now + " REMINDER " + f.assignee + " due=" + f.dueAt + " count=" + f.reminderCount);
+          f.updatedAt = now;
+          store.saveFinding(f, cv, "REMIND");
+          if (notifications != null)
+            notifications.record(
+                c, cv, "REMINDER", f.resolution, "reminder:" + f.reminderCount + ":" + now, now);
+          if (f.reminderCount < maxReminders) {
+            long nextAt = Math.max(now, f.dueAt) + reminderIntervalMs;
+            queue.enqueueReference(
+                c,
+                FINDING_REMINDER,
+                reminderWorkId(f.caseId, nextAt),
+                f.caseId,
+                null,
+                nextAt);
+          }
+          queue.complete(c, work, now);
+          return true;
         });
   }
 

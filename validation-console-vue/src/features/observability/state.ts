@@ -180,11 +180,25 @@ export function createObservabilityState(
   /** 保存处理状态并刷新详情；废弃旧列表/统计，提醒用户重新查询。 */
   async function handle(body: Handling) {
     if (busy.value) return;
-    if (!body.note.trim()) {
-      error.value = "处理说明不能为空";
+    if (body.action === "HANDLE" || !body.action) {
+      if (!body.note?.trim()) {
+        error.value = "处理说明不能为空";
+        return;
+      }
+    }
+    if (body.action === "ASSIGN" && !body.assignee?.trim()) {
+      error.value = "责任人不能为空";
       return;
     }
-    if (body.resolution === "FIXED" && !body.verifiedCaseId?.trim()) {
+    if ((body.action === "ASSIGN" || body.action === "CLAIM") && !body.dueAt) {
+      error.value = "请选择未来的处理期限";
+      return;
+    }
+    if (
+      (body.action === "HANDLE" || !body.action) &&
+      body.resolution === "FIXED" &&
+      !body.verifiedCaseId?.trim()
+    ) {
       error.value = "已修复必须关联一个通过的重验实例";
       return;
     }
@@ -192,7 +206,10 @@ export function createObservabilityState(
     busy.value = true;
     error.value = "";
     try {
-      await api.handle({ ...body, note: body.note.trim() });
+      await api.handle({
+        ...body,
+        ...(body.note ? { note: body.note.trim() } : {}),
+      });
       if (id !== generation) return;
       page.value = null;
       overview.value = null;

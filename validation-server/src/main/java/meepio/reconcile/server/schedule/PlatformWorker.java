@@ -9,6 +9,7 @@ import meepio.reconcile.server.monitoring.PlatformMetrics.WorkEvent;
 import meepio.reconcile.server.service.ValidationService;
 import meepio.reconcile.store.Database;
 import meepio.reconcile.store.queue.DurableQueue;
+import meepio.reconcile.store.queue.QueueClaimOptions;
 import java.util.*;
 import java.util.concurrent.*;
 import java.util.logging.*;
@@ -95,6 +96,14 @@ public final class PlatformWorker implements AutoCloseable {
           now - scheduling.getDoneRetentionMs(),
           scheduling.getCleanupBatchSize(),
           scheduling.claimOptions());
+  }
+
+  /** 低频刷新本实例负责逻辑桶内的队列状态；Prometheus 抓取只读内存 Gauge，不触发 COUNT 查询。 */
+  private void refreshQueueMetrics() {
+    QueueClaimOptions options = scheduling.claimOptions();
+    service
+        .operationalMetrics()
+        .queueStates(queue.count("PENDING", options), queue.count("DEAD", options));
   }
   /** 设置统一有限重试策略；返回自身供普通Spring的Bean方法装配。 */
   public synchronized PlatformWorker retryPolicy(WorkRetryPolicy policy) {
@@ -219,6 +228,11 @@ public final class PlatformWorker implements AutoCloseable {
           scheduling.getCleanupIntervalMs(),
           scheduling.getCleanupIntervalMs(),
           TimeUnit.MILLISECONDS);
+    heartbeat.scheduleWithFixedDelay(
+        () -> safe(this::refreshQueueMetrics),
+        scheduling.getQueueMetricsIntervalMs(),
+        scheduling.getQueueMetricsIntervalMs(),
+        TimeUnit.MILLISECONDS);
     if (service.schedulingMode() == SchedulingMode.ROCKETMQ)
       outbound.scheduleWithFixedDelay(
           () -> safe(() -> drain(() -> publishBatch(System.currentTimeMillis()))),

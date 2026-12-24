@@ -301,6 +301,20 @@ public final class Models {
     public String note;
     /** 证明修复有效的新重验实例，要求同业务键/阶段且结果通过。 */
     public String verifiedCaseId;
+    /** 问题首次自动创建时间，Unix 毫秒；用于计算处理时长和SLA。 */
+    public long createdAt;
+    /** 当前责任人的独立字段；owner表示最近操作者，assignee表示待跟进责任人。 */
+    public String assignee;
+    /** 责任人认领时间，Unix 毫秒；指派但不认领时为空。 */
+    public Long claimedAt;
+    /** 当前处理期限，Unix 毫秒；为空表示未开启自动催办。 */
+    public Long dueAt;
+    /** 最近一次自动或手动催办时间，Unix 毫秒；为空表示尚未催办。 */
+    public Long lastReminderAt;
+    /** 已发送催办次数；用于限制重复提醒并观察响应效率。 */
+    public int reminderCount;
+    /** 人工关闭时间，Unix 毫秒；重新打开时清零。 */
+    public Long resolvedAt;
 
     /** 差异状态和人工处理的追加记录，保留处理轨迹。 */
     public List<String> history = new ArrayList<>();
@@ -343,6 +357,12 @@ public final class Models {
     public String note;
     /** 证明修复有效的新重验实例，要求同业务键/阶段且结果通过。 */
     public String verifiedCaseId;
+    /** 处理动作：HANDLE人工处理、ASSIGN指派、CLAIM认领、UNASSIGN取消指派、REMIND催办；为空时兼容旧resolution处理。 */
+    public String action;
+    /** ASSIGN指定的责任人；CLAIM时忽略并由当前认证主体担任。 */
+    public String assignee;
+    /** 处理期限，Unix 毫秒；ASSIGN/CLAIM时用于登记自动催办，REMIND可指定触发时间。 */
+    public Long dueAt;
   }
 
   /** 带生产者身份和 HMAC 的消息信封，平台先验签再解析业务内容。 */

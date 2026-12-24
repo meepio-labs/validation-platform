@@ -1,0 +1,131 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1057.63875 1117.2099999999998" width="1057.63875" height="1117.2099999999998" style="--bg:#ffffff;--fg:#25334a;--line:#8190a5;--accent:#245bd4;--muted:#4c5d75;background:var(--bg)">
+<style>
+  500;600;700&amp;display=swap');
+  text { font-family: "PingFang SC", "Microsoft YaHei", system-ui, sans-serif; }
+  svg {
+    /* Derived from --bg and --fg (overridable via --line, --accent, etc.) */
+    --_text:          var(--fg);
+    --_text-sec:      var(--muted, color-mix(in srgb, var(--fg) 60%, var(--bg)));
+    --_text-muted:    var(--muted, color-mix(in srgb, var(--fg) 40%, var(--bg)));
+    --_text-faint:    color-mix(in srgb, var(--fg) 25%, var(--bg));
+    --_line:          var(--line, color-mix(in srgb, var(--fg) 50%, var(--bg)));
+    --_arrow:         var(--accent, color-mix(in srgb, var(--fg) 85%, var(--bg)));
+    --_node-fill:     var(--surface, color-mix(in srgb, var(--fg) 3%, var(--bg)));
+    --_node-stroke:   var(--border, color-mix(in srgb, var(--fg) 20%, var(--bg)));
+    --_group-fill:    var(--bg);
+    --_group-hdr:     color-mix(in srgb, var(--fg) 5%, var(--bg));
+    --_inner-stroke:  color-mix(in srgb, var(--fg) 12%, var(--bg));
+    --_key-badge:     color-mix(in srgb, var(--fg) 10%, var(--bg));
+  }
+</style>
+<defs>
+  <marker id="arrowhead" markerWidth="8" markerHeight="5" refX="7" refY="2.5" orient="auto">
+    <polygon points="0 0, 8 2.5, 0 5" fill="var(--_arrow)" stroke="var(--_arrow)" stroke-width="0.75" stroke-linejoin="round" />
+  </marker>
+  <marker id="arrowhead-start" markerWidth="8" markerHeight="5" refX="1" refY="2.5" orient="auto-start-reverse">
+    <polygon points="8 0, 0 2.5, 8 5" fill="var(--_arrow)" stroke="var(--_arrow)" stroke-width="0.75" stroke-linejoin="round" />
+  </marker>
+</defs>
+<polyline class="edge" data-from="A" data-to="B" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="145.57833333333335,88.9 145.57833333333335,106.9 417.3221666666667,106.9 417.3221666666667,124.9" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="H" data-to="B" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="413.0048333333333,88.9 413.0048333333333,106.9 417.3221666666667,106.9 417.3221666666667,124.9" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="B2" data-to="B" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="673.0213333333334,88.9 673.0213333333334,106.9 417.3221666666667,106.9 417.3221666666667,124.9" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="B" data-to="C" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="417.3221666666667,161.8 417.3221666666667,209.8" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="C" data-to="D" data-style="solid" data-arrow-start="false" data-arrow-end="true" data-label="匹配" points="386.57050000000004,363.55833333333334 386.57050000000004,430.31 216.58500000000004,430.31 216.58499999999998,498.61" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="C" data-to="E" data-style="solid" data-arrow-start="false" data-arrow-end="true" data-label="关闭或不匹配" points="448.07383333333337,363.55833333333334 448.07383333333337,430.31 523.655,430.31 523.655,498.61" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="D" data-to="F" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="216.58499999999998,535.51 216.58499999999998,553.51 814.265,553.51 814.265,571.51" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="F" data-to="G" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="814.265,608.41 814.265,656.41" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="G" data-to="I" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="814.265,693.31 814.265,729.31 807.596,729.31 807.596,741.31" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="I" data-to="J" data-style="solid" data-arrow-start="false" data-arrow-end="true" data-label="渠道确认" points="778.3743333333333,778.2099999999999 778.3743333333333,894.5099999999999" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="I" data-to="K" data-style="solid" data-arrow-start="false" data-arrow-end="true" data-label="失败" points="749.1526666666666,741.31 749.1526666666666,729.31 671.14,729.31 671.14,491.21 778.3624166666666,491.21 778.3624166666666,285.41" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="K" data-to="F" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="814.7849166666666,285.41 814.7849166666666,553.51 814.265,553.51 814.265,571.51" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="K" data-to="L" data-style="solid" data-arrow-start="false" data-arrow-end="true" data-label="耗尽" points="851.2074166666666,285.41 851.2074166666666,321.41 907.74375,321.41 907.74375,401.71000000000004" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="L" data-to="M" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="907.74375,438.61 907.74375,498.61" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="M" data-to="F" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="907.74375,535.51 907.74375,553.51 814.265,553.51 814.265,571.51" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="D" data-to="N" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="216.58499999999998,535.51 216.58499999999998,553.51 518.5855,553.51 518.5855,955.4099999999999" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="J" data-to="N" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="778.3743333333333,931.4099999999999 778.3743333333333,943.4099999999999 540.3971666666666,943.4099999999999 540.3971666666666,955.4099999999999" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="N" data-to="O" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="518.5855,992.3099999999998 518.5855,1040.31" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<g class="edge-label" data-from="C" data-to="D" data-label="匹配">
+  <rect x="195.58500000000004" y="437.31" width="41.41" height="30.3" rx="2" ry="2" fill="var(--bg)" stroke="var(--_inner-stroke)" stroke-width="1" />
+  <text x="216.29000000000002" y="452.46" text-anchor="middle" font-size="11" font-weight="400" fill="var(--_text-sec)" dy="3.8499999999999996">匹配</text>
+</g>
+<g class="edge-label" data-from="C" data-to="E" data-label="关闭或不匹配">
+  <rect x="479.155" y="437.31" width="88.93" height="30.3" rx="2" ry="2" fill="var(--bg)" stroke="var(--_inner-stroke)" stroke-width="1" />
+  <text x="523.62" y="452.46" text-anchor="middle" font-size="11" font-weight="400" fill="var(--_text-sec)" dy="3.8499999999999996">关闭或不匹配</text>
+</g>
+<g class="edge-label" data-from="I" data-to="J" data-label="渠道确认">
+  <rect x="745.3743333333333" y="821.2099999999999" width="65.17" height="30.3" rx="2" ry="2" fill="var(--bg)" stroke="var(--_inner-stroke)" stroke-width="1" />
+  <text x="777.9593333333333" y="836.3599999999999" text-anchor="middle" font-size="11" font-weight="400" fill="var(--_text-sec)" dy="3.8499999999999996">渠道确认</text>
+</g>
+<g class="edge-label" data-from="I" data-to="K" data-label="失败">
+  <rect x="650.14" y="498.21000000000004" width="41.41" height="30.3" rx="2" ry="2" fill="var(--bg)" stroke="var(--_inner-stroke)" stroke-width="1" />
+  <text x="670.845" y="513.36" text-anchor="middle" font-size="11" font-weight="400" fill="var(--_text-sec)" dy="3.8499999999999996">失败</text>
+</g>
+<g class="edge-label" data-from="K" data-to="L" data-label="耗尽">
+  <rect x="886.74375" y="328.41" width="41.41" height="30.3" rx="2" ry="2" fill="var(--bg)" stroke="var(--_inner-stroke)" stroke-width="1" />
+  <text x="907.44875" y="343.56" text-anchor="middle" font-size="11" font-weight="400" fill="var(--_text-sec)" dy="3.8499999999999996">耗尽</text>
+</g>
+<g class="node" data-id="A" data-label="平台规则报告或到期检查" data-shape="rectangle">
+  <rect x="43.09333333333336" y="52" width="204.96999999999997" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="145.57833333333335" y="70.45" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">平台规则报告或到期检查</text>
+</g>
+<g class="node" data-id="B" data-label="锁定实例并更新结果" data-shape="rectangle">
+  <rect x="329.6571666666667" y="124.9" width="175.32999999999998" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="417.3221666666667" y="143.35000000000002" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">锁定实例并更新结果</text>
+</g>
+<g class="node" data-id="H" data-label="页面登记处理结论 / 指派 / 认领 / 催办" data-shape="rectangle">
+  <rect x="276.06333333333333" y="52" width="273.883" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="413.0048333333333" y="70.45" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">页面登记处理结论 / 指派 / 认领 / 催办</text>
+</g>
+<g class="node" data-id="B2" data-label="催办线程到达处理期限" data-shape="rectangle">
+  <rect x="577.9463333333333" y="52" width="190.14999999999998" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="673.0213333333334" y="70.45" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">催办线程到达处理期限</text>
+</g>
+<g class="node" data-id="C" data-label="场景订阅匹配事件" data-shape="diamond">
+  <polygon points="417.3221666666667,209.8 509.5771666666667,302.055 417.3221666666667,394.31 325.0671666666667,302.055" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="417.3221666666667" y="302.055" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">场景订阅匹配事件</text>
+</g>
+<g class="node" data-id="D" data-label="同一事务：事件索引、合并批次、持久通知任务" data-shape="rectangle">
+  <rect x="40" y="498.61" width="353.16999999999996" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="216.58499999999998" y="517.0600000000001" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">同一事务：事件索引、合并批次、持久通知任务</text>
+</g>
+<g class="node" data-id="E" data-label="仅提交原结果或处理记录" data-shape="rectangle">
+  <rect x="421.17" y="498.61" width="204.96999999999997" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="523.655" y="517.0600000000001" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">仅提交原结果或处理记录</text>
+</g>
+<g class="node" data-id="F" data-label="独立租户通知线程按到期索引领取" data-shape="rectangle">
+  <rect x="682.14" y="571.51" width="264.25" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="814.265" y="589.96" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">独立租户通知线程按到期索引领取</text>
+</g>
+<g class="node" data-id="G" data-label="封存批次，冻结事件数与样例" data-shape="rectangle">
+  <rect x="696.96" y="656.41" width="234.60999999999999" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="814.265" y="674.86" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">封存批次，冻结事件数与样例</text>
+</g>
+<g class="node" data-id="I" data-label="事务外调用部署渠道" data-shape="rectangle">
+  <rect x="690.7093333333333" y="741.31" width="175.32999999999998" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="778.3743333333333" y="759.76" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">事务外调用部署渠道</text>
+</g>
+<g class="node" data-id="J" data-label="同一事务：任务DONE和确认时间" data-shape="rectangle">
+  <rect x="650.6953333333333" y="894.5099999999999" width="255.35799999999995" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="778.3743333333333" y="912.9599999999999" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">同一事务：任务DONE和确认时间</text>
+</g>
+<g class="node" data-id="K" data-label="有限重试和退避" data-shape="rectangle">
+  <rect x="741.9399166666666" y="248.51000000000002" width="145.69" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="814.7849166666666" y="266.96000000000004" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">有限重试和退避</text>
+</g>
+<g class="node" data-id="L" data-label="DEAD及监控事件" data-shape="rectangle">
+  <rect x="831.93475" y="401.71000000000004" width="151.618" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="907.74375" y="420.16" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">DEAD及监控事件</text>
+</g>
+<g class="node" data-id="M" data-label="管理员修复渠道后审计补投" data-shape="rectangle">
+  <rect x="797.84875" y="498.61" width="219.78999999999996" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="907.74375" y="517.0600000000001" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">管理员修复渠道后审计补投</text>
+</g>
+<g class="node" data-id="N" data-label="通知查询页面" data-shape="rectangle">
+  <rect x="453.1505" y="955.4099999999999" width="130.87" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="518.5855" y="973.8599999999999" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">通知查询页面</text>
+</g>
+<g class="node" data-id="O" data-label="复制实例ID到对账结果查明细、登记处理" data-shape="rectangle">
+  <rect x="365.71250000000003" y="1040.31" width="305.746" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="518.5855" y="1058.76" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">复制实例ID到对账结果查明细、登记处理</text>
+</g>
+</svg>

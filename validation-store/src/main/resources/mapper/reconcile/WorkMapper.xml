@@ -45,4 +45,5 @@
     AND state='DONE' AND completed_at&gt;0 AND completed_at&lt;#{before}
  </delete>
  <select id="count" resultType="long">SELECT COUNT(*) FROM durable_work WHERE state=#{state}</select>
+ <select id="countBuckets" resultType="long">SELECT COUNT(*) FROM durable_work WHERE state=#{state} AND work_bucket BETWEEN #{from} AND #{to}</select>
 </mapper>

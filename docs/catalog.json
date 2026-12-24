@@ -612,6 +612,13 @@
           "title": "Apache SkyWalking",
           "summary": "模块依赖、配置、示例及生命周期。",
           "keywords": "validation-monitoring-skywalking"
+        },
+        {
+          "path": "validation-monitoring-sdk/README.md",
+          "slug": "monitoring-sdk",
+          "title": "SDK 指标导出",
+          "summary": "业务应用内 SDK 投递与文件缓冲指标的 Micrometer 绑定。",
+          "keywords": "validation-monitoring-sdk SDK指标 Micrometer"
         }
       ]
     },
