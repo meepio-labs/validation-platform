@@ -30,14 +30,14 @@ export const searchIndex = [
   },
   {
     "title": "工作台操作",
-    "summary": "上传样例、配置采集和关联、编排规则、试算与发布。",
+    "summary": "上传样例、配置采集和关联、编排规则、试算、提交审批或发布。",
     "group": "配置场景与规则",
     "href": "workbench.html",
     "terms": "ValidationType RuleMode ExecutorType 使用入口 四步交互 场景与执行方式 样例与采集配置 比对规则编排 试算与发布 模块与接口 已知边界 采集隔离配置"
   },
   {
     "title": "管理与发布配置",
-    "summary": "保存、复制、查看历史、按生产者下载、暂停及下线。",
+    "summary": "保存、复制、发布审批、按生产者下载、暂停及下线。",
     "group": "配置场景与规则",
     "href": "configuration.html",
     "terms": "reconcile.json 使用流程 草稿与发布隔离 多场景配置下载 平台生命周期 存储结构 管理接口 代码入口与数据库升级"
@@ -211,11 +211,11 @@ export const searchIndex = [
     "terms": " 一、目标与实施顺序 二、数据、指标和通知链路 三、运行监控 四、幂等处理与消息可靠性 现有幂等边界 后续可靠消息验收 五、隔离和结果查询 六、问题通知与处理 七、验证边界"
   },
   {
-    "title": "身份认证与角色权限",
-    "summary": "静态令牌、SSO网关、自定义认证、RBAC与审批边界。",
+    "title": "身份认证、审批与权限",
+    "summary": "静态令牌、SSO网关、RBAC、内置发布审批流与外部审批模式。",
     "group": "部署与运维",
     "href": "identity-approval.html",
-    "terms": "认证 RBAC SSO ADMIN TENANT_ADMIN OPERATOR VIEWER APPLICATION 现在已经具备什么 角色权限矩阵 认证模式 静态令牌模式 SSO 网关可信头模式 自定义认证提供者 请求处理顺序 与应用上报身份的关系 审批仍是边界内能力 后续接入位置 已落地的入口角色隔离 接入位置 后续发布流程 实现边界"
+    "terms": "认证 RBAC SSO 审批 BUILTIN EXTERNAL 现在已经具备什么 角色权限矩阵 认证模式 静态令牌模式 SSO 网关可信头模式 自定义认证提供者 请求处理顺序 与应用上报身份的关系 发布审批 审批模式 内置审批流程 防绕过规则 HTTP接口 存储 对接公司审批流"
   },
   {
     "title": "失败任务与补投",
@@ -278,14 +278,14 @@ export const searchIndex = [
     "summary": "各表的用途、写入时机、事务与数据流。",
     "group": "架构与开发",
     "href": "storage.html",
-    "terms": " 一、整体架构 从配置到结果 34张表如何分类 二、每张表的作用 配置管理：页面保存的内容 已发布运行方案：真正执行的规则 采集与实例：实际执行的数据 调度与校验：谁来算、算出了什么 异常处理：哪些问题还需要处理 历史认定：当时为什么这样判定 统计聚合：看板读小时表，不扫全量事实表 可选远程执行：默认链路不写的4张表 三、配置保存与发布流程 四、采集、比对与超时流程 双侧如何关联 数据齐全后由平台执行 缺边和执行超时分别处理 五、结果、处理和历史之间的关系 三层状态分开理解 关系图：如何还原一次对账 六、限额限次一次请求写哪些表 七、查询、展示和容量边界 页面及接口读取哪里 存储与扩展约束 八、SQL注释与实现定位 业务通知存储补充 数据生命周期与补偿"
+    "terms": " 一、整体架构 从配置到结果 35张表如何分类 二、每张表的作用 配置管理：页面保存的内容 已发布运行方案：真正执行的规则 采集与实例：实际执行的数据 调度与校验：谁来算、算出了什么 异常处理：哪些问题还需要处理 历史认定：当时为什么这样判定 统计聚合：看板读小时表，不扫全量事实表 可选远程执行：默认链路不写的4张表 三、配置保存与发布流程 四、采集、比对与超时流程 双侧如何关联 数据齐全后由平台执行 缺边和执行超时分别处理 五、结果、处理和历史之间的关系 三层状态分开理解 关系图：如何还原一次对账 六、限额限次一次请求写哪些表 七、查询、展示和容量边界 页面及接口读取哪里 存储与扩展约束 八、SQL注释与实现定位 业务通知存储补充 数据生命周期与补偿"
   },
   {
     "title": "数据库字段字典",
     "summary": "表和字段的语义、键与查询说明。",
     "group": "架构与开发",
     "href": "schema.html",
-    "terms": "MyBatis SQL managed_scene（场景管理主表） managed_design（配置设计快照表） managed_capture（采集点配置表） managed_rule（设计规则配置表） managed_executor（设计执行器配置表） managed_history（场景操作历史表） scene_plan（已发布对账方案表） scene_plan_source（方案数据侧定义表） validation_rule（已发布规则定义表） scene_plan_rule（方案规则关联表） validation_executor（已发布执行器配置表） validation_case（对账实例主表） validation_evidence（采集结果证据表） evidence_inbox（上报事件去重表） durable_work（持久调度队列表） validation_task（规则执行任务表） validation_check_result（逐规则校验结果表） validation_finding（异常处理主表） validation_finding_history（异常处理历史表） validation_outcome（对账认定流水表） validation_outcome_evidence（认定证据关联表） validation_outcome_task（认定任务快照表） sdk_execution（可选远程执行任务表） sdk_execution_rule（可选远程任务规则表） sdk_execution_evidence（可选远程任务证据表） sdk_check_result（可选远程校验报告表） work_operation（平台任务人工补投审计表） notification_subscription（场景通知订阅配置） notification_delivery（冻结的窗口通知批次） notification_event（通知源事件幂等索引） stat_job_state（统计任务水位与租约表） stat_case_hour（实例小时聚合表） stat_check_hour（异常规则小时聚合表） stat_coverage_hour（采集覆盖小时聚合表）"
+    "terms": "MyBatis SQL managed_scene（场景管理主表） managed_design（配置设计快照表） managed_capture（采集点配置表） managed_rule（设计规则配置表） managed_executor（设计执行器配置表） managed_history（场景操作历史表） publish_approval（发布审批单表） scene_plan（已发布对账方案表） scene_plan_source（方案数据侧定义表） validation_rule（已发布规则定义表） scene_plan_rule（方案规则关联表） validation_executor（已发布执行器配置表） validation_case（对账实例主表） validation_evidence（采集结果证据表） evidence_inbox（上报事件去重表） durable_work（持久调度队列表） validation_task（规则执行任务表） validation_check_result（逐规则校验结果表） validation_finding（异常处理主表） validation_finding_history（异常处理历史表） validation_outcome（对账认定流水表） validation_outcome_evidence（认定证据关联表） validation_outcome_task（认定任务快照表） sdk_execution（可选远程执行任务表） sdk_execution_rule（可选远程任务规则表） sdk_execution_evidence（可选远程任务证据表） sdk_check_result（可选远程校验报告表） work_operation（平台任务人工补投审计表） notification_subscription（场景通知订阅配置） notification_delivery（冻结的窗口通知批次） notification_event（通知源事件幂等索引） stat_job_state（统计任务水位与租约表） stat_case_hour（实例小时聚合表） stat_check_hour（异常规则小时聚合表） stat_coverage_hour（采集覆盖小时聚合表）"
   },
   {
     "title": "算子扩展",
@@ -296,7 +296,7 @@ export const searchIndex = [
   },
   {
     "title": "Vue 开发",
-    "summary": "Vue 3 + TypeScript 模块、构建与资源发布。",
+    "summary": "Vue 3 + TypeScript 模块、审批页面、构建与资源发布。",
     "group": "架构与开发",
     "href": "vue-development.html",
     "terms": " 入口与职责 已接通功能 代码目录 开发运行 构建和部署 编辑保护 验证范围"

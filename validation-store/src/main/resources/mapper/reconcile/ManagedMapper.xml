@@ -18,4 +18,14 @@
   <select id="executors" resultType="meepio.reconcile.store.entity.ManagedRows$ExecutorRow">SELECT * FROM managed_executor WHERE design_key=#{key} ORDER BY map_key</select>
   <select id="history" resultType="meepio.reconcile.store.entity.ManagedRows$HistoryRow">SELECT * FROM managed_history WHERE scene_key=#{key} AND revision &lt; #{before} ORDER BY revision DESC LIMIT #{limit}</select>
   <select id="historyEntry" resultType="meepio.reconcile.store.entity.ManagedRows$HistoryRow">SELECT * FROM managed_history WHERE scene_key=#{key} AND revision=#{revision}</select>
+  <insert id="insertApproval">INSERT INTO publish_approval (approval_key,scene_key,app_id,scene_id,plan_id,expected_revision,content_digest,design_key,preview_json,status,applicant,approver,application_note,decision_note,external_ticket_id,created_at,decided_at,published_at) VALUES (#{approvalKey},#{sceneKey},#{appId},#{sceneId},#{planId},#{expectedRevision},#{contentDigest},#{designKey},#{previewJson},#{status},#{applicant},#{approver},#{applicationNote},#{decisionNote},#{externalTicketId},#{createdAt},#{decidedAt},#{publishedAt})</insert>
+  <select id="lockApproval" resultType="meepio.reconcile.store.entity.ManagedRows$ApprovalRow">SELECT * FROM publish_approval WHERE approval_key=#{key} FOR UPDATE</select>
+  <select id="approval" resultType="meepio.reconcile.store.entity.ManagedRows$ApprovalRow">SELECT * FROM publish_approval WHERE approval_key=#{key}</select>
+  <select id="listApprovals" resultType="meepio.reconcile.store.entity.ManagedRows$ApprovalRow">SELECT * FROM publish_approval WHERE 1=1<if test="after != null and after != ''"> AND approval_key &gt; #{after}</if>
+    <if test="appId != null and appId != ''"> AND app_id=#{appId}</if>
+    <if test="sceneId != null and sceneId != ''"> AND scene_id=#{sceneId}</if>
+    <if test="status != null and status != ''"> AND status=#{status}</if> ORDER BY approval_key LIMIT #{limit}</select>
+  <select id="pendingApproval" resultType="meepio.reconcile.store.entity.ManagedRows$ApprovalRow">SELECT * FROM publish_approval WHERE scene_key=#{sceneKey} AND status='PENDING' ORDER BY created_at DESC LIMIT 1</select>
+  <update id="updateApproval">UPDATE publish_approval SET status=#{status},approver=#{approver},decision_note=#{decisionNote},decided_at=#{decidedAt},published_at=#{publishedAt} WHERE approval_key=#{approvalKey} AND status='PENDING'</update>
+  <update id="markApprovalPublished">UPDATE publish_approval SET published_at=#{publishedAt} WHERE approval_key=#{key} AND status='APPROVED' AND published_at=0</update>
 </mapper>

@@ -100,9 +100,9 @@
   <rect x="270.2185" y="40" width="177.55299999999997" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
   <text x="358.995" y="58.45" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">原工作台 / Vue工作台</text>
 </g>
-<g class="node" data-id="CFG" data-label="6张 managed 配置管理表" data-shape="rectangle">
+<g class="node" data-id="CFG" data-label="7张 managed 配置管理表" data-shape="rectangle">
   <rect x="165.219" y="193.2" width="196.078" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
-  <text x="263.258" y="211.64999999999998" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">6张 managed 配置管理表</text>
+  <text x="263.258" y="211.64999999999998" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">7张 managed 配置管理表</text>
 </g>
 <g class="node" data-id="PREVIEW" data-label="平台规则引擎" data-shape="rectangle">
   <rect x="389.29699999999997" y="193.2" width="130.87" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />

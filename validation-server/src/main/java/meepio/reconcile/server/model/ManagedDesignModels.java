@@ -116,4 +116,35 @@ public final class ManagedDesignModels {
     /** 提示业务方仍需将文件加载到SDK。 */
     public String message = "下载不代表SDK已应用；请更新业务侧本地配置。";
   }
+  /** 发布审批单查询条件；全部条件均可为空，支持运营侧快速过滤。 */
+  public static class ApprovalQuery {
+    /** 可选应用精确筛选。 */
+    public String appId;
+    /** 可选场景精确筛选。 */
+    public String sceneId;
+    /** 可选审批状态筛选。 */
+    public String status;
+    /** 上页返回的审批单游标，首页留空。 */
+    public String after;
+    /** 每页数量，1至100。 */
+    public int limit = 20;
+  }
+  /** 审批单分页结果。 */
+  public static class ApprovalPage {
+    /** 当前页审批单。 */
+    public List<meepio.reconcile.store.entity.ManagedRows.ApprovalRow> items;
+    /** 后续页游标，无下一页为空。 */
+    public String next;
+  }
+  /** 提交发布审批申请；审批对象是提交时的冻结草稿。 */
+  public static class ApprovalSubmit extends Change {}
+  /** 审批决策或撤销请求。 */
+  public static class ApprovalDecision {
+    /** 平端生成的审批单摘要键。 */
+    public String approvalKey;
+    /** APPROVE批准、REJECT拒绝、CANCEL申请人撤销。 */
+    public String action;
+    /** 审批结论或撤销原因。 */
+    public String note = "";
+  }
 }

@@ -40,14 +40,14 @@
           "path": "docs/规则工作台.md",
           "slug": "workbench",
           "title": "工作台操作",
-          "summary": "上传样例、配置采集和关联、编排规则、试算与发布。",
+          "summary": "上传样例、配置采集和关联、编排规则、试算、提交审批或发布。",
           "keywords": "ValidationType RuleMode ExecutorType"
         },
         {
           "path": "docs/配置统一管理.md",
           "slug": "configuration",
           "title": "管理与发布配置",
-          "summary": "保存、复制、查看历史、按生产者下载、暂停及下线。",
+          "summary": "保存、复制、发布审批、按生产者下载、暂停及下线。",
           "keywords": "reconcile.json"
         },
         {
@@ -236,9 +236,9 @@
         {
           "path": "docs/身份与审批体系接入TODO.md",
           "slug": "identity-approval",
-          "title": "身份认证与角色权限",
-          "summary": "静态令牌、SSO网关、自定义认证、RBAC与审批边界。",
-          "keywords": "认证 RBAC SSO ADMIN TENANT_ADMIN OPERATOR VIEWER APPLICATION"
+          "title": "身份认证、审批与权限",
+          "summary": "静态令牌、SSO网关、RBAC、内置发布审批流与外部审批模式。",
+          "keywords": "认证 RBAC SSO 审批 BUILTIN EXTERNAL"
         },
         {
           "path": "docs/失败任务与补投.md",
@@ -326,7 +326,7 @@
           "path": "docs/Vue工作台.md",
           "slug": "vue-development",
           "title": "Vue 开发",
-          "summary": "Vue 3 + TypeScript 模块、构建与资源发布。",
+          "summary": "Vue 3 + TypeScript 模块、审批页面、构建与资源发布。",
           "keywords": ""
         },
         {

@@ -11,7 +11,7 @@ import fixture from './fixtures/quick-pair.json';
 const catalog = {
   operators: [{ name:'EQUAL', displayName:'相等', category:'COMPARISON', parameters:[], description:'比较值' }],
   validationTypes:['PAIR_COMPARE','SINGLE_VALIDATE'], ruleModes:['FIELD_COMPARE'],
-  availableExecutorTypes:['BUILTIN'], executorTypes:['BUILTIN'], extensions:[], remoteRefs:[],
+  availableExecutorTypes:['BUILTIN'], executorTypes:['BUILTIN'], extensions:[], remoteRefs:[], approvalMode:"AUTO"
 } as Catalog;
 function setup() {
   const f=createQuickSetup();

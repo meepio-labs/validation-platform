@@ -5,6 +5,9 @@ import com.fasterxml.jackson.databind.node.*;
 import meepio.reconcile.api.exception.ProtocolException;
 import meepio.reconcile.api.support.Json;
 import meepio.reconcile.designer.model.DesignModels.*;
+import meepio.reconcile.server.approval.PublishApproval;
+import meepio.reconcile.server.approval.PublishApprovalService;
+import meepio.reconcile.server.config.ValidationServerProperties;
 import meepio.reconcile.server.model.ManagedDesignModels.*;
 import meepio.reconcile.store.Database;
 import meepio.reconcile.store.entity.ManagedRows.*;
@@ -13,6 +16,7 @@ import meepio.reconcile.store.repository.RelationalStore;
 import meepio.reconcile.web.security.RoleAuthorization;
 import java.util.*;
 import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 /** 统一配置管理。草稿、发布产物、运行计划与操作历史通过关系存储隔离并原子更新。 */
@@ -26,17 +30,36 @@ public class ManagedDesignService {
   private final ManagedMapper mapper;
   /** 完整设计的关系映射器。 */
   private final ManagedDesignStore designs;
+  /** 发布审批扩展点；所有发布最终仍必须通过该校验。 */
+  private final PublishApprovalService approvals;
+  /** 当前部署的发布审批模式，只有BUILTIN会生成内置审批单。 */
+  private final ValidationServerProperties.ApprovalMode approvalMode;
   /** 平台生命周期集合。 */
   private static final Set<String> STATUSES =
       new HashSet<>(Arrays.asList("DRAFT", "ACTIVE", "PAUSED", "OFFLINE"));
+  /** 内置发布审批允许的状态集合。 */
+  private static final Set<String> APPROVAL_STATUSES =
+      new HashSet<>(Arrays.asList("PENDING", "APPROVED", "REJECTED", "CANCELLED", "EXPIRED"));
 
-  /** 注入平台存储和规则发布服务，普通Spring也可显式装配。 */
+  /** 注入平台存储、规则发布服务和审批扩展点；Spring装配使用该构造方法。 */
+  @Autowired
   public ManagedDesignService(
-      @Qualifier("platformDatabase") Database db, ValidationService validation) {
+      @Qualifier("platformDatabase") Database db,
+      ValidationService validation,
+      PublishApprovalService approvals,
+      ValidationServerProperties properties) {
     this.db = db;
     this.validation = validation;
     this.mapper = db.mapper(ManagedMapper.class);
     this.designs = new ManagedDesignStore(mapper);
+    this.approvals = approvals;
+    this.approvalMode = properties.getApproval().getMode();
+  }
+
+  /** 兼容既有单测和普通Spring显式装配；默认按本地直接发布处理。 */
+  public ManagedDesignService(Database db, ValidationService validation) {
+    this(db, validation, new meepio.reconcile.server.approval.DirectPublishApprovalService(),
+        new ValidationServerProperties());
   }
   /** 根据应用和场景计算主键，避免不同应用同名场景冲突。 */
   public static String sceneKey(String appId, String sceneId) {
@@ -114,6 +137,7 @@ public class ManagedDesignService {
   /** 工作台校验完成后，冻结产物、注册不可变运行计划、推进指针和记录历史，同事务提交。 */
   public Detail publish(String principal, Change request, Design checked, Preview preview) {
     admin(principal);
+    requireDirectApprovalMode();
     String id = key(request);
     Json.require(preview != null && preview.valid, "试算未通过，不能发布");
     return db.tx(
@@ -123,13 +147,14 @@ public class ManagedDesignService {
           editable(row);
           if (!Json.digest(designs.read(row.draftKey)).equals(Json.digest(checked)))
             throw new ProtocolException(409, "试算内容与已保存草稿不一致");
-          publishInTransaction(principal, row, checked, preview, false, request.note);
+          publishInTransaction(principal, row, checked, preview, false, request.note, null);
           return detail(row);
         });
   }
   /** 兼容旧发布接口。首次可创建管理记录，已存在场景仅允许相同草稿，修改必须携带并发序号走管理接口。 */
   public Detail publishLegacy(String principal, Design incoming, Preview preview) {
     admin(principal);
+    requireDirectApprovalMode();
     Design d = checkedDraft(incoming);
     String id = sceneKey(d.plan.appId, d.plan.sceneId);
     return db.tx(
@@ -149,24 +174,177 @@ public class ManagedDesignService {
           } else if (!Json.digest(designs.read(row.draftKey)).equals(Json.digest(d)))
             throw new ProtocolException(409, "该场景已纳入管理，请打开场景并使用并发序号保存及发布");
           editable(row);
-          publishInTransaction(principal, row, d, preview, fresh, "兼容接口发布");
+          publishInTransaction(principal, row, d, preview, fresh, "兼容接口发布", null);
+          return detail(row);
+        });
+  }
+  /** 提交内置审批申请。申请事务内冻结设计和试算产物，后续草稿变化不影响已提交内容。 */
+  public ApprovalRow submitApproval(
+      String principal, ApprovalSubmit request, Design checked, Preview preview) {
+    admin(principal);
+    requireBuiltinApprovalMode();
+    Json.require(preview != null && preview.valid, "试算未通过，不能提交发布审批");
+    String id = key(request);
+    String contentDigest = Json.digest(Arrays.asList(checked, preview.reconcile));
+    return db.tx(
+        c -> {
+          SceneRow row = require(mapper.lockScene(id));
+          checkRevision(row, request.expectedRevision);
+          editable(row);
+          if (!Json.digest(designs.read(row.draftKey)).equals(Json.digest(checked)))
+            throw new ProtocolException(409, "试算内容与已保存草稿不一致");
+          if (mapper.pendingApproval(id) != null)
+            throw new ProtocolException(409, "该场景已有待审批发布，请先处理现有审批单");
+          String designKey = designs.save(checked, preview.reconcile, System.currentTimeMillis());
+          if (designKey.equals(row.publishedKey))
+            throw new ProtocolException(409, "当前草稿与已发布配置一致，无需重复申请");
+          ApprovalRow approval = new ApprovalRow();
+          approval.approvalKey =
+              meepio.reconcile.server.approval.ManagedDesignApprovalKeys.approvalKey(
+                  row.appId, row.sceneId, row.revision, designKey);
+          approval.sceneKey = row.sceneKey;
+          approval.appId = row.appId;
+          approval.sceneId = row.sceneId;
+          approval.planId = preview.plan.planId;
+          approval.expectedRevision = row.revision;
+          approval.contentDigest = contentDigest;
+          approval.designKey = designKey;
+          approval.previewJson = Json.write(preview);
+          approval.status = "PENDING";
+          approval.applicant = principal;
+          approval.applicationNote = request.note;
+          approval.createdAt = System.currentTimeMillis();
+          ManagedDesignStore.length(approval.applicationNote, 1024, "申请说明");
+          mapper.insertApproval(approval);
+          return approval;
+        });
+  }
+  /** 有界查询发布审批单，审批单键游标保持稳定排序。 */
+  public ApprovalPage listApprovals(String principal, ApprovalQuery query) {
+    admin(principal);
+    Json.require(query != null, "缺少审批查询条件");
+    limit(query.limit);
+    if (query.status != null && !query.status.isEmpty())
+      Json.require(
+          APPROVAL_STATUSES.contains(query.status), "未知审批状态：" + query.status);
+    ManagedDesignStore.length(query.appId, 128, "appId");
+    ManagedDesignStore.length(query.sceneId, 128, "sceneId");
+    ManagedDesignStore.length(query.after, 64, "after");
+    return db.read(
+        c -> {
+          List<ApprovalRow> rows =
+              mapper.listApprovals(
+                  query.appId, query.sceneId, query.status, query.after, query.limit + 1);
+          ApprovalPage page = new ApprovalPage();
+          page.next = rows.size() > query.limit ? rows.get(query.limit - 1).approvalKey : null;
+          page.items = new ArrayList<>(rows.subList(0, Math.min(query.limit, rows.size())));
+          return page;
+        });
+  }
+  /** 审批决策。批准在同一事务内发布冻结快照；拒绝和撤销只推进审批状态。 */
+  public Detail decideApproval(String principal, ApprovalDecision request) {
+    admin(principal);
+    Json.require(request != null, "缺少审批决策");
+    Json.id(request.approvalKey);
+    Json.require(
+        "APPROVE".equals(request.action)
+            || "REJECT".equals(request.action)
+            || "CANCEL".equals(request.action),
+        "未知审批动作：" + request.action);
+    ManagedDesignStore.length(request.note, 1024, "审批说明");
+    return db.tx(
+        c -> {
+          ApprovalRow approval = mapper.lockApproval(request.approvalKey);
+          requireApproval(approval);
+          if (!"PENDING".equals(approval.status))
+            throw new ProtocolException(409, "审批单已处理：" + approval.status);
+          if ("CANCEL".equals(request.action)) {
+            if (!principal.equals(approval.applicant))
+              throw new ProtocolException(403, "只有申请人可以撤销发布申请");
+            approval.status = "CANCELLED";
+            approval.approver = principal;
+            approval.decisionNote = request.note;
+            approval.decidedAt = System.currentTimeMillis();
+            mapper.updateApproval(approval);
+            return detail(require(mapper.selectById(approval.sceneKey)));
+          }
+          if (principal.equals(approval.applicant))
+            throw new ProtocolException(403, "内置审批不允许申请人审批自己的发布申请");
+          if ("REJECT".equals(request.action)) {
+            approval.status = "REJECTED";
+            approval.approver = principal;
+            approval.decisionNote = request.note;
+            approval.decidedAt = System.currentTimeMillis();
+            mapper.updateApproval(approval);
+            return detail(require(mapper.selectById(approval.sceneKey)));
+          }
+          SceneRow row = require(mapper.lockScene(approval.sceneKey));
+          checkRevision(row, approval.expectedRevision);
+          editable(row);
+          Design design = designs.read(approval.designKey);
+          if (!Json.digest(designs.read(row.draftKey)).equals(Json.digest(design)))
+            throw new ProtocolException(409, "场景草稿与审批快照不一致，请撤销申请后重新提交");
+          Preview preview = Json.read(approval.previewJson, Preview.class);
+          if (!Json.digest(Arrays.asList(design, preview.reconcile))
+              .equals(approval.contentDigest))
+            throw new ProtocolException(409, "审批快照摘要校验失败");
+          approval.status = "APPROVED";
+          approval.approver = principal;
+          approval.decisionNote = request.note;
+          approval.decidedAt = System.currentTimeMillis();
+          mapper.updateApproval(approval);
+          publishInTransaction(principal, row, design, preview, false, request.note, approval);
+          mapper.markApprovalPublished(approval.approvalKey, row.updatedAt);
           return detail(row);
         });
   }
   /** 唯一发布写入路径；暂停场景发布新配置仍保持暂停，避免编辑意外恢复流量。 */
   private void publishInTransaction(
-      String principal, SceneRow row, Design d, Preview preview, boolean fresh, String note) {
+      String principal,
+      SceneRow row,
+      Design d,
+      Preview preview,
+      boolean fresh,
+      String note,
+      ApprovalRow approval) {
     if (preview == null || !preview.valid) throw new ProtocolException(422, "试算未通过配置校验");
-    // TODO(APPROVAL_PROVIDER): 后续接审批服务流；仅发布已批准的固定设计快照，校验内容摘要与生效基线。
-    // TODO(APPROVAL_PROVIDER): 记录审批流程单号、申请人和审批结果，支持可信回调、幂等发布及失败重试。
-    // 当前仍为本地直接发布，未实现审批校验，也不模拟审批通过。
-    validation.registerSceneInTransaction(principal, preview.plan);
+    PublishApproval request = new PublishApproval();
+    request.principal = principal;
+    request.appId = row.appId;
+    request.sceneId = row.sceneId;
+    request.planId = preview.plan.planId;
+    request.contentDigest = Json.digest(Arrays.asList(d, preview.reconcile));
+    request.expectedRevision = row.revision;
+    if (approval != null) {
+      request.approvalKey = approval.approvalKey;
+      request.externalTicketId = approval.externalTicketId;
+      // 批准和发布必须同事务提交；Database.read是独立只读事务，这里显式传递事务内状态。
+      request.approvedInCurrentTransaction =
+          "APPROVED".equals(approval.status)
+              && approval.decidedAt > 0
+              && approval.approver != null;
+    }
+    validation.registerSceneInTransaction(principal, preview.plan, request);
     String key = designs.save(d, preview.reconcile, System.currentTimeMillis());
     draft(row, d, key);
     row.publishedKey = key;
     row.publishedPlanId = preview.plan.planId;
     if ("DRAFT".equals(row.status)) row.status = "ACTIVE";
     finish(row, fresh, "PUBLISH", principal, note);
+  }
+  /** 内置审批模式下，直接发布接口必须改为提交审批申请，避免绕过审批单。 */
+  private void requireDirectApprovalMode() {
+    if (approvalMode == ValidationServerProperties.ApprovalMode.BUILTIN)
+      throw new ProtocolException(409, "内置审批模式不能直接发布，请提交发布审批申请");
+  }
+  /** 内置审批申请入口只在BUILTIN模式可用，避免不同部署模式混用两套语义。 */
+  private void requireBuiltinApprovalMode() {
+    if (approvalMode != ValidationServerProperties.ApprovalMode.BUILTIN)
+      throw new ProtocolException(409, "当前部署未启用内置发布审批");
+  }
+  /** 审批单缺失时返回404，不暴露其他场景是否存在。 */
+  private void requireApproval(ApprovalRow row) {
+    if (row == null) throw new ProtocolException(404, "审批单不存在");
   }
   /** 复制保存的草稿。新场景必须重新试算发布；采集点标识重建，避免合并配置时碰撞。 */
   public Detail copy(String principal, Copy request) {

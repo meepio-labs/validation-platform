@@ -157,16 +157,28 @@ public final class ValidationService {
   /** 在调用方已开启的事务内注册计划，供配置产物与计划原子发布；禁止直接对外暴露。 */
   // TODO(APPROVAL_PROVIDER): 将/scenes直接注册和全部工作台发布入口纳入同一审批服务授权，防止旁路发布。
   void registerSceneInTransaction(String principal, ScenePlan incoming) {
+    registerSceneInTransaction(principal, incoming, null);
+  }
+
+  /** 带审批上下文注册计划；管理发布必须传入冻结审批单，避免同一计划被重复校验。 */
+  void registerSceneInTransaction(
+      String principal, ScenePlan incoming,
+      meepio.reconcile.server.approval.PublishApproval approvalContext) {
     if (!RoleAuthorization.canManageConfiguration(principal))
       throw new ProtocolException(403, "需要租户管理员权限");
     ScenePlan plan = Json.copy(incoming, ScenePlan.class);
     meepio.reconcile.server.approval.PublishApproval approval =
-        new meepio.reconcile.server.approval.PublishApproval();
+        approvalContext == null
+            ? new meepio.reconcile.server.approval.PublishApproval()
+            : approvalContext;
+    if (approvalContext == null) {
+      approval.principal = principal;
+      approval.appId = plan.appId;
+      approval.sceneId = plan.sceneId;
+      approval.planId = plan.planId;
+      approval.contentDigest = Json.digest(plan);
+    }
     approval.principal = principal;
-    approval.appId = plan.appId;
-    approval.sceneId = plan.sceneId;
-    approval.planId = plan.planId;
-    approval.contentDigest = Json.digest(plan);
     publishApprovals.requireApproved(approval);
     authorizeTenantApp(plan.appId);
     validatePlan(plan);

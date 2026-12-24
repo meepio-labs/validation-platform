@@ -17,6 +17,7 @@ import type {
   Save,
   Scene,
   SceneKey,
+  ApprovalRow,
 } from "../types";
 import { sampleDesign, normalizeDesign } from "../domain/design";
 import { clone } from "../shared/json";
@@ -36,7 +37,7 @@ export function createWorkbench(injected?: PlatformApi) {
   const error = ref("");
   const message = ref("");
   const invalid = reactive(new Set<string>());
-  const view = ref<"list" | "editor" | "history" | "runtime" | "onboarding" | "operations" | "notifications">("list");
+  const view = ref<"list" | "editor" | "history" | "runtime" | "onboarding" | "operations" | "notifications" | "approvals">("list");
   const step = ref(0);
   /** 快速向导独立保存原始文本，切换到其他页面时不覆盖已有草稿。 */
   const quickSetup = ref(createQuickSetup());
@@ -52,6 +53,9 @@ export function createWorkbench(injected?: PlatformApi) {
   const history = ref<HistoryRow[]>([]);
   const historyScene = ref<Scene | null>(null);
   const historyBefore = ref<number | undefined>();
+  const approvals = ref<ApprovalRow[]>([]);
+  const approvalNext = ref<string | null>(null);
+  const approvalFilters = reactive({ appId: "", sceneId: "", status: "" });
   const artifact = ref<{
     title: string;
     name: string;
@@ -72,6 +76,10 @@ export function createWorkbench(injected?: PlatformApi) {
       previewFingerprint.value === JSON.stringify(design.value) &&
       !invalid.size &&
       !readOnly.value,
+  );
+  /** 目录返回的审批模式决定发布入口语义；旧服务端未返回时按直接发布处理。 */
+  const approvalMode = computed(
+    () => catalog.value?.approvalMode || "AUTO",
   );
   /** 任何有效草稿修改都会使旧报告失效；请求返回时仍再次核对快照。 */
   watch(
@@ -217,6 +225,16 @@ export function createWorkbench(injected?: PlatformApi) {
       if (!canPublish.value) throw Error("请先对当前草稿完成有效试算");
       const result = await api.save(saveRequest());
       accept(result);
+      if (approvalMode.value === "BUILTIN") {
+        await api.submitApproval({
+          appId: result.scene.appId,
+          sceneId: result.scene.sceneId,
+          expectedRevision: result.scene.revision,
+          note: "来自 Vue 工作台的发布申请",
+        });
+        message.value = "发布申请已提交，等待审批人处理冻结快照。";
+        return;
+      }
       const published = await api.publish({
         appId: result.scene.appId,
         sceneId: result.scene.sceneId,
@@ -224,6 +242,47 @@ export function createWorkbench(injected?: PlatformApi) {
       });
       accept(published);
       message.value = "已发布。请下载采集配置并在业务 SDK 中加载。";
+    });
+  }
+  /** 查询发布审批单；审批列表独立于当前编辑草稿。 */
+  async function listApprovals(after: string | null = null) {
+    await run(async () => {
+      const page = await api.listApprovals({
+        ...approvalFilters,
+        after,
+        limit: 20,
+      });
+      approvals.value = page.items;
+      approvalNext.value = page.next;
+      view.value = "approvals";
+      artifact.value = null;
+    });
+  }
+  /** 审批决策后刷新首页列表，并同步场景摘要，不切换当前编辑器草稿。 */
+  async function decideApproval(
+    row: ApprovalRow,
+    action: "APPROVE" | "REJECT" | "CANCEL",
+    note: string,
+  ) {
+    await run(async () => {
+      const detail = await api.decideApproval({
+        approvalKey: row.approvalKey,
+        action,
+        note,
+      });
+      replaceScene(detail.scene);
+      if (current.value?.sceneKey === detail.scene.sceneKey) {
+        current.value = { ...current.value, ...detail.scene };
+      }
+      const page = await api.listApprovals({ ...approvalFilters, limit: 20 });
+      approvals.value = page.items;
+      approvalNext.value = page.next;
+      message.value =
+        action === "APPROVE"
+          ? "审批已通过，平台已发布申请时冻结的快照。"
+          : action === "REJECT"
+            ? "审批已拒绝，草稿和线上配置保持不变。"
+            : "申请已撤销，草稿和线上配置保持不变。";
     });
   }
   async function copyScene(
@@ -399,10 +458,14 @@ export function createWorkbench(injected?: PlatformApi) {
     history,
     historyScene,
     historyBefore,
+    approvals,
+    approvalNext,
+    approvalFilters,
     artifact,
     dirty,
     readOnly,
     canPublish,
+    approvalMode,
     run,
     accept,
     loadSample,
@@ -414,6 +477,8 @@ export function createWorkbench(injected?: PlatformApi) {
     save,
     trial,
     publish,
+    listApprovals,
+    decideApproval,
     copyScene,
     changeState,
     getLifecycle,

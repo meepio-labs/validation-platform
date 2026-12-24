@@ -219,4 +219,46 @@ public final class ManagedRows {
     /** 操作时刻，Unix毫秒。 */
     public long createdAt;
   }
+  /** 内置发布审批单；申请时冻结设计快照，审批通过后只能发布该快照。 */
+  @com.baomidou.mybatisplus.annotation.TableName("publish_approval")
+  public static class ApprovalRow {
+    /** 审批单摘要键，由场景、申请序号和冻结快照共同生成。 */
+    @com.baomidou.mybatisplus.annotation.TableId(
+        type = com.baomidou.mybatisplus.annotation.IdType.INPUT)
+    public String approvalKey;
+    /** 所属管理场景摘要键。 */
+    public String sceneKey;
+    /** 场景归属应用，便于列表过滤和审计。 */
+    public String appId;
+    /** 应用内场景标识。 */
+    public String sceneId;
+    /** 申请发布使用的规则计划标识。 */
+    public String planId;
+    /** 申请时的场景并发序号；发布前必须仍未变化。 */
+    public long expectedRevision;
+    /** 申请冻结的设计与生成物联合摘要。 */
+    public String contentDigest;
+    /** 申请时保存的不可变设计快照，审批通过后发布该键。 */
+    public String designKey;
+    /** 冻结的完整试算结果，审批发布时不再依赖当前草稿。 */
+    public String previewJson;
+    /** PENDING、APPROVED、REJECTED、CANCELLED或EXPIRED。 */
+    public String status;
+    /** 提交发布申请的认证主体。 */
+    public String applicant;
+    /** 做出审批结论的认证主体。 */
+    public String approver;
+    /** 申请说明，用于审批上下文。 */
+    public String applicationNote;
+    /** 审批结论说明，用于审计。 */
+    public String decisionNote;
+    /** 外部审批系统单号；内置审批流允许为空。 */
+    public String externalTicketId;
+    /** 申请时刻，Unix毫秒。 */
+    public long createdAt;
+    /** 审批结论时刻，Unix毫秒。 */
+    public long decidedAt;
+    /** 审批通过并实际发布时刻，Unix毫秒。 */
+    public long publishedAt;
+  }
 }

@@ -3,7 +3,14 @@ import { createWorkbench } from "../src/state/workbench";
 import { createPlatformApi, type PlatformApi } from "../src/api/platform";
 import { sampleDesign } from "../src/domain/design";
 import { clone, getAt, fieldPaths, parseJson } from "../src/shared/json";
-import type { Detail, Preview, Scene } from "../src/types";
+import type {
+  ApprovalPage,
+  ApprovalRow,
+  Catalog,
+  Detail,
+  Preview,
+  Scene,
+} from "../src/types";
 /** 使用真实状态层和明确的接口替身验证保存、并发和发布顺序。 */
 function detail(revision = 1): Detail {
   return {
@@ -40,6 +47,9 @@ function mockApi() {
     get: vi.fn(),
     save: vi.fn(),
     publish: vi.fn(),
+    submitApproval: vi.fn(),
+    listApprovals: vi.fn(),
+    decideApproval: vi.fn(),
     copy: vi.fn(),
     state: vi.fn(),
     getLifecycle: vi.fn(),
@@ -141,6 +151,46 @@ describe("Vue 工作台管理流程", () => {
     expect(w.current.value?.revision).toBe(9);
     expect(w.error.value).toBe("publish failed");
   });
+  it("内置审批模式保存后提交审批单，不走直接发布接口", async () => {
+    const api = mockApi();
+    api.preview.mockResolvedValue(preview());
+    api.save.mockResolvedValue(detail(9));
+    api.submitApproval.mockResolvedValue(approvalRow());
+    const w = createWorkbench(api);
+    w.accept(detail(8));
+    w.catalog.value = { approvalMode: "BUILTIN" } as Catalog;
+    await w.trial();
+    await w.publish();
+    expect(api.submitApproval).toHaveBeenCalledWith({
+      appId: "trade-source",
+      sceneId: "LIMIT_CHECK",
+      expectedRevision: 9,
+      note: "来自 Vue 工作台的发布申请",
+    });
+    expect(api.publish).not.toHaveBeenCalled();
+    expect(w.current.value?.revision).toBe(9);
+    expect(w.message.value).toContain("等待审批");
+  });
+  it("审批决策后刷新列表并同步场景序号", async () => {
+    const api = mockApi();
+    const row = approvalRow();
+    const published = detail(10);
+    api.decideApproval.mockResolvedValue(published);
+    api.listApprovals.mockResolvedValue({ items: [], next: null });
+    const w = createWorkbench(api);
+    w.accept(detail(8));
+    w.rows.value = [detail(8).scene];
+    await w.decideApproval(row, "APPROVE", "同意发布");
+    expect(api.decideApproval).toHaveBeenCalledWith({
+      approvalKey: row.approvalKey,
+      action: "APPROVE",
+      note: "同意发布",
+    });
+    expect(w.current.value?.revision).toBe(10);
+    expect(w.rows.value[0].revision).toBe(10);
+    expect(w.approvals.value).toEqual([]);
+    expect(w.message.value).toContain("已发布");
+  });
   it("列表状态更新不覆盖当前未保存草稿", async () => {
     const api = mockApi();
     const saved = detail(9);
@@ -210,6 +260,28 @@ describe("Vue 工作台管理流程", () => {
     expect(w.error.value).toContain("只读");
   });
 });
+function approvalRow(): ApprovalRow {
+  return {
+    approvalKey: "approval-key",
+    sceneKey: "key",
+    appId: "trade-source",
+    sceneId: "LIMIT_CHECK",
+    planId: "limit-plan",
+    expectedRevision: 9,
+    contentDigest: "digest",
+    designKey: "design-key",
+    previewJson: "{}",
+    status: "PENDING",
+    applicant: "applicant",
+    approver: null,
+    applicationNote: "",
+    decisionNote: "",
+    externalTicketId: null,
+    createdAt: 1,
+    decidedAt: 0,
+    publishedAt: 0,
+  };
+}
 describe("数据与接口边界", () => {
   it("JSON Pointer转义、数组和自身属性读取", () => {
     const data = { "a/b": { "~key": [1, 2] } };

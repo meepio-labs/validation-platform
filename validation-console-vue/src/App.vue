@@ -4,6 +4,7 @@ import { createWorkbench, WorkbenchKey } from "./state/workbench";
 import { labels, steps } from "./shared/labels";
 import { download, parseJson } from "./shared/json";
 import SceneList from "./features/management/SceneList.vue";
+import ApprovalList from "./features/management/ApprovalList.vue";
 import HistoryPage from "./features/history/HistoryPage.vue";
 import SceneEditor from "./features/scene/SceneEditor.vue";
 import CaptureEditor from "./features/capture/CaptureEditor.vue";
@@ -35,7 +36,7 @@ function openRuntime(section: Section) {
   w.view.value = "runtime";
 }
 const title = computed(() =>
-  w.view.value === "notifications" ? "业务异常通知" : w.view.value === "operations" ? "失败任务与补投" : w.view.value === "onboarding"
+  w.view.value === "notifications" ? "业务异常通知" : w.view.value === "approvals" ? "发布审批" : w.view.value === "operations" ? "失败任务与补投" : w.view.value === "onboarding"
     ? "快速接入"
     : w.view.value === "runtime"
     ? runtimeTitles[runtimeSection.value]
@@ -115,6 +116,13 @@ onBeforeUnmount(() => window.removeEventListener("beforeunload", beforeUnload));
         >
           应用与场景管理
         </button>
+        <button
+          :disabled="w.busy.value"
+          :class="{ active: w.view.value === 'approvals' }"
+          @click="w.listApprovals()"
+        >
+          发布审批
+        </button>
         <a class="docs-link" href="/studio/docs/index.html" target="_blank" rel="noopener">文档中心 ↗</a>
         <a class="docs-link" href="/studio/docs/reporting-modules.html" target="_blank" rel="noopener">分模块接入 ↗</a>
         <p class="nav-label">结果与分析</p>
@@ -174,7 +182,7 @@ onBeforeUnmount(() => window.removeEventListener("beforeunload", beforeUnload));
         </div>
         <span class="badge vue-badge">Vue 3 · TypeScript</span>
       </header>
-      <div v-if="w.view.value !== 'runtime' && w.view.value !== 'onboarding' && w.view.value !== 'operations' && w.view.value !== 'notifications'" class="toolbar">
+      <div v-if="w.view.value !== 'runtime' && w.view.value !== 'onboarding' && w.view.value !== 'operations' && w.view.value !== 'notifications' && w.view.value !== 'approvals'" class="toolbar">
         <button :disabled="w.busy.value" @click="load('limit')">
           载入限额限次示例</button
         ><button :disabled="w.busy.value" @click="load('collection')">
@@ -218,6 +226,7 @@ onBeforeUnmount(() => window.removeEventListener("beforeunload", beforeUnload));
         <SceneList v-if="w.view.value === 'list'" /><HistoryPage
           v-if="w.view.value === 'history'"
         />
+        <ApprovalList v-if="w.view.value === 'approvals'" />
         <div v-show="w.view.value === 'editor'">
           <section class="panel">
             <div class="section-heading">

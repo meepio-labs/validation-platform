@@ -6,6 +6,8 @@ import JsonEditor from "../../components/JsonEditor.vue";
 import type { Json } from "../../types";
 /** 附加样例、真实平台试算报告和发布入口；不在浏览器计算业务结论。 */
 const w = inject(WorkbenchKey)!;
+/** BUILTIN模式发布按钮提交审批，其余模式保持直接发布。 */
+const builtinApproval = () => w.approvalMode.value === "BUILTIN";
 function addFixture() {
   if (w.design.value.fixtures.length >= 9) {
     w.error.value = "最多添加 9 组额外样例";
@@ -138,12 +140,16 @@ function addFixture() {
           :disabled="!w.canPublish.value"
           @click="w.publish()"
         >
-          保存并发布
+          {{ builtinApproval() ? "保存并提交审批" : "保存并发布" }}
         </button>
       </div>
       <p class="hint">
-        发布时平台重新试算并写入历史；SDK
-        仍需加载下载的配置。已发布内容请从场景列表读取。
+        {{
+          builtinApproval()
+            ? "平台冻结申请时的设计快照，审批通过后自动发布该快照。"
+            : "发布时平台重新试算并写入历史；SDK仍需加载下载的配置。"
+        }}
+        已发布内容请从场景列表读取。
       </p>
       <details>
         <summary>采集配置预览</summary>

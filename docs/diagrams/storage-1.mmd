@@ -1,5 +1,5 @@
 flowchart TD
-    UI[原工作台 / Vue工作台] -->|编辑并保存| CFG[6张 managed 配置管理表]
+    UI[原工作台 / Vue工作台] -->|编辑并保存| CFG[7张 managed 配置管理表]
     UI -->|样例试算，未发布不写运行结果| PREVIEW[平台规则引擎]
     CFG -->|发布时重新校验并冻结| PLAN[5张已发布方案与规则表]
     CFG -->|下载 reconcile.json| SDK[业务采集SDK]
