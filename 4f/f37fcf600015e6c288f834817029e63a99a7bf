@@ -1,0 +1,66 @@
+deploy/monitoring/grafana-dashboard.json
+  h_3407f4a8b1f0e2 1058-1091
+deploy/monitoring/grafana/dashboard-provisioned.json
+  h_3407f4a8b1f0e2 1049-1082
+deploy/monitoring/platform-alerts-push.yml
+  h_3407f4a8b1f0e2 31-35
+deploy/monitoring/platform-alerts.yml
+  h_3407f4a8b1f0e2 31-35
+deploy/monitoring/skywalking/reconcile-platform.yaml
+  h_3407f4a8b1f0e2 18-19
+docs/存储设计.md
+  h_3407f4a8b1f0e2 351-352
+docs/数据库字段字典.md
+  h_3407f4a8b1f0e2 415
+docs/数据生命周期与限速补偿.md
+  h_3407f4a8b1f0e2 302
+docs/监控平台接入.md
+  h_3407f4a8b1f0e2 267,279,392
+docs/调度与超时扩展.md
+  h_3407f4a8b1f0e2 97,105-106
+docs/部署与运行.md
+  h_3407f4a8b1f0e2 83-88
+validation-console/src/main/resources/console-assets/docs/data-lifecycle.html
+  h_3407f4a8b1f0e2 169
+validation-console/src/main/resources/console-assets/docs/deployment.html
+  h_3407f4a8b1f0e2 38-39
+validation-console/src/main/resources/console-assets/docs/monitoring.html
+  h_3407f4a8b1f0e2 154,157,205
+validation-console/src/main/resources/console-assets/docs/schema.html
+  h_3407f4a8b1f0e2 101
+validation-console/src/main/resources/console-assets/docs/storage.html
+  h_3407f4a8b1f0e2 187
+validation-console/src/main/resources/console-assets/docs/work-scheduling.html
+  h_3407f4a8b1f0e2 66,70
+validation-server/src/main/java/meepio/reconcile/server/monitoring/PlatformMetrics.java
+  h_3407f4a8b1f0e2 181-184,249-256,378-387,390-402
+validation-server/src/main/java/meepio/reconcile/server/schedule/PlatformWorker.java
+  h_3407f4a8b1f0e2 104-109,112-117
+validation-server/src/test/java/meepio/reconcile/server/monitoring/PlatformMetricsTest.java
+  h_3407f4a8b1f0e2 12,29-30,37-53,60-67
+validation-server/src/test/java/meepio/reconcile/server/schedule/DurableQueueStateSummaryTest.java
+  h_3407f4a8b1f0e2 1-84
+validation-store/src/main/java/meepio/reconcile/store/mapper/WorkMapper.java
+  h_3407f4a8b1f0e2 3,77-79
+validation-store/src/main/java/meepio/reconcile/store/queue/DurableQueue.java
+  h_3407f4a8b1f0e2 25-33,182-190
+validation-store/src/main/resources/mapper/reconcile/WorkMapper.xml
+  h_3407f4a8b1f0e2 49-56
+validation-store/src/main/resources/migrations/queue-backlog-age-mysql.sql
+  h_3407f4a8b1f0e2 1-3
+validation-store/src/main/resources/schema-mysql.sql
+  h_3407f4a8b1f0e2 279-280
+validation-store/src/main/resources/schema.sql
+  h_3407f4a8b1f0e2 291
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "4ff37fcf600015e6c288f834817029e63a99a7bf",
+  "prompts": {},
+  "humans": {
+    "h_3407f4a8b1f0e2": {
+      "author": "linzixiang199141 <45085325+linzixiang199141@users.noreply.github.com>"
+    }
+  }
+}
