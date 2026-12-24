@@ -228,6 +228,38 @@ public class ValidationServerProperties {
     return authentication;
   }
 
+  /** 外部授权决策配置；默认使用内置路径RBAC，对外开放时可切换为公司权限适配。 */
+  private final Authorization authorization = new Authorization();
+
+  /** 读取外部授权决策配置。 */
+  public Authorization getAuthorization() {
+    return authorization;
+  }
+
+  /** 平台授权决策模式配置。认证仍由authentication配置决定，两者独立演进。 */
+  public static class Authorization {
+    /** 授权模式；BUILTIN只使用平台RBAC，EXTERNAL必须提供AuthorizationProvider Bean。 */
+    private Mode mode = Mode.BUILTIN;
+
+    /** 读取授权模式。 */
+    public Mode getMode() {
+      return mode;
+    }
+
+    /** 配置授权模式；空值回落为BUILTIN，避免误配置导致未接入外部服务。 */
+    public void setMode(Mode value) {
+      this.mode = value == null ? Mode.BUILTIN : value;
+    }
+
+    /** 授权模式枚举。 */
+    public enum Mode {
+      /** 平台内置路径RBAC和服务层数据级授权。 */
+      BUILTIN,
+      /** 在内置授权通过后，继续调用部署方提供的公司授权服务。 */
+      EXTERNAL
+    }
+  }
+
   /** 平台HTTP认证配置。旧tokens配置继续兼容，新部署优先使用admin-tokens/application-tokens。 */
   public static class Authentication {
     /** 认证来源；默认保持静态令牌，对外开放时切换为可信SSO网关头或自定义提供者。 */

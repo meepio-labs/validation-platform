@@ -12,6 +12,9 @@ validation:
     authentication:
       # STATIC_TOKEN：独立部署与本机联调；TRUSTED_HEADER：SSO网关注入身份；CUSTOM：自定义Provider。
       mode: STATIC_TOKEN
+    # BUILTIN：平台路径RBAC；EXTERNAL：RBAC通过后再调用AuthorizationProvider对接公司权限。
+    authorization:
+      mode: BUILTIN
       admin-tokens:
         admin: example-admin-credential
       application-tokens:

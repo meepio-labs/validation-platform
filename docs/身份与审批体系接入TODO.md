@@ -7,6 +7,7 @@
 - **认证**：支持静态令牌、SSO 网关可信头、部署方自定义 `AuthenticationProvider`。
 - **路径级 RBAC**：`HttpAccessPolicy` 将每个入口归入上报、配置读取、配置写入、运营、导出、诊断等能力，未登记路径默认拒绝。
 - **服务层授权**：`RoleAuthorization` 在业务服务内继续校验角色和 `principal == appId`，避免路径映射遗漏导致数据越权。
+- **外部授权适配**：`AuthorizationProvider` 可在内置授权通过后调用公司权限服务，按员工、应用、场景和操作做细粒度决策；异常时失败关闭。
 - **请求角色上下文**：`AuthenticatedRoleContext` 只在过滤器写入并清理，服务层不能信任请求参数、请求头或请求体里的角色。
 
 角色与租户的关系如下：`ADMIN` 是平台部署级管理员；`TENANT_ADMIN`、`OPERATOR`、`VIEWER` 是租户内人员角色；`APPLICATION` 是业务应用身份。多租户模式下，租户由独立数据源、Topic 或协议入口隔离，角色只决定当前租户内能做什么，不跨租户放大权限。
@@ -104,6 +105,46 @@ public AuthenticationProvider companyAuthenticationProvider() {
 - `principal` 和 `role` 必须由服务端或可信网关得出，不能读取请求正文中的用户名或角色。
 - 运行时需要查库或调用外部身份服务时，应把校验结果按凭据缓存，并设置短过期时间，避免每个请求都访问外部系统。
 
+### 公司授权适配
+
+平台认证解决“这个请求是谁”，平台 RBAC 解决“这个角色能不能进入这类入口”。公司权限体系需要继续判断“这个员工能不能操作这个应用或场景”时，启用外部授权模式：
+
+```yaml
+validation:
+  server:
+    authorization:
+      mode: EXTERNAL
+```
+
+部署方注册且只能注册一个 `AuthorizationProvider` Bean：
+
+```java
+@Bean
+public AuthorizationProvider companyAuthorizationProvider() {
+  return request -> {
+    // request.principal()、role()、authenticationType() 来自平台可信认证结果。
+    // request.action() 是CONFIG_WRITE、OPERATE、INGEST等平台操作分类。
+    // request.path()、queryString()和bodyText()可用于提取应用、场景等资源字段。
+    CompanyDecision decision = companyPermissionService.check(
+        request.principal(), request.action().name(), request.bodyText());
+    return decision.isAllowed()
+        ? AuthorizationDecision.allow()
+        : AuthorizationDecision.deny(decision.getReason());
+  };
+}
+```
+
+实现约定：
+
+- 平台先认证、校验POST、完成路径级RBAC和请求体大小限制，再调用外部授权。
+- `principal` 和 `role` 只来自平台认证结果；请求体中的用户、角色、租户字段不能参与身份判断。
+- 外部实现可以从请求体解析 `appId`、`sceneId` 等业务资源，但必须容忍资源字段为空的请求并按最小权限拒绝。
+- 返回拒绝决策时平台统一返回403，不向客户端暴露拒绝原因。
+- 返回null或抛出运行时异常时平台返回503并拒绝进入业务层，不能降级为放行。
+- 外部授权模式下未登记到平台能力分类的路径会被拒绝，避免公司权限系统无法识别操作类型。
+- `validation.server.authorization.mode=BUILTIN` 时不注册该Bean；注册后未切换为`EXTERNAL`会在启动时失败，避免误以为公司权限已生效。
+- 列表类接口的公司资源过滤仍需在业务查询中继续收敛；本扩展点先保证变更、运营和查询入口的外部授权拦截。
+
 ## 请求处理顺序
 
 ```mermaid
@@ -115,7 +156,12 @@ flowchart TD
   C -->|有权| D{是否POST}
   D -->|否| R3[405]
   D -->|是| E[2MB请求体缓存]
-  E --> F[写入principal/role/认证方式]
+  E --> P{authorization.mode}
+  P -->|BUILTIN| F[写入principal/role/认证方式]
+  P -->|EXTERNAL| Q[AuthorizationProvider公司授权]
+  Q -->|拒绝| R4[403]
+  Q -->|异常或空决策| R5[503失败关闭]
+  Q -->|允许| F
   F --> G[AuthenticatedRoleContext写入角色]
   G --> H[业务控制器]
   H --> I[RoleAuthorization服务层授权]

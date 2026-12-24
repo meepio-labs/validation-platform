@@ -229,9 +229,25 @@ public class ValidationServerConfiguration {
             "CUSTOM authentication requires exactly one AuthenticationProvider bean");
       provider = custom.values().iterator().next();
     }
+    meepio.reconcile.web.security.AuthorizationProvider authorizationProvider = null;
+    java.util.Map<String, meepio.reconcile.web.security.AuthorizationProvider> authorizationProviders =
+        context.getBeansOfType(meepio.reconcile.web.security.AuthorizationProvider.class);
+    if (p.getAuthorization().getMode()
+        == ValidationServerProperties.Authorization.Mode.EXTERNAL) {
+      if (authorizationProviders.size() != 1)
+        throw new IllegalStateException(
+            "EXTERNAL authorization requires exactly one AuthorizationProvider bean");
+      authorizationProvider = authorizationProviders.values().iterator().next();
+    } else if (!authorizationProviders.isEmpty()) {
+      throw new IllegalStateException(
+          "AuthorizationProvider bean requires validation.server.authorization.mode=EXTERNAL");
+    }
     bean.setFilter(
         new BearerAuthenticationFilter(
-            provider, publicAssets, meepio.reconcile.web.security.HttpAccessPolicy.defaultPolicy()));
+            provider,
+            authorizationProvider,
+            publicAssets,
+            meepio.reconcile.web.security.HttpAccessPolicy.defaultPolicy()));
     bean.addUrlPatterns("/*");
     bean.setOrder(-100);
     return bean;

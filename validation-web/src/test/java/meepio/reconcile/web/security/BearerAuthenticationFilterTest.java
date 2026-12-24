@@ -2,11 +2,13 @@ package meepio.reconcile.web.security;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.nio.charset.StandardCharsets;
 import java.util.*;
+import java.util.concurrent.atomic.AtomicReference;
 import javax.servlet.FilterChain;
 import javax.servlet.ServletRequest;
 import javax.servlet.ServletResponse;
@@ -196,6 +198,87 @@ public final class BearerAuthenticationFilterTest {
     assertFalse(RoleAuthorization.canManageConfiguration("admin"));
     assertFalse(RoleAuthorization.canOperate("admin"));
     assertTrue(RoleAuthorization.canReadTenantData("admin"));
+  }
+
+  /** 外部授权提供者能拿到可信主体、角色、操作分类、路径、查询串和原始请求体。 */
+  @Test
+  public void externalAuthorizationProviderReceivesTrustedRequestContext() throws Exception {
+    AtomicReference<AuthorizationRequest> seen = new AtomicReference<>();
+    BearerAuthenticationFilter filter =
+        new BearerAuthenticationFilter(
+            new StaticTokenAuthenticationProvider(tokens, roles),
+            request -> {
+              seen.set(request);
+              return AuthorizationDecision.allow();
+            },
+            new HashSet<>(Collections.singletonList("/index.html")),
+            HttpAccessPolicy.defaultPolicy());
+    MockHttpServletRequest request = new MockHttpServletRequest("POST", "/scenes");
+    request.setServletPath("/scenes");
+    request.setQueryString("tenant=demo");
+    request.addHeader("Authorization", "Bearer platform-admin-token-123456");
+    request.setContent("{\"appId\":\"trade-source\"}".getBytes(StandardCharsets.UTF_8));
+    MockHttpServletResponse response = new MockHttpServletResponse();
+    MockFilterChain chain = new MockFilterChain();
+    filter.doFilter(request, response, chain);
+    assertEquals(200, response.getStatus());
+    assertEquals("platform-admin", seen.get().principal());
+    assertEquals(BearerAuthenticationFilter.Role.ADMIN, seen.get().role());
+    assertEquals(HttpAccessPolicy.Action.CONFIG_WRITE, seen.get().action());
+    assertEquals("/scenes", seen.get().path());
+    assertEquals("tenant=demo", seen.get().queryString());
+    assertEquals("{\"appId\":\"trade-source\"}", seen.get().bodyText());
+    assertNotNull(chain.getRequest());
+  }
+
+  /** 外部授权拒绝时返回403，不能把内部拒绝原因泄露给HTTP客户端。 */
+  @Test
+  public void externalAuthorizationDenialIsRejected() throws Exception {
+    BearerAuthenticationFilter filter =
+        new BearerAuthenticationFilter(
+            new StaticTokenAuthenticationProvider(tokens, roles),
+            request -> AuthorizationDecision.deny("scene owner only"),
+            new HashSet<>(Collections.singletonList("/index.html")),
+            HttpAccessPolicy.defaultPolicy());
+    MockHttpServletRequest request = new MockHttpServletRequest("POST", "/designer/scenes/save");
+    request.setServletPath("/designer/scenes/save");
+    request.addHeader("Authorization", "Bearer tenant-admin-token-123456");
+    request.setContent("{}".getBytes(StandardCharsets.UTF_8));
+    MockHttpServletResponse response = new MockHttpServletResponse();
+    MockFilterChain chain = new MockFilterChain();
+    filter.doFilter(request, response, chain);
+    assertEquals(403, response.getStatus());
+    assertNull(chain.getRequest());
+    assertFalse(response.getContentAsString().contains("scene owner only"));
+  }
+
+  /** 授权服务异常或返回空决策时失败关闭，不能静默进入业务控制器。 */
+  @Test
+  public void externalAuthorizationFailureFailsClosed() throws Exception {
+    AuthorizationProvider[] providers =
+        new AuthorizationProvider[] {
+          request -> {
+            throw new IllegalStateException("company service timeout");
+          },
+          request -> null
+        };
+    for (AuthorizationProvider provider : providers) {
+      BearerAuthenticationFilter filter =
+          new BearerAuthenticationFilter(
+              new StaticTokenAuthenticationProvider(tokens, roles),
+              provider,
+              new HashSet<>(Collections.singletonList("/index.html")),
+              HttpAccessPolicy.defaultPolicy());
+      MockHttpServletRequest request = new MockHttpServletRequest("POST", "/findings/handle");
+      request.setServletPath("/findings/handle");
+      request.addHeader("Authorization", "Bearer operator-token-1234567890");
+      request.setContent("{}".getBytes(StandardCharsets.UTF_8));
+      MockHttpServletResponse response = new MockHttpServletResponse();
+      MockFilterChain chain = new MockFilterChain();
+      filter.doFilter(request, response, chain);
+      assertEquals(503, response.getStatus());
+      assertNull(chain.getRequest());
+    }
   }
 
   /** 旧tokens-only构造保持历史约定；同时覆盖MockMvc只有requestURI、servletPath为空的场景。 */
