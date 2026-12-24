@@ -1,0 +1,14 @@
+validation-console/src/main/resources/console-assets/public-assets.txt
+  h_3407f4a8b1f0e2 54,145
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "777f1939767d5766b7a46344f235914f8302bc34",
+  "prompts": {},
+  "humans": {
+    "h_3407f4a8b1f0e2": {
+      "author": "linzixiang199141 <45085325+linzixiang199141@users.noreply.github.com>"
+    }
+  }
+}
