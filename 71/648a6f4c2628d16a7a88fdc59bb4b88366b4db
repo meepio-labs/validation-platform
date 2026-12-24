@@ -1,0 +1,94 @@
+docs/Vue工作台.md
+  h_3407f4a8b1f0e2 22
+docs/diagrams/data-lifecycle-2.mmd
+  h_3407f4a8b1f0e2 2-3,5-11
+docs/diagrams/data-lifecycle-3.mmd
+  h_3407f4a8b1f0e2 1-17
+docs/存储设计.md
+  h_3407f4a8b1f0e2 56,61
+docs/数据库字段字典.md
+  h_3407f4a8b1f0e2 35-37,157
+docs/数据生命周期与限速补偿.md
+  h_3407f4a8b1f0e2 38-62,151,204
+docs/配置统一管理.md
+  h_3407f4a8b1f0e2 79,84,106-107
+validation-console-vue/src/api/platform.ts
+  h_3407f4a8b1f0e2 8,12,103-111
+validation-console-vue/src/features/management/SceneList.vue
+  h_3407f4a8b1f0e2 9,16-21,42-88,159-174,202,218-220,239
+validation-console-vue/src/main/resources/vue-console-assets/assets/index-BcOLWO1a.js
+  h_3407f4a8b1f0e2 1-2
+validation-console-vue/src/main/resources/vue-console-assets/index.html
+  h_3407f4a8b1f0e2 7
+validation-console-vue/src/main/resources/vue-console-assets/public-assets.txt
+  h_3407f4a8b1f0e2 1
+validation-console-vue/src/main/resources/vue-console-assets/source-digests.json
+  h_3407f4a8b1f0e2 7,14,43,47
+validation-console-vue/src/state/workbench.ts
+  h_3407f4a8b1f0e2 15,263-299,419-420
+validation-console-vue/src/types.ts
+  h_3407f4a8b1f0e2 238-243,275-283
+validation-console-vue/tests/workbench.test.ts
+  h_3407f4a8b1f0e2 45-46,158-186
+validation-console/src/main/resources/console-assets/docs/configuration.html
+  h_3407f4a8b1f0e2 37,44
+validation-console/src/main/resources/console-assets/docs/data-lifecycle.html
+  h_3407f4a8b1f0e2 23-37,44,80,109
+validation-console/src/main/resources/console-assets/docs/diagram-data-lifecycle-2-1d8af88f15f1.svg
+  h_3407f4a8b1f0e2 1-78
+validation-console/src/main/resources/console-assets/docs/schema.html
+  h_3407f4a8b1f0e2 10,35
+validation-console/src/main/resources/console-assets/docs/storage.html
+  h_3407f4a8b1f0e2 31
+validation-console/src/main/resources/console-assets/docs/vue-development.html
+  h_3407f4a8b1f0e2 9
+validation-console/src/main/resources/console-assets/public-assets.txt
+  h_3407f4a8b1f0e2 28-29
+validation-examples/src/test/java/meepio/reconcile/LifecycleTest.java
+  h_3407f4a8b1f0e2 16,18,20,68-233
+validation-examples/src/test/java/meepio/reconcile/ManagedConfigTest.java
+  h_3407f4a8b1f0e2 124-137,273-305
+validation-server/src/main/java/meepio/reconcile/server/controller/DesignerController.java
+  h_3407f4a8b1f0e2 125-138
+validation-server/src/main/java/meepio/reconcile/server/lifecycle/LifecycleService.java
+  h_3407f4a8b1f0e2 51-53,62-72,152-161,164,168-169,177
+validation-server/src/main/java/meepio/reconcile/server/model/ManagedDesignModels.java
+  h_3407f4a8b1f0e2 71-79
+validation-server/src/main/java/meepio/reconcile/server/service/ManagedDesignService.java
+  h_3407f4a8b1f0e2 230-254,526-529
+validation-store/src/main/java/meepio/reconcile/store/entity/LifecycleCandidate.java
+  h_3407f4a8b1f0e2 1-43
+validation-store/src/main/java/meepio/reconcile/store/entity/ManagedRows.java
+  h_3407f4a8b1f0e2 52-63
+validation-store/src/main/java/meepio/reconcile/store/mapper/LifecycleMapper.java
+  h_3407f4a8b1f0e2 5,19-23
+validation-store/src/main/resources/mapper/reconcile/LifecycleMapper.xml
+  h_3407f4a8b1f0e2 9-36
+validation-store/src/main/resources/migrations/mysql-table-comments.sql
+  h_3407f4a8b1f0e2 23-25,110
+validation-store/src/main/resources/migrations/scene-lifecycle-h2.sql
+  h_3407f4a8b1f0e2 1-5
+validation-store/src/main/resources/migrations/scene-lifecycle-mysql.sql
+  h_3407f4a8b1f0e2 1-9
+validation-store/src/main/resources/schema-mysql.sql
+  h_3407f4a8b1f0e2 330-332,420
+validation-store/src/main/resources/schema.sql
+  h_3407f4a8b1f0e2 338-340
+validation-web/src/main/java/meepio/reconcile/web/security/BearerAuthenticationFilter.java
+  h_3407f4a8b1f0e2 41,43,46,49,80-86,90-91,94,114-117,182-198
+validation-web/src/main/java/meepio/reconcile/web/security/HttpAccessPolicy.java
+  h_3407f4a8b1f0e2 73-74,78-79
+validation-web/src/test/java/meepio/reconcile/web/security/BearerAuthenticationFilterTest.java
+  h_3407f4a8b1f0e2 166-178,200-228
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "71648a6f4c2628d16a7a88fdc59bb4b88366b4db",
+  "prompts": {},
+  "humans": {
+    "h_3407f4a8b1f0e2": {
+      "author": "linzixiang199141 <45085325+linzixiang199141@users.noreply.github.com>"
+    }
+  }
+}
