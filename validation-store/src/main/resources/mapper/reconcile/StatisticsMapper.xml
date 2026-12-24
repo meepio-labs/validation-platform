@@ -1,0 +1,172 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="meepio.reconcile.store.mapper.StatisticsMapper">
+  <!-- 任务水位使用固定主键，一个物理库只有一个平台统计任务。 -->
+  <select id="job" resultType="meepio.reconcile.api.model.StatisticsModels$JobState">
+    SELECT job_id AS jobId,last_scanned_updated_at AS lastScannedUpdatedAt,
+      last_scanned_case_id AS lastScannedCaseId,completed_through AS completedThrough,
+      last_run_at AS lastRunAt,updated_at AS updatedAt
+    FROM stat_job_state WHERE job_id=#{jobId}
+  </select>
+  <insert id="insertJob">
+    INSERT INTO stat_job_state(job_id,last_scanned_updated_at,last_scanned_case_id,
+      completed_through,last_run_at,updated_at)
+    VALUES(#{jobId},0,'',0,0,#{now})
+  </insert>
+  <update id="updateJob">
+    UPDATE stat_job_state SET last_scanned_updated_at=#{cursorAt},
+      last_scanned_case_id=#{cursorId},completed_through=#{completedThrough},
+      last_run_at=#{now},updated_at=#{now}
+    WHERE job_id=#{jobId} AND last_scanned_updated_at&lt;=#{cursorAt}
+  </update>
+  <!-- 增量扫描依赖 validation_case(updated_at,case_id) 索引，避免与在线创建时间查询共用索引。 -->
+  <select id="updatedCases" resultType="meepio.reconcile.api.model.StatisticsModels$UpdatedCaseRow" timeout="10">
+    SELECT case_id AS caseId,app_id AS appId,scene_id AS sceneId,
+      created_at AS createdAt,updated_at AS updatedAt
+    FROM validation_case
+    WHERE (updated_at&gt;#{afterAt} OR (updated_at=#{afterAt} AND case_id&gt;#{afterId}))
+    ORDER BY updated_at,case_id LIMIT #{limit}
+  </select>
+  <!-- 整桶重算保证同桶多次更新始终得到当前事实表的最终计数。 -->
+  <select id="caseRows" resultType="meepio.reconcile.api.model.StatisticsModels$CaseStatRow" timeout="10">
+    SELECT FLOOR(c.created_at/3600000)*3600000 AS bucketAt,
+      c.app_id AS appId,c.scene_id AS sceneId,c.plan_key AS planKey,c.plan_id AS planId,
+      c.stage AS stage,c.validation_type AS validationType,c.status AS status,
+      COALESCE(f.resolution,'') AS resolution,COUNT(*) AS caseCount
+    FROM validation_case c LEFT JOIN validation_finding f ON f.case_id=c.case_id
+    WHERE c.app_id=#{appId} AND c.scene_id=#{sceneId}
+      AND c.created_at&gt;=#{fromAt} AND c.created_at&lt;#{toAt}
+    GROUP BY FLOOR(c.created_at/3600000),c.app_id,c.scene_id,c.plan_key,c.plan_id,
+      c.stage,c.validation_type,c.status,COALESCE(f.resolution,'')
+  </select>
+  <select id="checkRows" resultType="meepio.reconcile.api.model.StatisticsModels$CheckStatRow" timeout="10">
+    SELECT FLOOR(c.created_at/3600000)*3600000 AS bucketAt,
+      c.app_id AS appId,c.scene_id AS sceneId,c.plan_key AS planKey,c.plan_id AS planId,
+      r.check_id AS checkId,COALESCE(r.reason_code,'') AS reasonCode,r.status AS status,
+      b.required_flag AS required,COUNT(*) AS checkCount,COUNT(DISTINCT r.case_id) AS caseCount
+    FROM validation_case c
+      JOIN validation_check_result r ON r.case_id=c.case_id
+      JOIN scene_plan_rule b ON b.plan_key=c.plan_key AND b.check_id=r.check_id
+    WHERE c.app_id=#{appId} AND c.scene_id=#{sceneId}
+      AND c.created_at&gt;=#{fromAt} AND c.created_at&lt;#{toAt}
+      AND r.status IN ('FAIL','ERROR','UNCOMPARABLE','SKIP')
+    GROUP BY FLOOR(c.created_at/3600000),c.app_id,c.scene_id,c.plan_key,c.plan_id,
+      r.check_id,COALESCE(r.reason_code,''),r.status,b.required_flag
+  </select>
+  <!-- OPEN 声明与 RESULT 到达均来自轻量收件箱事实，归档后仍可计算覆盖率。 -->
+  <select id="coverageCaseRows" resultType="meepio.reconcile.api.model.StatisticsModels$CoverageCaseRow" timeout="10">
+    SELECT c.case_id AS caseId,c.plan_key AS planKey,
+      EXISTS(SELECT 1 FROM evidence_inbox i WHERE i.case_id=c.case_id AND i.event_type='OPEN') AS declared,
+      EXISTS(SELECT 1 FROM evidence_inbox i WHERE i.case_id=c.case_id AND i.event_type='RESULT') AS reported
+    FROM validation_case c
+    WHERE c.app_id=#{appId} AND c.scene_id=#{sceneId}
+      AND c.created_at&gt;=#{fromAt} AND c.created_at&lt;#{toAt}
+  </select>
+  <select id="coverageSideRows" resultType="meepio.reconcile.api.model.StatisticsModels$CoverageSideRow" timeout="10">
+    SELECT c.case_id AS caseId,c.plan_key AS planKey,s.side AS side,
+      EXISTS(SELECT 1 FROM evidence_inbox i WHERE i.case_id=c.case_id AND i.event_type='OPEN') AS declared,
+      EXISTS(SELECT 1 FROM evidence_inbox i WHERE i.case_id=c.case_id AND i.event_type='RESULT' AND i.side=s.side) AS reported
+    FROM validation_case c JOIN scene_plan_source s ON s.plan_key=c.plan_key
+    WHERE c.app_id=#{appId} AND c.scene_id=#{sceneId}
+      AND c.created_at&gt;=#{fromAt} AND c.created_at&lt;#{toAt}
+  </select>
+  <delete id="deleteCaseRows">
+    DELETE FROM stat_case_hour
+    WHERE app_id=#{appId} AND scene_id=#{sceneId} AND bucket_at=#{bucketAt}
+  </delete>
+  <insert id="insertCaseRows">
+    INSERT INTO stat_case_hour(bucket_at,app_id,scene_id,plan_key,plan_id,stage,
+      validation_type,status,resolution,case_count) VALUES
+    <foreach collection="rows" item="r" separator=",">
+      (#{r.bucketAt},#{r.appId},#{r.sceneId},#{r.planKey},#{r.planId},#{r.stage},
+       #{r.validationType},#{r.status},#{r.resolution},#{r.caseCount})
+    </foreach>
+  </insert>
+  <delete id="deleteCheckRows">
+    DELETE FROM stat_check_hour
+    WHERE app_id=#{appId} AND scene_id=#{sceneId} AND bucket_at=#{bucketAt}
+  </delete>
+  <insert id="insertCheckRows">
+    INSERT INTO stat_check_hour(bucket_at,app_id,scene_id,plan_key,plan_id,check_id,
+      reason_code,status,required_flag,check_count,case_count) VALUES
+    <foreach collection="rows" item="r" separator=",">
+      (#{r.bucketAt},#{r.appId},#{r.sceneId},#{r.planKey},#{r.planId},#{r.checkId},
+       #{r.reasonCode},#{r.status},#{r.required},#{r.checkCount},#{r.caseCount})
+    </foreach>
+  </insert>
+  <delete id="deleteCoverageRows">
+    DELETE FROM stat_coverage_hour
+    WHERE app_id=#{appId} AND scene_id=#{sceneId} AND bucket_at=#{bucketAt}
+  </delete>
+  <insert id="insertCoverageRows">
+    INSERT INTO stat_coverage_hour(bucket_at,app_id,scene_id,plan_key,coverage_level,side,
+      declared_cases,reported_cases,declared_without_result,undeclared_with_result,
+      expected_side_samples,reported_side_samples) VALUES
+    <foreach collection="rows" item="r" separator=",">
+      (#{r.bucketAt},#{r.appId},#{r.sceneId},#{r.planKey},#{r.coverageLevel},#{r.side},
+       #{r.declaredCases},#{r.reportedCases},#{r.declaredWithoutResult},#{r.undeclaredWithResult},
+       #{r.expectedSideSamples},#{r.reportedSideSamples})
+    </foreach>
+  </insert>
+  <select id="findJob" resultType="meepio.reconcile.api.model.StatisticsModels$JobState">
+    SELECT job_id AS jobId,last_scanned_updated_at AS lastScannedUpdatedAt,
+      last_scanned_case_id AS lastScannedCaseId,completed_through AS completedThrough,
+      last_run_at AS lastRunAt,updated_at AS updatedAt
+    FROM stat_job_state WHERE job_id=#{jobId}
+  </select>
+  <!-- 查询侧只读取聚合表；planKeys为空时不过滤，非空时按授权计划过滤。 -->
+  <select id="queryCaseRows" resultType="meepio.reconcile.api.model.StatisticsModels$CaseStatRow" timeout="5">
+    SELECT bucket_at AS bucketAt,app_id AS appId,scene_id AS sceneId,plan_key AS planKey,
+      plan_id AS planId,stage AS stage,validation_type AS validationType,status AS status,
+      resolution AS resolution,case_count AS caseCount
+    FROM stat_case_hour
+    WHERE app_id=#{appId} AND scene_id=#{sceneId}
+      AND bucket_at&gt;=#{fromAt} AND bucket_at&lt;#{toAt}
+    <if test="planKeys != null and planKeys.size() > 0">
+      AND plan_key IN <foreach collection="planKeys" item="k" open="(" close=")" separator=",">#{k}</foreach>
+    </if>
+    ORDER BY bucket_at,plan_id,stage,validation_type,status,resolution
+  </select>
+  <select id="queryCheckRows" resultType="meepio.reconcile.api.model.StatisticsModels$CheckStatRow" timeout="5">
+    SELECT bucket_at AS bucketAt,app_id AS appId,scene_id AS sceneId,plan_key AS planKey,
+      plan_id AS planId,check_id AS checkId,reason_code AS reasonCode,status AS status,
+      required_flag AS required,check_count AS checkCount,case_count AS caseCount
+    FROM stat_check_hour
+    WHERE app_id=#{appId} AND scene_id=#{sceneId}
+      AND bucket_at&gt;=#{fromAt} AND bucket_at&lt;#{toAt}
+    <if test="planKeys != null and planKeys.size() > 0">
+      AND plan_key IN <foreach collection="planKeys" item="k" open="(" close=")" separator=",">#{k}</foreach>
+    </if>
+    ORDER BY bucket_at,plan_id,check_id,reason_code,status
+  </select>
+  <select id="queryCoverageRows" resultType="meepio.reconcile.api.model.StatisticsModels$CoverageStatRow" timeout="5">
+    SELECT bucket_at AS bucketAt,app_id AS appId,scene_id AS sceneId,plan_key AS planKey,
+      coverage_level AS coverageLevel,side AS side,declared_cases AS declaredCases,
+      reported_cases AS reportedCases,declared_without_result AS declaredWithoutResult,
+      undeclared_with_result AS undeclaredWithResult,expected_side_samples AS expectedSideSamples,
+      reported_side_samples AS reportedSideSamples
+    FROM stat_coverage_hour
+    WHERE app_id=#{appId} AND scene_id=#{sceneId}
+      AND bucket_at&gt;=#{fromAt} AND bucket_at&lt;#{toAt}
+    <if test="planKeys != null and planKeys.size() > 0">
+      AND plan_key IN <foreach collection="planKeys" item="k" open="(" close=")" separator=",">#{k}</foreach>
+    </if>
+    ORDER BY bucket_at,plan_key,coverage_level,side
+  </select>
+  <!-- 聚合表没有实例级权限字段；授权计划键先从事实表推导，再用于聚合行过滤。 -->
+  <select id="authorizedPlanKeys" resultType="java.lang.String" timeout="5">
+    SELECT DISTINCT c.plan_key FROM validation_case c
+    WHERE c.app_id=#{appId} AND c.scene_id=#{sceneId}
+      AND c.created_at&gt;=#{fromAt} AND c.created_at&lt;#{toAt}
+      AND (EXISTS(SELECT 1 FROM scene_plan_source s WHERE s.plan_key=c.plan_key AND s.principal=#{principal})
+        OR EXISTS(SELECT 1 FROM validation_task t WHERE t.case_id=c.case_id AND t.principal=#{principal}))
+  </select>
+  <select id="queryAllCaseRows" resultType="meepio.reconcile.api.model.StatisticsModels$CaseStatRow" timeout="5">
+    SELECT bucket_at AS bucketAt,app_id AS appId,scene_id AS sceneId,plan_key AS planKey,
+      plan_id AS planId,stage AS stage,validation_type AS validationType,status AS status,
+      resolution AS resolution,case_count AS caseCount
+    FROM stat_case_hour
+    WHERE bucket_at&gt;=#{fromAt} AND bucket_at&lt;#{toAt}
+    ORDER BY bucket_at,app_id,scene_id,plan_id,stage,validation_type,status,resolution
+  </select>
+</mapper>

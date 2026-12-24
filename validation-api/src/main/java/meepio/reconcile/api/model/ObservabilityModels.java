@@ -190,10 +190,20 @@ public final class ObservabilityModels {
   public static class Overview {
     /** 服务端开始读取本次快照的时间。 */
     public long generatedAt;
+    /** AGGREGATE 表示小时聚合，PRECISE 表示在线精确统计。 */
+    public String statisticsSource = "PRECISE";
+    /** 聚合数据是否覆盖到本次统计窗口上界。 */
+    public boolean statisticsReady = true;
+    /** 聚合任务已完成的数据时间上界，包含该值。 */
+    public long readyThrough;
     /** 本次查询时间下界。 */
     public long fromAt;
     /** 本次查询时间上界。 */
     public long toAt;
+    /** 调用方请求的原始时间下界；小时聚合可能向外扩展到整点。 */
+    public long requestedFromAt;
+    /** 调用方请求的原始时间上界。 */
+    public long requestedToAt;
     /** 符合条件且有读取权限的去重实例总数。 */
     public long total;
     /** 当前状态分布。 */

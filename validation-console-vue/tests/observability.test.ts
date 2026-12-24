@@ -21,6 +21,7 @@ function api(): ObservabilityApi {
     list: vi.fn(),
     detail: vi.fn(),
     overview: vi.fn(),
+    statistics: vi.fn(),
     handle: vi.fn(),
     cancel: vi.fn(),
   };
@@ -83,8 +84,13 @@ function detail(): Detail {
 function overview(): Overview {
   return {
     generatedAt: 1,
+    statisticsSource: "PRECISE",
+    statisticsReady: true,
+    readyThrough: 1,
     fromAt: 1,
     toAt: 2,
+    requestedFromAt: 1,
+    requestedToAt: 2,
     total: 0,
     compared: 0,
     differenceRate: null,
@@ -139,7 +145,7 @@ describe("结果工作区", () => {
   it("统计超限不影响异常列表，修改筛选清除旧页面", async () => {
     const a = api();
     vi.mocked(a.list).mockResolvedValue(empty);
-    vi.mocked(a.overview).mockRejectedValue(Error("超过5000条"));
+    vi.mocked(a.statistics).mockRejectedValue(Error("超过5000条"));
     const s = createObservabilityState(
       () => "token",
       () => "analysis",
@@ -231,7 +237,7 @@ describe("结果工作区", () => {
   it("缺少原因码的分组下钻保留缺值条件", async () => {
     const a = api();
     vi.mocked(a.list).mockResolvedValue(empty);
-    vi.mocked(a.overview).mockResolvedValue(overview());
+    vi.mocked(a.statistics).mockResolvedValue(overview());
     const s = createObservabilityState(
       () => "token",
       () => "analysis",

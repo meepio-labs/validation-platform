@@ -143,7 +143,7 @@ export function createObservabilityState(
       if (section() !== "results" && !next)
         jobs.push(
           api
-            .overview(q)
+            .statistics(q)
             .then((o) => {
               if (id === generation) overview.value = o;
             })

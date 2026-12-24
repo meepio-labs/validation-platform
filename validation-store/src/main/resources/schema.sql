@@ -539,3 +539,106 @@ CREATE INDEX IF NOT EXISTS idx_case_overdue ON validation_case (status,deadline_
 CREATE INDEX IF NOT EXISTS idx_task_overdue ON validation_task (status,deadline_at,task_id);
 
 CREATE INDEX IF NOT EXISTS idx_work_case ON durable_work (case_id,state,work_id);
+
+CREATE TABLE IF NOT EXISTS stat_job_state (
+  job_id VARCHAR(64) NOT NULL,
+  last_scanned_updated_at BIGINT NOT NULL,
+  last_scanned_case_id VARCHAR(64) NOT NULL,
+  completed_through BIGINT NOT NULL,
+  last_run_at BIGINT NOT NULL,
+  updated_at BIGINT NOT NULL,
+  PRIMARY KEY (job_id)
+);
+COMMENT ON TABLE stat_job_state IS '统计聚合任务水位；记录增量扫描游标和已完成数据时间上界';
+COMMENT ON COLUMN stat_job_state.job_id IS '统计任务标识，当前每个物理库固定为platform';
+COMMENT ON COLUMN stat_job_state.last_scanned_updated_at IS '上一条已扫描实例的更新时间，Unix毫秒';
+COMMENT ON COLUMN stat_job_state.last_scanned_case_id IS '同更新时间时的上一条实例标识，组成稳定二元游标';
+COMMENT ON COLUMN stat_job_state.completed_through IS '已完成聚合的数据时间上界，Unix毫秒，包含该值';
+COMMENT ON COLUMN stat_job_state.last_run_at IS '最近一次成功运行时间';
+COMMENT ON COLUMN stat_job_state.updated_at IS '水位最近更新时间';
+
+CREATE TABLE IF NOT EXISTS stat_case_hour (
+  bucket_at BIGINT NOT NULL,
+  app_id VARCHAR(128) NOT NULL,
+  scene_id VARCHAR(128) NOT NULL,
+  plan_key VARCHAR(64) NOT NULL,
+  plan_id VARCHAR(128) NOT NULL,
+  stage VARCHAR(128) NOT NULL,
+  validation_type VARCHAR(32) NOT NULL,
+  status VARCHAR(32) NOT NULL,
+  resolution VARCHAR(16) NOT NULL,
+  case_count BIGINT NOT NULL,
+  PRIMARY KEY (bucket_at,app_id,scene_id,plan_key,stage,validation_type,status,resolution)
+);
+COMMENT ON TABLE stat_case_hour IS '对账实例小时聚合；按创建时间分桶，统计当前状态和处理状态';
+COMMENT ON COLUMN stat_case_hour.bucket_at IS '小时桶下界，Unix毫秒，包含';
+COMMENT ON COLUMN stat_case_hour.app_id IS '应用标识';
+COMMENT ON COLUMN stat_case_hour.scene_id IS '场景标识';
+COMMENT ON COLUMN stat_case_hour.plan_key IS '不可变规则计划键';
+COMMENT ON COLUMN stat_case_hour.plan_id IS '对外展示的规则计划标识';
+COMMENT ON COLUMN stat_case_hour.stage IS '数据采集阶段';
+COMMENT ON COLUMN stat_case_hour.validation_type IS '校验类型';
+COMMENT ON COLUMN stat_case_hour.status IS '实例当前状态';
+COMMENT ON COLUMN stat_case_hour.resolution IS '人工处理状态，没有异常记录时为空字符串';
+COMMENT ON COLUMN stat_case_hour.case_count IS '当前维度组合的实例数';
+CREATE INDEX IF NOT EXISTS idx_stat_case_scene ON stat_case_hour (app_id,scene_id,bucket_at);
+
+CREATE TABLE IF NOT EXISTS stat_check_hour (
+  bucket_at BIGINT NOT NULL,
+  app_id VARCHAR(128) NOT NULL,
+  scene_id VARCHAR(128) NOT NULL,
+  plan_key VARCHAR(64) NOT NULL,
+  plan_id VARCHAR(128) NOT NULL,
+  check_id VARCHAR(128) NOT NULL,
+  reason_code VARCHAR(256) NOT NULL,
+  status VARCHAR(32) NOT NULL,
+  required_flag BOOLEAN NOT NULL,
+  check_count BIGINT NOT NULL,
+  case_count BIGINT NOT NULL,
+  PRIMARY KEY (bucket_at,app_id,scene_id,plan_key,check_id,reason_code,status,required_flag)
+);
+COMMENT ON TABLE stat_check_hour IS '异常规则小时聚合；只统计FAIL、ERROR、UNCOMPARABLE和SKIP';
+COMMENT ON COLUMN stat_check_hour.bucket_at IS '实例创建时间所在小时桶下界';
+COMMENT ON COLUMN stat_check_hour.app_id IS '应用标识';
+COMMENT ON COLUMN stat_check_hour.scene_id IS '场景标识';
+COMMENT ON COLUMN stat_check_hour.plan_key IS '不可变规则计划键';
+COMMENT ON COLUMN stat_check_hour.plan_id IS '对外展示的规则计划标识';
+COMMENT ON COLUMN stat_check_hour.check_id IS '检查项标识';
+COMMENT ON COLUMN stat_check_hour.reason_code IS '异常原因码，缺失时为空字符串';
+COMMENT ON COLUMN stat_check_hour.status IS '异常规则状态';
+COMMENT ON COLUMN stat_check_hour.required_flag IS '规则是否必选';
+COMMENT ON COLUMN stat_check_hour.check_count IS '当前维度组合的规则结果数';
+COMMENT ON COLUMN stat_check_hour.case_count IS '当前维度组合影响的去重实例数';
+CREATE INDEX IF NOT EXISTS idx_stat_check_scene ON stat_check_hour (app_id,scene_id,bucket_at);
+
+CREATE TABLE IF NOT EXISTS stat_coverage_hour (
+  bucket_at BIGINT NOT NULL,
+  app_id VARCHAR(128) NOT NULL,
+  scene_id VARCHAR(128) NOT NULL,
+  plan_key VARCHAR(64) NOT NULL,
+  coverage_level VARCHAR(8) NOT NULL,
+  side VARCHAR(128) NOT NULL,
+  declared_cases BIGINT NOT NULL,
+  reported_cases BIGINT NOT NULL,
+  declared_without_result BIGINT NOT NULL,
+  undeclared_with_result BIGINT NOT NULL,
+  expected_side_samples BIGINT NOT NULL,
+  reported_side_samples BIGINT NOT NULL,
+  PRIMARY KEY (bucket_at,app_id,scene_id,plan_key,coverage_level,side)
+);
+COMMENT ON TABLE stat_coverage_hour IS '采集覆盖率小时聚合；基于OPEN声明和RESULT到达事实计算';
+COMMENT ON COLUMN stat_coverage_hour.bucket_at IS '实例创建时间所在小时桶下界';
+COMMENT ON COLUMN stat_coverage_hour.app_id IS '应用标识';
+COMMENT ON COLUMN stat_coverage_hour.scene_id IS '场景标识';
+COMMENT ON COLUMN stat_coverage_hour.plan_key IS '不可变规则计划键';
+COMMENT ON COLUMN stat_coverage_hour.coverage_level IS '统计级别：CASE实例级，SIDE数据侧级';
+COMMENT ON COLUMN stat_coverage_hour.side IS '数据侧角色，实例级行为空字符串';
+COMMENT ON COLUMN stat_coverage_hour.declared_cases IS '存在OPEN声明的实例数';
+COMMENT ON COLUMN stat_coverage_hour.reported_cases IS '收到至少一侧RESULT的实例数';
+COMMENT ON COLUMN stat_coverage_hour.declared_without_result IS '有声明但没有任何RESULT的实例数';
+COMMENT ON COLUMN stat_coverage_hour.undeclared_with_result IS '未声明但直接上报RESULT的实例数';
+COMMENT ON COLUMN stat_coverage_hour.expected_side_samples IS '声明实例按计划应报的数据侧样本数';
+COMMENT ON COLUMN stat_coverage_hour.reported_side_samples IS '声明实例实际到达且属于应报侧的样本数';
+CREATE INDEX IF NOT EXISTS idx_stat_coverage_scene ON stat_coverage_hour (app_id,scene_id,bucket_at);
+
+CREATE INDEX IF NOT EXISTS idx_case_updated_cursor ON validation_case (updated_at,case_id);

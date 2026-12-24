@@ -37,4 +37,11 @@ public class ObservabilityController {
       @RequestBody Query query) {
     return service.overview(principal, query);
   }
+  /** 返回小时级预聚合看板；复杂筛选自动回退在线精确统计。 */
+  @PostMapping("/statistics")
+  public Overview statistics(
+      @RequestAttribute(BearerAuthenticationFilter.PRINCIPAL) String principal,
+      @RequestBody Query query) {
+    return service.statisticsOverview(principal, query);
+  }
 }
