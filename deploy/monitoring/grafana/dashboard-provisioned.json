@@ -1029,8 +1029,8 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "sum by (state) (reconcile_platform_queue{job=\"reconcile-platform\",monitoring_transport=~\"${monitoring_transport:raw}\"})",
-          "legendFormat": "{{state}}"
+          "expr": "sum by (tenant, state) (reconcile_platform_queue{job=\"reconcile-platform\",monitoring_transport=~\"${monitoring_transport:raw}\"})",
+          "legendFormat": "{{if $labels.tenant}}{{tenant}} {{end}}{{state}}"
         }
       ],
       "fieldConfig": {
@@ -1063,8 +1063,8 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "max by (state, instance) (reconcile_platform_queue_oldest_age_seconds{job=\"reconcile-platform\",monitoring_transport=~\"${monitoring_transport:raw}\"})",
-          "legendFormat": "{{instance}} {{state}}"
+          "expr": "max by (tenant, state, instance) (reconcile_platform_queue_oldest_age_seconds{job=\"reconcile-platform\",monitoring_transport=~\"${monitoring_transport:raw}\"})",
+          "legendFormat": "{{if $labels.tenant}}{{tenant}} {{end}}{{instance}} {{state}}"
         }
       ],
       "fieldConfig": {

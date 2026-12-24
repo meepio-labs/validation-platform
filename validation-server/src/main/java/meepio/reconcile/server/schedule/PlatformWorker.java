@@ -98,7 +98,7 @@ public final class PlatformWorker implements AutoCloseable {
           scheduling.claimOptions());
   }
 
-  /** 低频刷新本实例负责逻辑桶内的队列状态；Prometheus 抓取只读内存 Gauge，不触发 COUNT 查询。 */
+  /** 低频刷新本实例负责逻辑桶内的队列状态；多租户按固定租户标签隔离，抓取不查数据库。 */
   private void refreshQueueMetrics() {
     QueueClaimOptions options = scheduling.claimOptions();
     Map<String, DurableQueue.StateSummary> states = new HashMap<>();
@@ -110,6 +110,7 @@ public final class PlatformWorker implements AutoCloseable {
     service
         .operationalMetrics()
         .queueStates(
+            tenantId,
             pending == null ? 0 : pending.taskCount,
             dead == null ? 0 : dead.taskCount,
             pending == null ? 0 : pending.oldestNextClaimAt,

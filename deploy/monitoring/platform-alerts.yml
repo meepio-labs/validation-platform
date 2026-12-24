@@ -24,12 +24,12 @@ groups:
         labels: {severity: critical}
         annotations: {summary: '平台内部任务进入死信，请在失败任务与补投页面定位并修复'}
       - alert: ReconcileDurableQueueDead
-        expr: reconcile_platform_queue{job="reconcile-platform",monitoring_transport=~"PULL|^$",state="DEAD"} > 0
+        expr: max by (job, instance, tenant) (reconcile_platform_queue{job="reconcile-platform",monitoring_transport=~"PULL|^$",state="DEAD"}) > 0
         for: 2m
         labels: {severity: critical}
         annotations: {summary: '平台持久队列存在死信，请在失败任务与补投页面定位'}
       - alert: ReconcileDurableQueuePendingAge
-        expr: max by (job, instance) (reconcile_platform_queue_oldest_age_seconds{job="reconcile-platform",monitoring_transport=~"PULL|^$",state="PENDING"}) > 300
+        expr: max by (job, instance, tenant) (reconcile_platform_queue_oldest_age_seconds{job="reconcile-platform",monitoring_transport=~"PULL|^$",state="PENDING"}) > 300
         for: 2m
         labels: {severity: warning}
         annotations: {summary: '平台持久队列最老待处理任务持续超过五分钟，请检查执行线程、数据库和下游依赖'}

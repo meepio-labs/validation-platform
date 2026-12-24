@@ -128,6 +128,7 @@ public final class TenantResources implements AutoCloseable {
       PlatformScheduleTransport transport) {
     if (workers.containsKey(tenant))
       throw new IllegalStateException("Tenant worker already configured");
+    metrics.registerTenantQueue(tenant);
     ValidationService service =
         new ValidationService(
             database(tenant),
