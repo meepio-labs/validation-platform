@@ -51,6 +51,7 @@ docs/diagram-results-1-19692a2665a9.svg
 docs/diagram-results-2-f502282d93f6.svg
 docs/diagram-results-3-c8a0122231f1.svg
 docs/diagram-rocketmq-1-019196724d09.svg
+docs/diagram-rocketmq-reliability-1-1ce787dee663.svg
 docs/diagram-rules-1-12cb67ba8414.svg
 docs/diagram-scenarios-1-bd7dba65322e.svg
 docs/diagram-sdk-1-9c928fce0afe.svg
@@ -141,6 +142,7 @@ docs/report-thrift.html
 docs/reporting-contract.html
 docs/reporting-modules.html
 docs/results.html
+docs/rocketmq-reliability.html
 docs/rocketmq.html
 docs/rules.html
 docs/scenarios.html
