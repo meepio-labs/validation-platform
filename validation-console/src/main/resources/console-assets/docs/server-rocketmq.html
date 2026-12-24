@@ -30,9 +30,11 @@ validation:
     consume-thread-min: 2
     consume-thread-max: 8
     max-reconsume-times: 16
-    max-delay-ms: 86400000</code></pre>
+    max-delay-ms: 86400000
+    backlog-monitor-enabled: true
+    backlog-monitor-interval-ms: 30000</code></pre>
 <p>该片段合并到现有平台数据库、HTTP 管理和应用 token 配置。自动装配同时启用证据消费和消息调度；开关是 validation.server.scheduling-mode=ROCKETMQ。没有独立的 evidence.enabled 开关，不能承诺现有配置支持只开消费而保持全部 MYSQL 调度。</p>
-<div class="table-wrap"><table><thead><tr><th>配置</th><th>用途</th></tr></thead><tbody><tr><td>namesrv-addr</td><td>NameServer 路由地址</td></tr><tr><td>producer-group</td><td>平台内部派发/定时消息生产组</td></tr><tr><td>evidence-group / evidence-topic</td><td>接收业务采集结果</td></tr><tr><td>schedule-group</td><td>消费平台调度事件</td></tr><tr><td>dispatch-topic / deadline-topic</td><td>普通执行 / 到期检查</td></tr><tr><td>producer-secrets</td><td>业务 principal 到采集签名密钥</td></tr><tr><td>platform-secret</td><td>平台内部调度签名，业务方不得持有</td></tr><tr><td>consume-thread-min / max</td><td>有界消费者线程配置</td></tr><tr><td>max-reconsume-times</td><td>消费失败重试上限，耗尽后需要监控死信</td></tr><tr><td>send-timeout-ms / max-delay-ms</td><td>Broker 发送预算 / 最大定时时长</td></tr></tbody></table></div>
+<div class="table-wrap"><table><thead><tr><th>配置</th><th>用途</th></tr></thead><tbody><tr><td>namesrv-addr</td><td>NameServer 路由地址</td></tr><tr><td>producer-group</td><td>平台内部派发/定时消息生产组</td></tr><tr><td>evidence-group / evidence-topic</td><td>接收业务采集结果</td></tr><tr><td>schedule-group</td><td>消费平台调度事件</td></tr><tr><td>dispatch-topic / deadline-topic</td><td>普通执行 / 到期检查</td></tr><tr><td>producer-secrets</td><td>业务 principal 到采集签名密钥</td></tr><tr><td>platform-secret</td><td>平台内部调度签名，业务方不得持有</td></tr><tr><td>consume-thread-min / max</td><td>有界消费者线程配置</td></tr><tr><td>max-reconsume-times</td><td>消费失败重试上限，耗尽后需要监控死信</td></tr><tr><td>send-timeout-ms / max-delay-ms</td><td>Broker 发送预算 / 最大定时时长</td></tr><tr><td>backlog-monitor-enabled / backlog-monitor-interval-ms</td><td>Evidence、Dispatch、Deadline 位点差监控开关与采集间隔</td></tr></tbody></table></div>
 <h2 id="四普通-spring-平台">四、普通 Spring 平台</h2>
 <p>已有平台容器显式导入 RocketMqServerConfiguration，提供 RocketMqServerOptions Bean、ValidationServerProperties、ValidationService、PlatformWorker 等平台基础组件，设置 schedulingMode=ROCKETMQ。客户端普通 Spring 接入不需要这些服务端 Bean。</p>
 <h2 id="五消费调度与确认">五、消费、调度与确认</h2>

@@ -201,7 +201,7 @@ export const searchIndex = [
     "summary": "Prometheus/Grafana/Alertmanager 和 SkyWalking 的接入配置。",
     "group": "部署与运维",
     "href": "monitoring.html",
-    "terms": " 一、能力与数据流 Prometheus 拉取时序 平台主动推送时序 当前采集内容 小时级统计聚合的观测边界 二、启用与组合 Spring Boot 平台配置 Maven 打包与 IDEA 普通 Spring / Spring MVC 主动推送到 Prometheus / Collector 通道选择、故障与存活检测 三、Prometheus、Grafana、Alertmanager 抓取配置 指标名称与统计口径 对账业务指标 计数流程与幂等口径 看板业务口径 看板配置 告警与通知 SDK 指标导出 四、Apache SkyWalking Agent 与平台启动 OAP 聚合与告警 五、验证与边界"
+    "terms": " 一、能力与数据流 Prometheus 拉取时序 平台主动推送时序 当前采集内容 小时级统计聚合的观测边界 二、启用与组合 Spring Boot 平台配置 Maven 打包与 IDEA 普通 Spring / Spring MVC 主动推送到 Prometheus / Collector 通道选择、故障与存活检测 三、Prometheus、Grafana、Alertmanager 抓取配置 指标名称与统计口径 对账业务指标 计数流程与幂等口径 看板业务口径 看板配置 告警与通知 SDK 指标导出 四、Apache SkyWalking Agent 与平台启动 OAP 聚合与告警 五、验证与边界 RocketMQ 位点差监控"
   },
   {
     "title": "容量与隔离",

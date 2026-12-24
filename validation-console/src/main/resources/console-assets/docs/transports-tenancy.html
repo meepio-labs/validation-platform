@@ -265,6 +265,8 @@ java -jar validation-server-distribution/target/validation-server-distribution-1
           consume-thread-min: 2
           consume-thread-max: 8
           max-reconsume-times: 16
+          backlog-monitor-enabled: true
+          backlog-monitor-interval-ms: 30000
         beta:
           namesrv-addr: 127.0.0.1:9876
           producer-group: beta-platform-producer
@@ -278,11 +280,13 @@ java -jar validation-server-distribution/target/validation-server-distribution-1
             beta-source: ${BETA_REPORT_MQ_SECRET}
           consume-thread-min: 1
           consume-thread-max: 4
-          max-reconsume-times: 16</code></pre>
+          max-reconsume-times: 16
+          backlog-monitor-enabled: true
+          backlog-monitor-interval-ms: 30000</code></pre>
 <p>启动前校验所有租户均有 MQ 配置，Topic、组名和内部签名密钥不可跨租户复用。应用消息只允许对应租户的已授权主体发送。业务 SDK 继续使用 <code>RocketMqEvidenceTransport(sender, topic)</code>，为不同租户装配固定 sender 和 Topic。</p>
-<p>租户 MQ 模式当前同时提供采集与内部消息调度；尚未拆成“MQ 采集＋MySQL 调度”的独立开关。Broker 需事先创建 Topic 并启用定时消息。SDK 不写业务库本地消息表；平台端持久待发记录用于保证平台数据库提交与调度消息发送可恢复。原 MySQL 到期队列保留处理存量任务，不扫描采集结果主表。</p>
+<p>租户 MQ 模式当前同时提供采集与内部消息调度；尚未拆成“MQ 采集＋MySQL 调度”的独立开关。每个租户可独立开启位点差监控并设置采集间隔，指标带固定 tenant/channel/topic/group 标签。Broker 需事先创建 Topic 并启用定时消息。SDK 不写业务库本地消息表；平台端持久待发记录用于保证平台数据库提交与调度消息发送可恢复。原 MySQL 到期队列保留处理存量任务，不扫描采集结果主表。</p>
 <h2 id="七执行边界与扩展位置">七、执行边界与扩展位置</h2>
-<div class="table-wrap"><table><thead><tr><th>能力</th><th>当前落地</th><th>扩展位置</th></tr></thead><tbody><tr><td>新上报协议</td><td>实现 EvidenceRpc 或 EvidenceTransport</td><td>新增独立客户端、服务端模块，共用平台入口</td></tr><tr><td>RPC 注册发现</td><td>Dubbo ReferenceConfig、SOFA ConsumerConfig、Tars Communicator 可外部提供</td><td>平台部署注入注册中心配置；现有直连工厂可直接联调</td></tr><tr><td>租户存储</td><td>独立数据库、可分配到不同实例</td><td>TODO：资源目录、在线迁移、租户内分表路由</td></tr><tr><td>海量小租户</td><td>每个部署按资源容量分配租户集合</td><td>TODO：共享库 tenant_id 模式、分片和冷热分层，须覆盖全部 SQL 与唯一键</td></tr><tr><td>流量隔离</td><td>本节点租户配额、指定场景写配额、租户库全局速率与并发配额、连接池、Worker、MQ 客户端独立</td><td>TODO：容量压测证明、独立网关资源组</td></tr><tr><td>消息隔离</td><td>应用签名、Topic 与身份一致性校验</td><td>TODO：Broker ACL 凭据自动装配与 Topic 自助开通；部署侧当前管理 Broker 授权</td></tr><tr><td>平台内规则</td><td>统一规则引擎、平台扩展 Bean，每租户 Worker 执行</td><td>平台扩展访问共享路由存储时使用可信 TenantContext</td></tr><tr><td>远程规则回调</td><td>原单租户能力保留</td><td>TODO：租户独立 executorTokens 与回调目标治理；多租户不复用全局回调凭据</td></tr><tr><td>租户管理</td><td>部署配置固定映射、租户内部管理员</td><td>TODO：租户开通工作台、SSO、审批、租户生命周期与操作审计</td></tr><tr><td>可观测性</td><td>结果/异常/看板查询随数据库路由隔离；租户与场景配额拒绝、租户持久队列数量和最老积压年龄均带固定 tenant 标签</td><td>TODO：消费积压告警、跨租户运维总览和更多租户指标标签</td></tr></tbody></table></div>
+<div class="table-wrap"><table><thead><tr><th>能力</th><th>当前落地</th><th>扩展位置</th></tr></thead><tbody><tr><td>新上报协议</td><td>实现 EvidenceRpc 或 EvidenceTransport</td><td>新增独立客户端、服务端模块，共用平台入口</td></tr><tr><td>RPC 注册发现</td><td>Dubbo ReferenceConfig、SOFA ConsumerConfig、Tars Communicator 可外部提供</td><td>平台部署注入注册中心配置；现有直连工厂可直接联调</td></tr><tr><td>租户存储</td><td>独立数据库、可分配到不同实例</td><td>TODO：资源目录、在线迁移、租户内分表路由</td></tr><tr><td>海量小租户</td><td>每个部署按资源容量分配租户集合</td><td>TODO：共享库 tenant_id 模式、分片和冷热分层，须覆盖全部 SQL 与唯一键</td></tr><tr><td>流量隔离</td><td>本节点租户配额、指定场景写配额、租户库全局速率与并发配额、连接池、Worker、MQ 客户端独立</td><td>TODO：容量压测证明、独立网关资源组</td></tr><tr><td>消息隔离</td><td>应用签名、Topic 与身份一致性校验</td><td>TODO：Broker ACL 凭据自动装配与 Topic 自助开通；部署侧当前管理 Broker 授权</td></tr><tr><td>平台内规则</td><td>统一规则引擎、平台扩展 Bean，每租户 Worker 执行</td><td>平台扩展访问共享路由存储时使用可信 TenantContext</td></tr><tr><td>远程规则回调</td><td>原单租户能力保留</td><td>TODO：租户独立 executorTokens 与回调目标治理；多租户不复用全局回调凭据</td></tr><tr><td>租户管理</td><td>部署配置固定映射、租户内部管理员</td><td>TODO：租户开通工作台、SSO、审批、租户生命周期与操作审计</td></tr><tr><td>可观测性</td><td>结果/异常/看板查询随数据库路由隔离；租户与场景配额拒绝、租户持久队列数量、最老积压年龄和 RocketMQ 消费位点差均带固定 tenant 标签</td><td>TODO：跨租户运维总览和更多租户指标标签</td></tr></tbody></table></div>
 <p>租户 Worker 和数据库池独立，但入口网络线程及同一 JVM 的 CPU/内存仍共享；需要强资源隔离时将租户分配到独立部署。一个 JVM 不承载无限多租户，连接数、线程数和 Topic 数应纳入部署容量预算。</p>
 <h2 id="八验收与排查">八、验收与排查</h2>
 <ol><li>未配置新功能时启动原 HTTP 服务，验证原有采集和页面不受影响。</li><li>开启所选 RPC，配置对应签名主体与服务端密钥，用实际采集事件上报，确认回执及最终比对结果。</li><li>用 alpha 凭据上报相同业务键，在 beta 工作台查询应不存在；beta 自行上报后分别有自己的实例。</li><li>alpha 请求伪造 beta 的 tenantId、header 或 Topic，应返回 403 或消费失败，不能落入另一租户库。</li><li>alpha 达到并发配额时返回 429，beta 的入口额度不受影响；为 alpha 某个场景配置 <code>scene-quotas</code> 后，该场景达预算返回 429 且不影响同租户其他场景；业务 SDK 按已配置投递策略处理。</li><li>启用 <code>global-ingest-qps</code> 后，用两个服务实例共享同一 alpha 租户库上报，合计超过全局限额时返回 429；停掉其中一个实例的租户未用令牌应归还，不继续放大另一实例预算。</li><li>启用 <code>global-max-concurrent</code> 后，用两个服务实例共享同一 alpha 租户库并发上报，合计超过全局并发时返回 429；配置不同 <code>global-concurrency-weight</code> 时，两实例获得的公平份额与权重比例一致；实例停止后租约到期，容量可被其他实例使用。</li><li>验证后台规则执行、到期检查、配置列表和结果查询都使用所属租户数据库。</li></ol>
