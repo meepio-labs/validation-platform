@@ -7,6 +7,37 @@ on:
   pull_request:
 
 jobs:
+  mysql:
+    name: Real MySQL E2E
+    runs-on: ubuntu-latest
+    services:
+      mysql:
+        image: mysql:8.0.36
+        env:
+          MYSQL_ROOT_PASSWORD: root
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd "mysqladmin ping -h 127.0.0.1 -proot"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      MYSQL_E2E_ADMIN_URL: jdbc:mysql://127.0.0.1:3306/?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
+      MYSQL_E2E_USER: root
+      MYSQL_E2E_PASSWORD: root
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+      - name: Set up JDK 8
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '8'
+          cache: maven
+      - name: Run real MySQL integration test
+        run: mvn -s config/maven-settings.xml -pl validation-examples -am -Dtest=MySqlE2EIT -DfailIfNoTests=false -Dsurefire.failIfNoSpecifiedTests=false test
+
   backend:
     name: Backend tests
     runs-on: ubuntu-latest

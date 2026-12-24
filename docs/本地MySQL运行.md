@@ -47,4 +47,26 @@ bash scripts/run-server.sh --server.port=9080
 
 运行前配置 JAVA_HOME 指向本机 JDK 8，并注入上述环境变量。前台 Ctrl+C 停止；后台实例按自己的进程管理方式定位和停止，不使用历史文档中的固定 PID。
 
+## 五、真实 MySQL 全链路回归
+
+日常单测主要使用 H2，不能证明真实 MySQL 的建表 SQL、连接行为和调度锁语义。仓库提供显式执行的 `MySqlE2EIT`：它会创建独立临时库，启动真实 `ServerApplication`，发布两个对账计划，通过 HTTP 上报 BASELINE 与 CANDIDATE，并验证 `MATCH`、`DIFF`、超时 `MISSING` 三种终态及其落库结果。测试结束删除临时库。
+
+| 环境变量 | 必填 | 说明 |
+|---|---|---|
+| `MYSQL_E2E_ADMIN_URL` | 是 | 管理连接串，必须以 `/` 结尾且不带库名，例如 `jdbc:mysql://127.0.0.1:3306/?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC` |
+| `MYSQL_E2E_USER` | 是 | 具备创建和删除临时库权限的账号 |
+| `MYSQL_E2E_PASSWORD` | 是 | 管理账号密码；本地空密码可传空值 |
+| `MYSQL_E2E_DATABASE` | 否 | 指定临时库名；不传时自动生成 `validation_e2e_` 前缀库名，仅允许 1~64 位字母、数字和下划线 |
+
+本地执行示例：
+
+```bash
+env MYSQL_E2E_ADMIN_URL='jdbc:mysql://127.0.0.1:3306/?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC' \
+  MYSQL_E2E_USER=root MYSQL_E2E_PASSWORD= \
+  mvn -s config/maven-settings.xml -pl validation-examples -am \
+  -Dtest=MySqlE2EIT -DfailIfNoTests=false -Dsurefire.failIfNoSpecifiedTests=false test
+```
+
+该测试验证 MySQL 8 的 `SKIP_LOCKED` 调度模式、真实建表脚本和核心结果表。GitHub CI 使用 `mysql:8.0.36` 服务容器执行同一测试；没有配置上述环境变量时，测试不会在常规单元测试阶段自动运行。
+
 历史本机联调记录见 [验证记录](验证结果.md)，其中的环境、时间和数据仅代表当时测试，不是当前启动状态。
