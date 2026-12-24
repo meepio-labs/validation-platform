@@ -31,7 +31,7 @@ docs/diagram-discovery-1-e4324b150fd2.svg
 docs/diagram-execution-1-b80b07fc84ee.svg
 docs/diagram-file-buffer-1-aee161d00b38.svg
 docs/diagram-file-buffer-2-2b0fb5c7409f.svg
-docs/diagram-identity-approval-1-8fe0343cf518.svg
+docs/diagram-identity-approval-1-c41788c026f7.svg
 docs/diagram-identity-approval-2-59698679b387.svg
 docs/diagram-low-intrusion-1-556e6a43c1c0.svg
 docs/diagram-modules-1-5e3bc692138d.svg

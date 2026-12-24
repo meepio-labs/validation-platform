@@ -5,7 +5,7 @@ import java.util.*;
 /** 平台 HTTP 路径级 RBAC 策略；未知路径默认拒绝，避免新增接口无意扩大旧角色权限。 */
 public final class HttpAccessPolicy {
   /** 平台路径的能力分类；分类只决定角色集合，不包含业务数据级授权。 */
-  private enum Action {
+  public enum Action {
     /** 业务数据上报与任务回报，具体数据侧仍由服务层校验。 */
     INGEST(EnumSet.of(BearerAuthenticationFilter.Role.ADMIN, BearerAuthenticationFilter.Role.TENANT_ADMIN,
         BearerAuthenticationFilter.Role.OPERATOR, BearerAuthenticationFilter.Role.APPLICATION)),
@@ -39,6 +39,11 @@ public final class HttpAccessPolicy {
 
     Action(Set<BearerAuthenticationFilter.Role> roles) {
       this.roles = Collections.unmodifiableSet(EnumSet.copyOf(roles));
+    }
+
+    /** 判断角色是否具备该路径能力；外部授权前仍必须先通过本内置判定。 */
+    public boolean allows(BearerAuthenticationFilter.Role role) {
+      return roles.contains(role);
     }
   }
 
@@ -113,9 +118,9 @@ public final class HttpAccessPolicy {
     return policy;
   }
 
-  /** 判断角色是否可访问路径；本方法只处理路径能力，不做数据级过滤。 */
-  public boolean allows(BearerAuthenticationFilter.Role role, String path) {
-    if (path == null || !path.startsWith("/")) return false;
+  /** 查询路径对应的平台能力分类；未登记路径返回null，由调用方按默认拒绝处理。 */
+  public Action action(String path) {
+    if (path == null || !path.startsWith("/")) return null;
     Action action = exact.get(path);
     if (action == null) {
       for (Map.Entry<String, Action> entry : prefixes) {
@@ -125,7 +130,13 @@ public final class HttpAccessPolicy {
         }
       }
     }
-    return action != null ? action.roles.contains(role) : allowUnknownPaths;
+    return action;
+  }
+
+  /** 判断角色是否可访问路径；本方法只处理路径能力，不做数据级过滤。 */
+  public boolean allows(BearerAuthenticationFilter.Role role, String path) {
+    Action action = action(path);
+    return action != null ? action.allows(role) : allowUnknownPaths;
   }
 
   /** 登记精确路径。 */

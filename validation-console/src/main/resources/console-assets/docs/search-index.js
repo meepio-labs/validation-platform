@@ -215,7 +215,7 @@ export const searchIndex = [
     "summary": "静态令牌、SSO网关、RBAC、内置发布审批流与外部审批模式。",
     "group": "部署与运维",
     "href": "identity-approval.html",
-    "terms": "认证 RBAC SSO 审批 BUILTIN EXTERNAL 现在已经具备什么 角色权限矩阵 认证模式 静态令牌模式 SSO 网关可信头模式 自定义认证提供者 请求处理顺序 与应用上报身份的关系 发布审批 审批模式 内置审批流程 防绕过规则 HTTP接口 存储 对接公司审批流"
+    "terms": "认证 RBAC SSO 审批 BUILTIN EXTERNAL 现在已经具备什么 角色权限矩阵 认证模式 静态令牌模式 SSO 网关可信头模式 自定义认证提供者 公司授权适配 请求处理顺序 与应用上报身份的关系 发布审批 审批模式 内置审批流程 防绕过规则 HTTP接口 存储 对接公司审批流"
   },
   {
     "title": "失败任务与补投",

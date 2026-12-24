@@ -6,7 +6,12 @@ flowchart TD
   C -->|有权| D{是否POST}
   D -->|否| R3[405]
   D -->|是| E[2MB请求体缓存]
-  E --> F[写入principal/role/认证方式]
+  E --> P{authorization.mode}
+  P -->|BUILTIN| F[写入principal/role/认证方式]
+  P -->|EXTERNAL| Q[AuthorizationProvider公司授权]
+  Q -->|拒绝| R4[403]
+  Q -->|异常或空决策| R5[503失败关闭]
+  Q -->|允许| F
   F --> G[AuthenticatedRoleContext写入角色]
   G --> H[业务控制器]
   H --> I[RoleAuthorization服务层授权]

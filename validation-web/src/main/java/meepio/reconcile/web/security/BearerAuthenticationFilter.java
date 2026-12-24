@@ -37,6 +37,8 @@ public final class BearerAuthenticationFilter extends OncePerRequestFilter {
   private final Set<String> publicGetPaths;
   /** HTTP 路径级权限策略。 */
   private final HttpAccessPolicy accessPolicy;
+  /** 可选外部授权决策提供者；null表示只使用平台内置认证与RBAC。 */
+  private final AuthorizationProvider authorizationProvider;
 
   /** 兼容旧装配：只认证主体，不启用管理路径隔离；字面量admin仍按旧语义视为管理员。 */
   public BearerAuthenticationFilter(Map<String, String> tokens) {
@@ -63,12 +65,22 @@ public final class BearerAuthenticationFilter extends OncePerRequestFilter {
         HttpAccessPolicy.legacy(adminOnlyPaths));
   }
 
-  /** 新装配入口：认证提供者与访问策略均由服务端显式注入。 */
+  /** 新装配入口：认证提供者与访问策略均由服务端显式注入，不启用外部授权扩展点。 */
   public BearerAuthenticationFilter(
       AuthenticationProvider provider,
       Set<String> publicGetPaths,
       HttpAccessPolicy accessPolicy) {
+    this(provider, null, publicGetPaths, accessPolicy);
+  }
+
+  /** 完整装配入口：认证、内置RBAC和可选公司授权适配均由服务端显式注入。 */
+  public BearerAuthenticationFilter(
+      AuthenticationProvider provider,
+      AuthorizationProvider authorizationProvider,
+      Set<String> publicGetPaths,
+      HttpAccessPolicy accessPolicy) {
     this.provider = Objects.requireNonNull(provider, "provider");
+    this.authorizationProvider = authorizationProvider;
     this.accessPolicy = Objects.requireNonNull(accessPolicy, "accessPolicy");
     this.publicGetPaths = new HashSet<>(publicGetPaths);
     for (String path : this.publicGetPaths) {
@@ -111,10 +123,12 @@ public final class BearerAuthenticationFilter extends OncePerRequestFilter {
       reject(response, 405, "POST required");
       return;
     }
-    if (!accessPolicy.allows(identity.role, routePath(request))) {
+    String path = routePath(request);
+    if (!accessPolicy.allows(identity.role, path)) {
       reject(response, 403, "Access denied for role");
       return;
     }
+    HttpAccessPolicy.Action action = accessPolicy.action(path);
     ByteArrayOutputStream body = new ByteArrayOutputStream();
     byte[] buffer = new byte[4096];
     int n;
@@ -124,6 +138,24 @@ public final class BearerAuthenticationFilter extends OncePerRequestFilter {
         return;
       }
       body.write(buffer, 0, n);
+    }
+    if (authorizationProvider != null && action == null) {
+      reject(response, 403, "Unknown authorization action");
+      return;
+    }
+    if (authorizationProvider != null
+        && !authorizeExternally(
+            response,
+            new AuthorizationRequest(
+                identity.principal,
+                identity.role,
+                identity.authenticationType,
+                request.getMethod(),
+                path,
+                request.getQueryString(),
+                action,
+                body.toByteArray()))) {
+      return;
     }
     request.setAttribute(PRINCIPAL, identity.principal);
     request.setAttribute(ROLE, identity.role);
@@ -171,6 +203,27 @@ public final class BearerAuthenticationFilter extends OncePerRequestFilter {
     } finally {
       AuthenticatedRoleContext.clear();
     }
+  }
+
+  /** 调用外部授权扩展点；空决策和运行时异常均按服务不可用失败关闭。 */
+  private boolean authorizeExternally(
+      HttpServletResponse response, AuthorizationRequest request) throws IOException {
+    AuthorizationDecision decision;
+    try {
+      decision = authorizationProvider.authorize(request);
+    } catch (RuntimeException providerFailure) {
+      reject(response, 503, "Authorization provider unavailable");
+      return false;
+    }
+    if (decision == null) {
+      reject(response, 503, "Authorization provider unavailable");
+      return false;
+    }
+    if (!decision.isAllowed()) {
+      reject(response, 403, "Access denied by authorization provider");
+      return false;
+    }
+    return true;
   }
 
   /** 输出统一拒绝响应，不泄露凭据或内部异常堆栈。 */
