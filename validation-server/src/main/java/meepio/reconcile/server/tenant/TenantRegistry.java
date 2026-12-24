@@ -26,6 +26,8 @@ public final class TenantRegistry implements AutoCloseable {
   private final Map<String, Quota> quotas = new LinkedHashMap<>();
   /** 可选的多实例全局配额协调器；null 表示只使用本节点配额。 */
   private final TenantGlobalQuota globalQuota;
+  /** 可选的多实例全局并发协调器；null 表示不启用全局并发配额。 */
+  private final TenantGlobalConcurrency globalConcurrency;
   /** 各租户显式配置的场景配额；key 由租户、应用和场景组成，不从请求动态扩容。 */
   private final Map<SceneKey, Lane> sceneLanes = new LinkedHashMap<>();
   /** 对外只读的身份授权。 */
@@ -61,7 +63,22 @@ public final class TenantRegistry implements AutoCloseable {
       Map<String, TenantDefinition> source,
       meepio.reconcile.server.monitoring.PlatformMetrics metrics,
       TenantGlobalQuota globalQuota) {
+    this(source, metrics, globalQuota, null);
+  }
+
+  /**
+   * 使用平台共享指标、可选全局速率配额和可选全局并发配额创建注册表。
+   *
+   * <p>全局并发槽在本地租户配额通过后执行；全局速率在并发槽通过后执行。任何一步失败都会释放
+   * 本地并发槽位，避免已经通过的本地预算被长时间占用。
+   */
+  public TenantRegistry(
+      Map<String, TenantDefinition> source,
+      meepio.reconcile.server.monitoring.PlatformMetrics metrics,
+      TenantGlobalQuota globalQuota,
+      TenantGlobalConcurrency globalConcurrency) {
     this.globalQuota = globalQuota;
+    this.globalConcurrency = globalConcurrency;
     this.metrics = java.util.Objects.requireNonNull(metrics, "metrics");
     if (source.isEmpty()) throw new IllegalArgumentException("At least one tenant required");
     source.forEach(
@@ -158,28 +175,73 @@ public final class TenantRegistry implements AutoCloseable {
       metrics.tenantRejected(grant.tenantId, direction);
       throw failure;
     }
+    AutoCloseable concurrencyPermit = null;
+    if (globalConcurrency != null) {
+      try {
+        concurrencyPermit =
+            globalConcurrency.acquire(
+                grant.tenantId,
+                direction,
+                localWeight(definitions.get(grant.tenantId), direction),
+                System.nanoTime() / 1000000L);
+      } catch (RuntimeException failure) {
+        q.release(direction);
+        metrics.tenantRejected(grant.tenantId, direction);
+        throw new ProtocolException(503, "Global tenant concurrency unavailable", failure);
+      }
+      if (concurrencyPermit == null) {
+        q.release(direction);
+        metrics.tenantRejected(grant.tenantId, direction);
+        throw new ProtocolException(429, "Global tenant concurrency exceeded");
+      }
+    }
     boolean globalAllowed;
     try {
       globalAllowed =
           globalQuota == null
               || globalQuota.acquire(grant.tenantId, direction, System.nanoTime() / 1000000L);
     } catch (RuntimeException failure) {
+      closeSafely(concurrencyPermit);
       q.release(direction);
       metrics.tenantRejected(grant.tenantId, direction);
       throw new ProtocolException(503, "Global tenant quota unavailable", failure);
     }
     if (!globalAllowed) {
+      closeSafely(concurrencyPermit);
       q.release(direction);
       metrics.tenantRejected(grant.tenantId, direction);
       throw new ProtocolException(429, "Global tenant capacity exceeded");
     }
-    return new Permit(q, direction, TenantContext.open(grant.tenantId));
+    return new Permit(q, direction, concurrencyPermit, TenantContext.open(grant.tenantId));
   }
 
   /** 容器销毁前归还全局租约中的闲置令牌，避免滚动发布浪费容量。 */
   @Override
   public void close() {
     if (globalQuota != null) globalQuota.close();
+    if (globalConcurrency != null) globalConcurrency.close();
+  }
+
+  /** 计算本节点在指定方向上的全局并发权重；未显式配置时沿用本地并发容量。 */
+  private static int localWeight(TenantDefinition definition, Direction direction) {
+    if (direction == Direction.READ) {
+      return Math.max(
+          1,
+          definition.getMaxReadConcurrent() == 0
+              ? definition.getMaxConcurrent()
+              : definition.getMaxReadConcurrent());
+    }
+    return Math.max(1, definition.getMaxConcurrent());
+  }
+
+  /** 尽力释放全局并发许可；释放失败依赖租约到期回收，不向业务请求关闭链路抛出。 */
+  private static void closeSafely(AutoCloseable permit) {
+    if (permit == null) return;
+    try {
+      permit.close();
+    } catch (Exception ignored) {
+      // 租约有固定TTL，短暂释放失败不会造成永久容量损失。
+    }
   }
 
   /**
@@ -209,17 +271,22 @@ public final class TenantRegistry implements AutoCloseable {
     private final Direction direction;
     /** 本线程上下文。 */
     private final TenantContext context;
+    /** 全局并发槽许可；null 表示未启用全局并发。 */
+    private final AutoCloseable globalConcurrency;
     /** 防止重复释放。 */
     private boolean closed;
     /** 内部构造。 */
-    private Permit(Quota quota, Direction direction, TenantContext context) {
+    private Permit(
+        Quota quota, Direction direction, AutoCloseable globalConcurrency, TenantContext context) {
       this.quota = quota;
       this.direction = direction;
+      this.globalConcurrency = globalConcurrency;
       this.context = context;
     }
     /** 先恢复上下文，再释放并发槽位。 */
     public void close() {
       if (!closed) {
+        closeSafely(globalConcurrency);
         context.close();
         quota.release(direction);
         closed = true;

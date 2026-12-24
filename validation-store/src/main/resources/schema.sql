@@ -213,6 +213,16 @@ CREATE TABLE IF NOT EXISTS tenant_global_quota (
   PRIMARY KEY (quota_key)
 );
 
+CREATE TABLE IF NOT EXISTS tenant_global_concurrency (
+  instance_id VARCHAR(128) NOT NULL,
+  direction_key VARCHAR(16) NOT NULL,
+  weight INT NOT NULL,
+  reserved_slots INT NOT NULL,
+  lease_expires_at BIGINT NOT NULL,
+  updated_at BIGINT NOT NULL DEFAULT 0,
+  PRIMARY KEY (instance_id, direction_key)
+);
+
 CREATE TABLE IF NOT EXISTS validation_outcome_evidence (
   outcome_id VARCHAR(96) NOT NULL,
   case_id VARCHAR(64) NOT NULL,

@@ -205,6 +205,16 @@ CREATE TABLE IF NOT EXISTS tenant_global_quota (
   PRIMARY KEY (quota_key)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_bin COMMENT='租户全局速率令牌桶；每个租户库按配置最多WRITE/READ两行，未单独配置读限额时读复用WRITE行，限制所有服务实例的合计速率。';
 
+CREATE TABLE IF NOT EXISTS tenant_global_concurrency (
+  instance_id VARCHAR(128) NOT NULL COMMENT '服务实例唯一标识；异常退出后由租约到期回收容量',
+  direction_key VARCHAR(16) NOT NULL COMMENT '全局并发方向：WRITE写路径，READ读路径；按租户物理库存放',
+  weight INT NOT NULL COMMENT '实例容量权重；用于全局并发槽的公平分配',
+  reserved_slots INT NOT NULL COMMENT '该实例当前占用的全局并发槽数',
+  lease_expires_at BIGINT NOT NULL COMMENT '实例租约到期时间，Unix毫秒；过期后其他实例可回收其容量',
+  updated_at BIGINT NOT NULL DEFAULT 0 COMMENT '最近一次租约更新时间，Unix毫秒；用于运维观察',
+  PRIMARY KEY (instance_id, direction_key)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_bin COMMENT='租户全局并发槽表；按实例和方向记录全局并发占用，限制所有服务实例的合计在途请求，并按权重做公平分配。';
+
 CREATE TABLE IF NOT EXISTS validation_outcome_evidence (
   outcome_id VARCHAR(96) NOT NULL COMMENT '认定事件ID；格式为case_id加冒号加event_seq，关联validation_outcome',
   case_id VARCHAR(64) NOT NULL COMMENT '对账实例键；由应用、场景、方案、批次、阶段、业务关联键生成，关联validation_case',

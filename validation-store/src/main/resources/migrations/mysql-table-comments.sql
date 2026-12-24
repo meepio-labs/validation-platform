@@ -226,6 +226,16 @@ ALTER TABLE `tenant_global_quota`
   MODIFY COLUMN `updated_at` bigint NOT NULL DEFAULT 0 COMMENT '最近一次全局桶更新时间，Unix毫秒；用于运维观察',
   COMMENT='租户全局速率令牌桶；每个租户库按配置最多WRITE/READ两行，未单独配置读限额时读复用WRITE行，限制所有服务实例的合计速率。';
 
+-- 租户全局并发槽表：按实例和方向记录在途请求，权重用于公平分配。
+ALTER TABLE `tenant_global_concurrency`
+  MODIFY COLUMN `instance_id` varchar(128) COLLATE utf8mb4_bin NOT NULL COMMENT '服务实例唯一标识；异常退出后由租约到期回收容量',
+  MODIFY COLUMN `direction_key` varchar(16) COLLATE utf8mb4_bin NOT NULL COMMENT '全局并发方向：WRITE写路径，READ读路径；按租户物理库存放',
+  MODIFY COLUMN `weight` int NOT NULL COMMENT '实例容量权重；用于全局并发槽的公平分配',
+  MODIFY COLUMN `reserved_slots` int NOT NULL COMMENT '该实例当前占用的全局并发槽数',
+  MODIFY COLUMN `lease_expires_at` bigint NOT NULL COMMENT '实例租约到期时间，Unix毫秒；过期后其他实例可回收其容量',
+  MODIFY COLUMN `updated_at` bigint NOT NULL DEFAULT 0 COMMENT '最近一次租约更新时间，Unix毫秒；用于运维观察',
+  COMMENT='租户全局并发槽表；按实例和方向记录全局并发占用，限制所有服务实例的合计在途请求，并按权重做公平分配。';
+
 ALTER TABLE `durable_work`
   MODIFY COLUMN `work_id` varchar(128) COLLATE utf8mb4_bin NOT NULL COMMENT '工作幂等键；平台使用case-deadline:实例ID、dispatch:任务ID或task-deadline:任务ID',
   MODIFY COLUMN `queue_name` varchar(32) COLLATE utf8mb4_bin NOT NULL COMMENT '平台队列：DISPATCH规则派发，DEADLINE到期检查，ROCKETMQ_OUTBOUND内部调度消息待发；客户端不写此表',

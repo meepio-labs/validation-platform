@@ -16,7 +16,7 @@ docs/diagram-architecture-1-05e4e4e05b8d.svg
 docs/diagram-architecture-2-3121dc2837c0.svg
 docs/diagram-business-notifications-1-89b74eb869ab.svg
 docs/diagram-business-notifications-2-b8aa6aaa3714.svg
-docs/diagram-capacity-1-613d8a47d0a4.svg
+docs/diagram-capacity-1-ce0af00a2b1d.svg
 docs/diagram-configuration-1-25456ebca2af.svg
 docs/diagram-console-development-1-8560fa9ca70d.svg
 docs/diagram-correlation-1-163c5b2b75f4.svg
@@ -65,7 +65,7 @@ docs/diagram-storage-3-966d52e555c3.svg
 docs/diagram-storage-4-871d90a805cd.svg
 docs/diagram-storage-5-c05501e13295.svg
 docs/diagram-transports-tenancy-1-ce25f1a6ee32.svg
-docs/diagram-transports-tenancy-2-bc855986b620.svg
+docs/diagram-transports-tenancy-2-612d832484d7.svg
 docs/diagram-transports-tenancy-3-57c04ea0dbef.svg
 docs/diagram-vue-development-1-67abe7df53f3.svg
 docs/diagram-work-operations-1-eef39cd504b1.svg
