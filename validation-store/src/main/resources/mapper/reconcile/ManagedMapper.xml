@@ -12,6 +12,7 @@
     <if test="appId != null and appId != ''"> AND app_id=#{appId}</if>
     <if test="sceneId != null and sceneId != ''"> AND scene_id=#{sceneId}</if>
     <if test="status != null and status != ''"> AND status=#{status}</if> ORDER BY scene_key LIMIT #{limit}</select>
+  <select id="listPublishedScenes" resultType="meepio.reconcile.store.entity.ManagedRows$SceneRow">SELECT * FROM managed_scene WHERE app_id=#{appId} AND published_key IS NOT NULL ORDER BY scene_key LIMIT #{limit}</select>
   <select id="design" resultType="meepio.reconcile.store.entity.ManagedRows$DesignRow">SELECT * FROM managed_design WHERE design_key=#{key}</select>
   <select id="captures" resultType="meepio.reconcile.store.entity.ManagedRows$CaptureRow">SELECT * FROM managed_capture WHERE design_key=#{key} ORDER BY ordinal</select>
   <select id="rules" resultType="meepio.reconcile.store.entity.ManagedRows$RuleRow">SELECT * FROM managed_rule WHERE design_key=#{key} ORDER BY ordinal</select>

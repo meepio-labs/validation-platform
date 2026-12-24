@@ -12,12 +12,12 @@ docs/cross-language-rpc.html
 docs/cross-language.html
 docs/data-lifecycle.html
 docs/deployment.html
-docs/diagram-architecture-1-05e4e4e05b8d.svg
+docs/diagram-architecture-1-d6db0d53e991.svg
 docs/diagram-architecture-2-3121dc2837c0.svg
 docs/diagram-business-notifications-1-93c668736570.svg
 docs/diagram-business-notifications-2-b8aa6aaa3714.svg
 docs/diagram-capacity-1-ce0af00a2b1d.svg
-docs/diagram-configuration-1-25456ebca2af.svg
+docs/diagram-configuration-1-7bb79c3df196.svg
 docs/diagram-console-development-1-8560fa9ca70d.svg
 docs/diagram-correlation-1-163c5b2b75f4.svg
 docs/diagram-correlation-2-2167eeb9d922.svg
@@ -57,6 +57,7 @@ docs/diagram-rocketmq-reliability-1-1ce787dee663.svg
 docs/diagram-rules-1-12cb67ba8414.svg
 docs/diagram-scenarios-1-bd7dba65322e.svg
 docs/diagram-sdk-1-9c928fce0afe.svg
+docs/diagram-sdk-config-refresh-1-eeec57c26716.svg
 docs/diagram-server-rocketmq-1-13eac3091f65.svg
 docs/diagram-server-rpc-1-44fe389a3efa.svg
 docs/diagram-source-rocketmq-1-24a63895982c.svg
@@ -151,6 +152,7 @@ docs/rocketmq.html
 docs/rules.html
 docs/scenarios.html
 docs/schema.html
+docs/sdk-config-refresh.html
 docs/sdk-go-rpc.html
 docs/sdk-go.html
 docs/sdk-python.html

@@ -36,6 +36,23 @@ reconcile:
 
 平台下载配置放入业务 src/main/resources。enabled 默认不开启；开启却缺少 EvidenceTransport 会启动失败。可提供自定义 CollectionOptions、ReconcileKeyResolver Bean，传输类型不改变场景定义。
 
+可选开启配置热更新：
+
+```yaml
+reconcile:
+  app-id: order-app
+  producer: order-app
+  config-refresh:
+    enabled: true
+    base-url: https://reconcile.example.internal
+    token: ${RECONCILE_APP_TOKEN}
+    interval-ms: 60000
+    timeout-ms: 5000
+    scene-ids: limit-check,risk-check
+```
+
+开启后 starter 创建单线程刷新器。它只热更新 bindings、methods 和 scopes；投递线程池、文件缓冲、快照边界和上下文通道变化会保持旧配置并进入 RESTART_REQUIRED。完整说明见 [SDK 配置热更新](../docs/SDK配置热更新.md)。
+
 ## 四、选择通道
 
 | 通道 | 需要的操作 |

@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>SDK 配置热更新 · 对账平台文档</title><link rel="stylesheet" href="docs.css"><script type="module" src="docs.js"></script></head><body><a class="skip" href="#content">跳到正文</a><header><a class="brand" href="index.html">◈ 文档中心</a><span>实时对账平台</span><a href="/studio-vue/" target="_blank" rel="noopener">打开工作台 ↗</a></header><div class="layout"><aside><section class="doc-search" aria-label="搜索文档"><label for="doc-query">搜索文档</label><input id="doc-query" type="search" placeholder="如 Spring、缺边、RocketMQ" autocomplete="off" aria-controls="search-results"><p id="search-status" role="status"></p><div id="search-results" hidden></div></section><nav aria-label="文档导航"><a href="index.html">文档首页</a><a href="quickstart.html">首次使用：快速开始</a><p class="nav-caption">使用指南</p><details class="module-nav"><summary>开始使用</summary><a href="index.html">文档首页</a><a href="quickstart.html">快速开始</a><a href="scenarios.html">选择验证场景</a><a href="concepts.html">核心概念</a></details><details class="module-nav"><summary>配置场景与规则</summary><a href="workbench.html">工作台操作</a><a href="configuration.html">管理与发布配置</a><a href="rules.html">规则配置与执行</a><a href="expressions.html">嵌套与集合规则</a></details><details class="module-nav" open><summary>接入业务应用</summary><a href="onboarding.html">业务接入总流程</a><a href="low-intrusion.html">低侵入数据采集</a><a href="sdk.html">Java SDK 详解</a><a aria-current="page" href="sdk-config-refresh.html">SDK 配置热更新</a><a href="quick-onboarding.html">向导与统一客户端</a><a href="cross-language.html">Python / Go 接入</a><a href="reporting-modules.html">按模块选择上报通道</a><a href="rocketmq.html">RocketMQ 上报</a><a href="cross-language-rpc.html">Python / Go RPC</a><a href="correlation.html">关联与上下文传递</a><a href="discovery.html">直连与注册发现</a><a href="cross-language-discovery.html">Python / Go 注册发现</a><a href="client-delivery.html">客户端可靠性边界</a><a href="file-buffer.html">文件缓冲与异步补传</a></details><details class="module-nav"><summary>查询结果与排查</summary><a href="results.html">结果、异常与看板</a><a href="reporting-contract.html">事件协议与联调</a><a href="faq.html">常见问题</a></details><details class="module-nav"><summary>部署与运维</summary><a href="deployment.html">部署与运行</a><a href="local-mysql.html">本地 MySQL</a><a href="transports-tenancy.html">协议入口与租户配置</a><a href="monitoring.html">运行监控与告警</a><a href="capacity.html">容量与隔离</a><a href="reliability.html">可靠性与能力边界</a><a href="rocketmq-reliability.html">RocketMQ 可靠性演练</a><a href="identity-approval.html">身份认证、审批与权限</a><a href="work-operations.html">失败任务与补投</a><a href="business-notifications.html">业务异常通知与处理</a><a href="work-scheduling.html">调度与超时扩展</a><a href="data-lifecycle.html">数据生命周期与限速补偿</a></details><details class="module-nav"><summary>架构与开发</summary><a href="architecture.html">整体架构</a><a href="execution.html">比对执行与超时</a><a href="modules.html">模块能力</a><a href="packages.html">代码导航</a><a href="storage.html">存储设计</a><a href="schema.html">数据库字段字典</a><a href="operator-extension.html">算子扩展</a><a href="vue-development.html">Vue 开发</a><a href="console-development.html">原版工作台开发</a><a href="docs-maintenance.html">文档维护</a></details><details class="module-nav"><summary>历史参考</summary><a href="verification-history.html">历史验证记录</a></details><p class="nav-caption">模块配置参考</p><details class="module-nav"><summary>采集组件</summary><a href="module-spring.html">普通 Spring / Spring MVC</a><a href="module-boot.html">Spring Boot starter</a><a href="source-rocketmq.html">业务消息 / CDC 数据源</a></details><details class="module-nav"><summary>跨语言接入</summary><a href="contract.html">语言无关协议</a><a href="sdk-python.html">Python 采集与 HTTP / RPC</a><a href="sdk-go.html">Go 采集与 HTTP</a><a href="sdk-go-rpc.html">Go gRPC / Thrift</a></details><details class="module-nav"><summary>上报客户端</summary><a href="report-http.html">原生 HTTP / 核心 SDK</a><a href="report-http-discovery.html">HTTP 注册发现</a><a href="report-openfeign.html">OpenFeign</a><a href="report-rocketmq.html">RocketMQ</a><a href="report-rpc.html">RPC 公共配置</a><a href="report-dubbo.html">Dubbo</a><a href="report-grpc.html">gRPC</a><a href="report-thrift.html">Thrift</a><a href="report-sofa.html">SOFARPC</a><a href="report-brpc.html">bRPC Java</a><a href="report-tars.html">Tars</a></details><details class="module-nav"><summary>平台服务端</summary><a href="server-http.html">HTTP / OpenFeign 服务端</a><a href="server-rpc.html">RPC 公共入口</a><a href="server-rocketmq.html">RocketMQ 消费与调度</a><a href="server-dubbo.html">Dubbo 服务端</a><a href="server-grpc.html">gRPC 服务端</a><a href="server-thrift.html">Thrift 服务端</a><a href="server-sofa.html">SOFARPC 服务端</a><a href="server-brpc.html">bRPC Java 服务端</a><a href="server-tars.html">Tars 服务端</a><a href="server-distribution.html">发行打包与协议选择</a></details><details class="module-nav"><summary>监控平台</summary><a href="monitoring-api.html">监控通用接口</a><a href="monitoring-prometheus.html">Prometheus / Grafana / Alertmanager</a><a href="monitoring-otlp.html">OTLP 主动推送</a><a href="monitoring-skywalking.html">Apache SkyWalking</a><a href="monitoring-sdk.html">SDK 指标导出</a></details><details class="module-nav"><summary>开发与部署参考</summary><a href="module-operators.html">计算算子模块</a><a href="module-console.html">原版工作台模块</a><a href="module-console-vue.html">Vue 工作台模块</a><a href="monitoring-deployment.html">监控部署物料</a><a href="project-overview.html">项目首页</a></details></nav><details open><summary>本页目录</summary><nav aria-label="本页目录"><a class="level-2" href="#一整体流程">一、整体流程</a><a class="level-2" href="#二spring-boot-接入">二、Spring Boot 接入</a><a class="level-2" href="#三普通-spring-接入">三、普通 Spring 接入</a><a class="level-2" href="#四哪些配置可以热更新">四、哪些配置可以热更新</a><a class="level-2" href="#五失败与降级行为">五、失败与降级行为</a><a class="level-2" href="#六权限与数据边界">六、权限与数据边界</a><a class="level-2" href="#七状态查看与验收">七、状态查看与验收</a><a class="level-2" href="#八当前边界">八、当前边界</a></nav></details></aside><main id="content"><div class="breadcrumb"><a href="index.html">文档中心</a> / 接入业务应用</div><p class="page-summary">定时拉取已发布配置，原子更新采集点和方法映射，失败保持旧配置。</p><h1 id="sdk-配置热更新">SDK 配置热更新</h1>
+<p>SDK 配置热更新用于缩短“平台发布”和“业务应用生效”之间的时间。平台发布新采集配置后，开启该能力的 Java Spring SDK 会定时调用 <code>/sdk/config</code> 拉取已发布产物，校验通过后原子替换当前采集配置，业务进程不需要重新部署。</p>
+<p>该能力默认关闭。未开启时仍使用启动文件 <code>reconcile.json</code>；开启后，启动文件仍用于初始化组件，运行期由拉取到的发布产物驱动可热更新字段。</p>
+<h2 id="一整体流程">一、整体流程</h2>
+<figure class="architecture-figure mermaid-figure"><a href="diagram-sdk-config-refresh-1-eeec57c26716.svg" target="_blank" rel="noopener" aria-label="查看大图：架构流程图"><img src="diagram-sdk-config-refresh-1-eeec57c26716.svg" alt="架构流程图" loading="lazy"></a><figcaption>架构流程图 · 点击查看大图，可使用浏览器缩放</figcaption></figure><details><summary>查看图表源码（Mermaid）</summary><div class="code-label">mermaid</div><pre tabindex="0"><code>flowchart LR
+    A[平台发布场景] --&gt; B[冻结已发布 reconcile.json]
+    C[CollectionConfigRefresher 定时器] --&gt;|POST /sdk/config| D[平台 HTTP 入口]
+    D --&gt; E{身份与租户授权}
+    E --&gt;|通过| F[按 appId 和 producer 合并已发布场景]
+    E --&gt;|拒绝| G[返回认证或权限错误]
+    F --&gt; H[返回配置、摘要和场景快照]
+    H --&gt; C
+    C --&gt; I{本地重新计算摘要}
+    I --&gt;|不一致| J[拒绝本次配置]
+    I --&gt;|一致| K[CollectionOptions.validate]
+    K --&gt;|失败| J
+    K --&gt;|通过| L{运行期不可变摘要}
+    L --&gt;|一致| M[原子更新 Collector 与 CaptureAdvisor]
+    L --&gt;|变更| N[标记 RESTART_REQUIRED]
+    J --&gt; O[保持旧配置并记录错误]
+    N --&gt; O
+    M --&gt; P[新 bindings/methods/scopes 生效]
+    P --&gt; Q[业务请求继续采集并上报]</code></pre></details>
+<p>刷新线程独立于业务线程。单次拉取失败、校验失败或需要重启的配置，都不会改变当前正在生效的采集配置。</p>
+<h2 id="二spring-boot-接入">二、Spring Boot 接入</h2>
+<p>在现有 starter 接入基础上增加配置：</p>
+<div class="code-label">yaml</div><pre tabindex="0"><code>reconcile:
+  enabled: true
+  config: classpath:reconcile.json
+  app-id: order-app
+  producer: order-app
+  config-refresh:
+    enabled: true
+    base-url: https://reconcile.example.internal
+    token: ${RECONCILE_APP_TOKEN}
+    interval-ms: 60000
+    timeout-ms: 5000
+    scene-ids: limit-check,risk-check</code></pre>
+<div class="table-wrap"><table><thead><tr><th>配置</th><th>默认值</th><th>说明</th></tr></thead><tbody><tr><td><code>reconcile.config-refresh.enabled</code></td><td><code>false</code></td><td>开启后创建单线程定时刷新器</td></tr><tr><td><code>reconcile.config-refresh.base-url</code></td><td>无</td><td>平台 HTTP 基础地址，必填</td></tr><tr><td><code>reconcile.config-refresh.token</code></td><td>无</td><td>应用身份令牌，必填，由部署环境注入</td></tr><tr><td><code>reconcile.config-refresh.interval-ms</code></td><td><code>60000</code></td><td>距上次刷新结束的间隔，范围 60000～86400000</td></tr><tr><td><code>reconcile.config-refresh.timeout-ms</code></td><td><code>5000</code></td><td>单次 HTTP 拉取超时</td></tr><tr><td><code>reconcile.app-id</code></td><td>首个 binding 的 <code>appId</code></td><td>拉取哪个应用的配置</td></tr><tr><td><code>reconcile.producer</code></td><td><code>appId</code></td><td>多生产者应用必须填写实际生产者</td></tr><tr><td><code>reconcile.config-refresh.scene-ids</code></td><td>空</td><td>逗号分隔场景；为空表示拉取全部已发布场景，每次最多 50 个</td></tr></tbody></table></div>
+<p><code>EvidenceTransport</code> 仍按原有通道接入。配置拉取和证据上报是两个通道；配置拉取失败不会关闭证据上报。</p>
+<h2 id="三普通-spring-接入">三、普通 Spring 接入</h2>
+<p>普通 Spring 导入 <code>CollectionConfiguration</code> 后会创建 <code>CollectionRuntime</code>。业务应用再显式声明刷新器：</p>
+<div class="code-label">java</div><pre tabindex="0"><code>@Bean(initMethod = &quot;start&quot;, destroyMethod = &quot;stop&quot;)
+public CollectionConfigRefresher collectionConfigRefresher(
+        CollectionRuntime runtime,
+        @Value(&quot;${reconcile.platform.url}&quot;) String baseUrl,
+        @Value(&quot;${reconcile.app.token}&quot;) String token) {
+    return new CollectionConfigRefresher(
+            new HttpConfigPullTransport(new HttpJsonClient(baseUrl, token, 5000)),
+            runtime,
+            &quot;order-app&quot;,
+            &quot;order-app&quot;,
+            java.util.Arrays.asList(&quot;limit-check&quot;, &quot;risk-check&quot;),
+            60000L);
+}</code></pre>
+<p>刷新器只依赖 <code>ConfigPullTransport</code> 抽象。当前默认实现为 HTTP；后续增加 RPC 或注册发现配置通道时，业务侧替换该 Bean 即可，不需要改采集组件。</p>
+<h2 id="四哪些配置可以热更新">四、哪些配置可以热更新</h2>
+<div class="table-wrap"><table><thead><tr><th>分类</th><th>字段</th><th>热更新行为</th></tr></thead><tbody><tr><td>采集点</td><td><code>bindings</code></td><td>允许。可新增、删除采集点，调整采样率、采集路径、关联模式和字段映射</td></tr><tr><td>方法映射</td><td><code>methods</code></td><td>允许。配置式 AOP 的新旧方法映射原子替换</td></tr><tr><td>公共作用域</td><td><code>scopes</code></td><td>允许。与 <code>methods</code> 作为同一份快照替换</td></tr><tr><td>投递运行参数</td><td><code>deliveryMode</code>、<code>workerThreads</code>、<code>queueCapacity</code>、重试和超时等</td><td>不允许。线程池、队列和发送器在启动时创建，需重启后生效</td></tr><tr><td>文件缓冲</td><td>文件目录、大小、封口时间、上传参数等</td><td>不允许。需重启后生效</td></tr><tr><td>快照边界</td><td>深度、字节上限等</td><td>不允许。需重启后生效</td></tr><tr><td>上下文通道</td><td><code>propagation</code></td><td>不允许。需重启后生效</td></tr></tbody></table></div>
+<p><code>CollectionRuntime.apply</code> 会先完整校验新配置，再比较运行期不可变字段摘要。只有校验全部通过，才会同时替换 <code>Collector</code> 的绑定和 <code>CaptureAdvisor</code> 的方法/作用域映射；任何一步失败都保持旧配置，避免出现部分场景已更新、部分场景仍旧值的中间状态。</p>
+<h2 id="五失败与降级行为">五、失败与降级行为</h2>
+<div class="table-wrap"><table><thead><tr><th>情况</th><th>SDK 行为</th></tr></thead><tbody><tr><td>平台不可达、认证失败或 HTTP 超时</td><td>保持旧配置，状态置为 <code>ERROR</code>，累计失败次数</td></tr><tr><td>返回 JSON 无法解析或结构校验失败</td><td>保持旧配置，状态置为 <code>ERROR</code></td></tr><tr><td>平台摘要与 SDK 本地重新计算摘要不一致</td><td>拒绝应用，保持旧配置，状态置为 <code>ERROR</code></td></tr><tr><td>新配置变更运行期不可变字段</td><td>保持旧配置，状态置为 <code>RESTART_REQUIRED</code></td></tr><tr><td>配置摘要与当前生效摘要相同</td><td>状态置为 <code>READY</code>，不重复替换运行对象</td></tr></tbody></table></div>
+<p>刷新器使用守护线程，不会因为单次异常终止后续调度；<code>stop</code> 只停止拉取，采集与上报组件继续使用当前配置。</p>
+<h2 id="六权限与数据边界">六、权限与数据边界</h2>
+<ul><li><code>/sdk/config</code> 只返回已发布产物，不返回草稿、脱敏样例和规则计划正文。</li><li>APPLICATION 身份只能读取自己的应用配置，并且不能指定其他 <code>producer</code>。</li><li>平台管理员、租户管理员和运营角色可按应用数据读取权限拉取；只读 VIEWER 不允许调用该接口。</li><li>每次最多合并 50 个场景。为空时若应用已发布场景超过 50 个，接口要求显式指定 <code>sceneIds</code>。</li><li>PAUSED、OFFLINE 场景按平台下载规则输出零采样采集点；热更新后可停止新增采集，但不能远程关闭发送线程池或回滚已在处理的事件。</li></ul>
+<h2 id="七状态查看与验收">七、状态查看与验收</h2>
+<p>刷新器提供 <code>refreshNow()</code> 供启动检查、运维接口或测试手动触发一次。<code>status()</code> 返回不可变快照：</p>
+<div class="table-wrap"><table><thead><tr><th>字段</th><th>说明</th></tr></thead><tbody><tr><td><code>state</code></td><td><code>READY</code>、<code>REFRESHING</code>、<code>ERROR</code>、<code>RESTART_REQUIRED</code>、<code>STOPPED</code> 之一</td></tr><tr><td><code>lastAttemptAt</code> / <code>lastSuccessAt</code></td><td>上次尝试 / 上次成功时间</td></tr><tr><td><code>currentDigest</code></td><td>当前本地生效配置摘要</td></tr><tr><td><code>serverRevision</code></td><td>最近成功响应中的最大场景发布序号</td></tr><tr><td><code>consecutiveFailures</code></td><td>连续失败次数</td></tr><tr><td><code>updateCount</code></td><td>成功发生配置替换的次数</td></tr><tr><td><code>lastError</code></td><td>最近错误分类，不包含令牌和完整网络地址</td></tr></tbody></table></div>
+<p>验收顺序：</p>
+<ol><li>启动应用，确认初始 <code>reconcile.json</code> 可加载，<code>refreshNow()</code> 返回成功。</li><li>在平台发布仅调整采样率或方法映射的新配置。</li><li>等待一个周期或手动调用 <code>refreshNow()</code>，确认 <code>currentDigest</code> 与平台下载文件摘要一致、<code>updateCount</code> 增加。</li><li>触发代理方法，在平台确认新配置下的采集事件和结果。</li><li>再发布变更线程池的新配置，确认 SDK 保持旧配置并进入 <code>RESTART_REQUIRED</code>；按业务发布流程重启应用后生效。</li></ol>
+<h2 id="八当前边界">八、当前边界</h2>
+<ul><li>本能力覆盖 Java 普通 Spring、Spring MVC 和 Spring Boot SDK；Python、Go SDK 暂未接入。</li><li>定时拉取最小间隔为 60 秒，不提供服务端主动推送。</li><li>SDK 状态当前由业务应用自查；平台端还没有 SDK 生效状态回执。</li><li>平台返回完整合并配置。请求中的 <code>currentDigest</code> 用于对齐本地状态，当前不作为服务端增量下载条件。</li></ul><nav class="reading-links" aria-label="继续阅读"><a href="sdk.html">上一篇：Java SDK 详解</a><a href="quick-onboarding.html">下一篇：向导与统一客户端</a></nav><footer>来源：docs/SDK配置热更新.md · 随平台构建更新 · <a href="index.html">返回文档首页</a></footer></main></div></body></html>

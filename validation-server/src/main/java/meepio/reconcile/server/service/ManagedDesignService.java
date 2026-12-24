@@ -13,6 +13,7 @@ import meepio.reconcile.store.Database;
 import meepio.reconcile.store.entity.ManagedRows.*;
 import meepio.reconcile.store.mapper.ManagedMapper;
 import meepio.reconcile.store.repository.RelationalStore;
+import meepio.reconcile.web.security.BearerAuthenticationFilter;
 import meepio.reconcile.web.security.RoleAuthorization;
 import java.util.*;
 import org.springframework.beans.factory.annotation.Qualifier;
@@ -479,6 +480,62 @@ public class ManagedDesignService {
   /** 合并已发布采集配置，按实际生产者过滤；共享投递参数、bindingId、方法映射冲突均拒绝。 */
   public Artifact download(String principal, Export request) {
     admin(principal);
+    return mergedArtifact(request);
+  }
+  /**
+   * SDK运行期配置拉取入口。
+   *
+   * <p>应用身份只能读取自己应用的配置，且不能指定其他生产者；平台角色沿用应用数据读取权限。
+   * 该接口只返回已发布产物，不暴露草稿、样例和规则计划正文。
+   */
+  public SdkConfig sdkConfig(String principal, SdkConfigPull request) {
+    Json.require(request != null && request.appId != null && !request.appId.isEmpty(), "缺少appId");
+    Json.id(request.appId);
+    if (!RoleAuthorization.canReadApplicationData(principal, request.appId))
+      throw new ProtocolException(403, "应用身份只能读取自己的配置");
+    String producer = request.producer == null || request.producer.isEmpty() ? principal : request.producer;
+    Json.id(producer);
+    BearerAuthenticationFilter.Role role =
+        meepio.reconcile.web.security.AuthenticatedRoleContext.current();
+    if (role == BearerAuthenticationFilter.Role.APPLICATION && !principal.equals(producer))
+      throw new ProtocolException(403, "应用身份不能拉取其他生产者配置");
+    List<Key> selected = new ArrayList<>();
+    if (request.sceneIds == null || request.sceneIds.isEmpty()) {
+      // 只查询已发布场景并取 51 条：第 51 条是超限标记，用于强制调用方分批指定场景。
+      List<SceneRow> published = db.read(c -> mapper.listPublishedScenes(request.appId, 51));
+      Json.require(!published.isEmpty(), "应用没有已发布场景");
+      Json.require(published.size() <= 50, "已发布场景超过50个，请指定sceneIds分批拉取");
+      for (SceneRow row : published) selected.add(newKey(row.appId, row.sceneId));
+    } else {
+      Json.require(request.sceneIds.size() <= 50, "每次最多拉取50个场景");
+      Set<String> unique = new HashSet<>();
+      for (String sceneId : request.sceneIds) {
+        Json.id(sceneId);
+        Json.require(unique.add(sceneId), "重复场景：" + sceneId);
+        selected.add(newKey(request.appId, sceneId));
+      }
+    }
+    Export export = new Export();
+    export.scenes = selected;
+    export.producer = producer;
+    Artifact artifact = mergedArtifact(export);
+    SdkConfig out = new SdkConfig();
+    out.reconcile = artifact.reconcile;
+    out.configDigest = Json.digest(artifact.reconcile);
+    long revision = 0;
+    for (SceneRow row : artifact.scenes) {
+      revision = Math.max(revision, row.revision);
+      SdkConfig.SceneSnapshot snapshot = new SdkConfig.SceneSnapshot();
+      snapshot.sceneId = row.sceneId;
+      snapshot.status = row.status;
+      snapshot.revision = row.revision;
+      out.scenes.add(snapshot);
+    }
+    out.revision = revision;
+    return out;
+  }
+  /** 管理端下载与SDK拉取共用的合并逻辑；调用方必须先完成角色和数据级授权。 */
+  private Artifact mergedArtifact(Export request) {
     Json.require(
         request != null
             && request.scenes != null
@@ -679,6 +736,14 @@ public class ManagedDesignService {
     Json.id(key.appId);
     Json.id(key.sceneId);
     return sceneKey(key.appId, key.sceneId);
+  }
+  /** 构造并校验场景请求键，避免SDK入口直接拼接受信任对象。 */
+  private Key newKey(String appId, String sceneId) {
+    Key key = new Key();
+    key.appId = appId;
+    key.sceneId = sceneId;
+    key(key);
+    return key;
   }
   /** 缺失场景使用404，避免空对象被当成新场景修改。 */
   private SceneRow require(SceneRow row) {

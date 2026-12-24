@@ -91,6 +91,13 @@
           "keywords": "AOP AFTER_COMMIT CALLER_RUNS"
         },
         {
+          "path": "docs/SDK配置热更新.md",
+          "slug": "sdk-config-refresh",
+          "title": "SDK 配置热更新",
+          "summary": "定时拉取已发布配置，原子更新采集点和方法映射，失败保持旧配置。",
+          "keywords": "配置 拉取 热更新 CollectionRuntime"
+        },
+        {
           "path": "docs/简化接入与平台演进.md",
           "slug": "quick-onboarding",
           "title": "向导与统一客户端",

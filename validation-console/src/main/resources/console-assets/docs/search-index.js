@@ -40,7 +40,7 @@ export const searchIndex = [
     "summary": "保存、复制、发布审批、按生产者下载、暂停及下线。",
     "group": "配置场景与规则",
     "href": "configuration.html",
-    "terms": "reconcile.json 使用流程 草稿与发布隔离 多场景配置下载 平台生命周期 存储结构 管理接口 代码入口与数据库升级"
+    "terms": "reconcile.json 使用流程 草稿与发布隔离 多场景配置下载与 SDK 拉取 平台生命周期 存储结构 管理接口 代码入口与数据库升级"
   },
   {
     "title": "规则配置与执行",
@@ -75,7 +75,14 @@ export const searchIndex = [
     "summary": "Spring XML、JavaConfig、Boot、注解、事务和线程池。",
     "group": "接入业务应用",
     "href": "sdk.html",
-    "terms": "AOP AFTER_COMMIT CALLER_RUNS 选择接入方式 普通 Spring XML 普通 Spring Java 配置 Spring Boot 采集链路指标 上下文关联：新老逻辑共享一个键 规则关联：双边无法传上下文 无注解 AOP 单边新增逻辑与计算依据 写入结果与事务 消息和查询接入 采样、异常与容量 上报模式与线程池策略 业务隔离与时间边界 监控字段"
+    "terms": "AOP AFTER_COMMIT CALLER_RUNS 选择接入方式 普通 Spring XML 普通 Spring Java 配置 Spring Boot 配置拉取与热更新 采集链路指标 上下文关联：新老逻辑共享一个键 规则关联：双边无法传上下文 无注解 AOP 单边新增逻辑与计算依据 写入结果与事务 消息和查询接入 采样、异常与容量 上报模式与线程池策略 业务隔离与时间边界 监控字段"
+  },
+  {
+    "title": "SDK 配置热更新",
+    "summary": "定时拉取已发布配置，原子更新采集点和方法映射，失败保持旧配置。",
+    "group": "接入业务应用",
+    "href": "sdk-config-refresh.html",
+    "terms": "配置 拉取 热更新 CollectionRuntime 一、整体流程 二、Spring Boot 接入 三、普通 Spring 接入 四、哪些配置可以热更新 五、失败与降级行为 六、权限与数据边界 七、状态查看与验收 八、当前边界"
   },
   {
     "title": "向导与统一客户端",

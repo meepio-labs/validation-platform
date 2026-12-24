@@ -1,6 +1,10 @@
 package meepio.reconcile.boot;
 
 import meepio.reconcile.api.transport.EvidenceTransport;
+import meepio.reconcile.api.http.HttpJsonClient;
+import meepio.reconcile.spring.config.CollectionConfigRefresher;
+import meepio.reconcile.spring.config.CollectionRuntime;
+import meepio.reconcile.spring.config.HttpConfigPullTransport;
 import meepio.reconcile.monitoring.sdk.SdkDeliveryMetricsExporter;
 import meepio.reconcile.sdk.capture.AsyncEvidencePublisher;
 import meepio.reconcile.sdk.capture.Collector;
@@ -85,6 +89,43 @@ public class CollectionAutoConfiguration {
   public CaptureAdvisor collectionAdvisor(Collector collector, CollectionOptions options) {
     return new CaptureAdvisor(collector, options.methods, options.scopes);
   }
+  /** 提供热更新网关；Boot和普通Spring均使用同一套原子替换逻辑。 */
+  @Bean
+  @ConditionalOnMissingBean
+  public CollectionRuntime collectionRuntime(
+      CollectionOptions options, Collector collector, CaptureAdvisor advisor) {
+    return new CollectionRuntime(options, collector, advisor);
+  }
+  /** 配置刷新默认关闭；开启后必须提供平台HTTP地址和SDK认证令牌。 */
+  @Bean(initMethod = "start", destroyMethod = "stop")
+  @ConditionalOnProperty(
+      name = "reconcile.config-refresh.enabled",
+      havingValue = "true",
+      matchIfMissing = false)
+  @ConditionalOnMissingBean(CollectionConfigRefresher.class)
+  public CollectionConfigRefresher collectionConfigRefresher(
+      CollectionOptions options,
+      CollectionRuntime runtime,
+      @Value("${reconcile.config-refresh.base-url}") String baseUrl,
+      @Value("${reconcile.config-refresh.token}") String token,
+      @Value("${reconcile.app-id:}") String configuredAppId,
+      @Value("${reconcile.producer:}") String producer,
+      @Value("${reconcile.config-refresh.scene-ids:}") String sceneIds,
+      @Value("${reconcile.config-refresh.interval-ms:60000}") long intervalMs,
+      @Value("${reconcile.config-refresh.timeout-ms:5000}") int timeoutMs) {
+    String appId = configuredAppId == null || configuredAppId.isEmpty() ? defaultAppId(options) : configuredAppId;
+    java.util.List<String> scenes = new java.util.ArrayList<String>();
+    if (sceneIds != null && !sceneIds.isEmpty()) {
+      for (String scene : sceneIds.split(",")) {
+        String value = scene.trim();
+        if (!value.isEmpty()) scenes.add(value);
+      }
+    }
+    HttpConfigPullTransport transport =
+        new HttpConfigPullTransport(new HttpJsonClient(baseUrl, token, timeoutMs));
+    return new CollectionConfigRefresher(
+        transport, runtime, appId, producer, scenes, intervalMs);
+  }
   /** 未存在自动代理创建器时启用原生 Advisor 代理，避免重复代理。 */
   @Bean
   @ConditionalOnMissingBean(
@@ -92,5 +133,11 @@ public class CollectionAutoConfiguration {
   public static org.springframework.aop.framework.autoproxy.DefaultAdvisorAutoProxyCreator
       collectionAutoProxyCreator() {
     return new org.springframework.aop.framework.autoproxy.DefaultAdvisorAutoProxyCreator();
+  }
+  /** 未显式配置应用标识时使用首个绑定应用，保持与平台“单应用配置包”约束一致。 */
+  private static String defaultAppId(CollectionOptions options) {
+    if (options == null || options.bindings == null || options.bindings.isEmpty())
+      throw new IllegalArgumentException("reconcile.app-id is required when bindings are empty");
+    return options.bindings.get(0).appId;
   }
 }
