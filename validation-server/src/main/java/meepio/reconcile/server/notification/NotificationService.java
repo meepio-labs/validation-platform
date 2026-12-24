@@ -7,6 +7,7 @@ import meepio.reconcile.api.support.Json;
 import meepio.reconcile.store.Database;
 import meepio.reconcile.store.mapper.NotificationMapper;
 import meepio.reconcile.store.queue.DurableQueue;
+import meepio.reconcile.web.security.RoleAuthorization;
 import java.sql.Connection;
 import java.util.*;
 import java.util.function.LongSupplier;
@@ -55,7 +56,8 @@ public final class NotificationService {
   private void authorize(String p, String app) {
     authorizePrincipal(p);
     id(app, 128);
-    if (!"admin".equals(p) && !app.equals(p)) throw new ProtocolException(403, "需要应用所有者权限");
+    if (!RoleAuthorization.canReadApplicationData(p, app))
+      throw new ProtocolException(403, "需要应用或平台读取权限");
     if (tenants != null) tenants.verifyApp(meepio.reconcile.api.security.TenantContext.required(), app);
   }
   /** 读取场景订阅。 */
@@ -66,7 +68,8 @@ public final class NotificationService {
   }
   /** 保存订阅并校验乐观锁；网络重试携带相同内容和旧序号时返回已提交结果。 */
   public Subscription save(String p, Subscription incoming) {
-    if (!"admin".equals(p)) throw new ProtocolException(403, "需要管理员权限");
+    if (!RoleAuthorization.canManageConfiguration(p))
+      throw new ProtocolException(403, "需要租户管理员权限");
     require(incoming != null, "订阅不能为空");
     Subscription s = Json.copy(incoming, Subscription.class);
     authorize(p, s.appId);

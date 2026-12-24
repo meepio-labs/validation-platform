@@ -19,6 +19,7 @@ import meepio.reconcile.store.queue.DurableQueue;
 import meepio.reconcile.store.repository.RelationalStore;
 import meepio.reconcile.store.routing.SingleStorageRouter;
 import meepio.reconcile.store.routing.StorageRouter;
+import meepio.reconcile.web.security.RoleAuthorization;
 import java.sql.*;
 import java.util.*;
 import java.util.function.LongSupplier;
@@ -156,7 +157,8 @@ public final class ValidationService {
   /** 在调用方已开启的事务内注册计划，供配置产物与计划原子发布；禁止直接对外暴露。 */
   // TODO(APPROVAL_PROVIDER): 将/scenes直接注册和全部工作台发布入口纳入同一审批服务授权，防止旁路发布。
   void registerSceneInTransaction(String principal, ScenePlan incoming) {
-    if (!"admin".equals(principal)) throw new ProtocolException(403, "Administrator required");
+    if (!RoleAuthorization.canManageConfiguration(principal))
+      throw new ProtocolException(403, "需要租户管理员权限");
     ScenePlan plan = Json.copy(incoming, ScenePlan.class);
     meepio.reconcile.server.approval.PublishApproval approval =
         new meepio.reconcile.server.approval.PublishApproval();
@@ -700,11 +702,10 @@ public final class ValidationService {
 
   /** 根据应用、来源、执行者和管理员身份检查读取权限。 */
   void authorizeRead(String principal, CaseView cv) {
-    if (!principal.equals(cv.appId)
-        && !"admin".equals(principal)
-        && !cv.plan.sources.containsValue(principal)
-        && cv.tasks.values().stream().noneMatch(s -> principal.equals(s.task.principal)))
-      throw new ProtocolException(403, "Case access denied");
+    if (RoleAuthorization.canReadApplicationData(principal, cv.appId)) return;
+    if (cv.plan.sources.containsValue(principal)
+        || cv.tasks.values().stream().anyMatch(s -> principal.equals(s.task.principal))) return;
+    throw new ProtocolException(403, "Case access denied");
   }
 
   /** 鉴权后读取差异及处理记录，没有差异时返回空。 */
@@ -740,7 +741,7 @@ public final class ValidationService {
         c -> {
           CaseView cv = load(c, h.caseId, true);
           if (cv == null) throw new ProtocolException(404, "Unknown case");
-          if (!principal.equals(cv.appId) && !"admin".equals(principal))
+          if (!RoleAuthorization.canHandleData(principal, cv.appId))
             throw new ProtocolException(403, "Owner required");
           Json.require(
               Arrays.asList("OPEN", "EXPECTED", "FIXED", "IGNORED").contains(h.resolution)
@@ -801,7 +802,8 @@ public final class ValidationService {
   /** 按游标和有界条数读取结果变更流水，供数仓/分析增量消费；要求管理员权限。 */
   public java.util.List<com.fasterxml.jackson.databind.JsonNode> outcomes(
       String principal, long after, int limit) {
-    if (!"admin".equals(principal)) throw new ProtocolException(403, "Administrator required");
+    if (!RoleAuthorization.canManageConfiguration(principal))
+      throw new ProtocolException(403, "需要租户管理员权限");
     Json.require(after >= 0 && limit > 0 && limit <= 500, "Invalid cursor/limit");
     return db.read(
         c -> {

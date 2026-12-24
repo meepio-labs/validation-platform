@@ -10,6 +10,7 @@ import meepio.reconcile.store.Database;
 import meepio.reconcile.store.mapper.ObservabilityMapper;
 import meepio.reconcile.store.mapper.StatisticsMapper;
 import meepio.reconcile.store.repository.RelationalStore;
+import meepio.reconcile.web.security.RoleAuthorization;
 import java.util.*;
 import java.util.concurrent.Semaphore;
 import org.springframework.beans.factory.annotation.Qualifier;
@@ -53,7 +54,7 @@ public final class ObservabilityService {
     return db.read(
         c -> {
           List<CaseRow> rows =
-              db.mapper(ObservabilityMapper.class).cases(principal, q, q.limit + 1);
+              db.mapper(ObservabilityMapper.class).cases(dataPrincipal(principal), q, q.limit + 1);
           Page page = new Page();
           boolean more = rows.size() > q.limit;
           page.rows.addAll(rows.subList(0, Math.min(q.limit, rows.size())));
@@ -87,7 +88,7 @@ public final class ObservabilityService {
           detail.instance = cv;
           detail.summary = db.mapper(ObservabilityMapper.class).summary(caseId);
           detail.finding = store.finding(caseId);
-          detail.canHandle = "admin".equals(principal) || principal.equals(cv.appId);
+          detail.canHandle = RoleAuthorization.canHandleData(principal, cv.appId);
           return detail;
         });
   }
@@ -109,7 +110,7 @@ public final class ObservabilityService {
       return db.read(
           c -> {
             ObservabilityMapper mapper = db.mapper(ObservabilityMapper.class);
-            List<CaseRow> rows = mapper.cases(principal, q, MAX_CASES + 1);
+            List<CaseRow> rows = mapper.cases(dataPrincipal(principal), q, MAX_CASES + 1);
             if (rows.size() > MAX_CASES)
               throw new ProtocolException(422, "时间窗内实例超过 5000 条，请缩小时间范围或增加筛选条件");
             Overview o = new Overview();
@@ -212,10 +213,10 @@ public final class ObservabilityService {
           JobState job = mapper.findJob(meepio.reconcile.server.statistics.StatisticsService.JOB_ID);
           long readyThrough = job == null ? 0L : job.completedThrough;
           List<String> authorized =
-              "admin".equals(principal) || principal.equals(q.appId)
+              RoleAuthorization.canReadApplicationData(principal, q.appId)
                   ? null
                   : mapper.authorizedPlanKeys(
-                      principal, q.appId, q.sceneId, fromAt, toAt);
+                      dataPrincipal(principal), q.appId, q.sceneId, fromAt, toAt);
           if (authorized != null && authorized.isEmpty())
             return emptyStatistics(fromAt, toAt, requestedFromAt, requestedToAt, readyThrough);
 
@@ -475,6 +476,11 @@ public final class ObservabilityService {
     if (value == null || value.trim().isEmpty()) return null;
     require(value.length() <= max, "筛选字段过长");
     return value.trim();
+  }
+
+  /** 平台角色读取当前租户全量投影；应用身份继续按数据来源和任务主体过滤。 */
+  private static String dataPrincipal(String principal) {
+    return RoleAuthorization.canReadTenantData(principal) ? "admin" : principal;
   }
   /** 统一返回可呈现给前端的参数错误。 */
   private static void require(boolean ok, String message) {

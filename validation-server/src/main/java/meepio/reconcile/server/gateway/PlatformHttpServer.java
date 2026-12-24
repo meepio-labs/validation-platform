@@ -5,6 +5,7 @@ import meepio.reconcile.api.http.HttpJsonServer;
 import meepio.reconcile.api.model.Models.*;
 import meepio.reconcile.api.support.Json;
 import meepio.reconcile.server.service.ValidationService;
+import meepio.reconcile.web.security.RoleAuthorization;
 import java.util.*;
 
 /** 轻量平台 HTTP 导出适配；主应用使用 Spring MVC 控制器。 */
@@ -48,7 +49,7 @@ public final class PlatformHttpServer implements AutoCloseable {
                   OutcomeQuery query = Json.read(body, OutcomeQuery.class);
                   return service.outcomes(principal, query.after, query.limit);
                 case "/metrics":
-                  if (!"admin".equals(principal))
+                  if (!RoleAuthorization.canManageConfiguration(principal))
                     throw new ProtocolException(403, "Administrator required");
                   return service.metrics();
                 default:

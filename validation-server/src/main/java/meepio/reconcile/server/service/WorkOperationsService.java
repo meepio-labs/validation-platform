@@ -9,6 +9,7 @@ import meepio.reconcile.store.Database;
 import meepio.reconcile.store.entity.StorageRows.TaskRow;
 import meepio.reconcile.store.mapper.PlatformSqlMapper;
 import meepio.reconcile.store.mapper.WorkOperationsMapper;
+import meepio.reconcile.web.security.RoleAuthorization;
 import java.util.*;
 import java.util.function.LongSupplier;
 import org.springframework.beans.factory.annotation.Qualifier;
@@ -34,7 +35,8 @@ public final class WorkOperationsService {
   }
   /** 仅管理员可读取平台内部工作，不向普通上报身份暴露其它应用任务。 */
   private static void authorize(String principal) {
-    if (!"admin".equals(principal)) throw new ProtocolException(403, "需要当前租户管理员权限");
+    if (!RoleAuthorization.canOperate(principal))
+      throw new ProtocolException(403, "需要运营或租户管理员权限");
   }
   /** 参数错误统一返回422。 */
   private static void require(boolean value, String message) {
