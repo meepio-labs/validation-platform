@@ -63,10 +63,11 @@ LIMIT :batchSize;</code></pre>
       cleanup-interval-ms: 60000</code></pre>
 <p>普通 Spring 使用 <code>new PlatformWorker(...).scheduling(options)</code>，在首次调用或 <code>start()</code> 前装配 <code>WorkSchedulingOptions</code>；配置被复制并验证。Boot 属性前缀为 <code>validation.server.work-scheduling</code>。线程数范围 1..64，批量 1..1000，线程数不能超过批量；租约 3 秒..1 小时；默认 30 秒。启动时会验证调度列和领取模式。</p>
 <p>固定桶算法为 <code>CRC32(UTF8(work_id)) % 256</code>，与实例数无关。分两组部署可分别负责 0..127 和 128..255；同组可部署两个相同桶范围的副本实现接管，使用 token 竞争。单副本组故障后，没有其他覆盖该桶的实例就不会自动转移到别组。当前没有动态分桶协调器，部署侧须保证每个租户数据库的 0..255 都有负责实例。</p>
-<p>全桶查询使用 <code>idx_work_claim(queue_name,state,next_claim_at,work_id)</code>；分桶预留 <code>idx_work_bucket(queue_name,state,work_bucket,next_claim_at,work_id)</code>。范围分桶与全局时间排序的组合仍可能产生过滤或排序，不能把逻辑分桶理解为扫描量必然线性下降。上线使用真实数据跑 EXPLAIN，再确认索引与归属颗粒度。</p>
+<p>全桶查询使用 <code>idx_work_claim(queue_name,state,next_claim_at,work_id)</code>；分桶预留 <code>idx_work_bucket(queue_name,state,work_bucket,next_claim_at,work_id)</code>。队列低频观测使用 <code>idx_work_state_bucket(state,work_bucket,next_claim_at)</code>，一条 SQL 返回 PENDING/DEAD 数量和最早可竞争时间。范围分桶与全局时间排序的组合仍可能产生过滤或排序，不能把逻辑分桶理解为扫描量必然线性下降。上线使用真实数据跑 EXPLAIN，再确认索引与归属颗粒度。</p>
 <p>每个租户独立 Worker 使用这些配置并创建自己的线程池；总线程和数据库连接预算要乘以租户数。连接池需同时覆盖接收、规则、到期、发送后的确认、续租和查询。桶只是调度任务归属，租户内结果表仍未物理分表。</p>
 <h2 id="五存量迁移与清理">五、存量迁移与清理</h2>
 <p>已有 MySQL 必须先执行 <code>validation-store/src/main/resources/migrations/work-scheduling-mysql.sql</code>，再启动新代码。使用有 DDL 权限的部署账号，应用读写账号不负责迁移。停止旧的接收、调度、通知和人工补投写入者后操作；旧写法不会维护 <code>next_claim_at</code>，不允许新旧代码混跑。<code>initialize-schema</code> 不能代替 ALTER 迁移。大表回填使用脚本中的有界游标方式，每批提交，索引创建仍需评估维护窗口。</p>
+<p>已有 MySQL 启用队列积压年龄指标前，低峰期执行 <code>validation-store/src/main/resources/migrations/queue-backlog-age-mysql.sql</code> 创建 <code>idx_work_state_bucket</code>。新库完整 DDL 已包含该索引；大表执行前先评估锁表或在线 DDL 时间。</p>
 <p>新增字段：</p>
 <div class="table-wrap"><table><thead><tr><th>字段</th><th>用途</th></tr></thead><tbody><tr><td>work_bucket</td><td>稳定的 0..255 逻辑桶；扩容时调整负责范围即可</td></tr><tr><td>next_claim_at</td><td>待执行时间与有效领取租约的到期时间；用于缩小候选范围</td></tr><tr><td>completed_at</td><td>成功完成的 Unix 毫秒时间；0 表示未完成或历史时间未知</td></tr></tbody></table></div>
 <p><code>done-retention-ms=0</code> 默认不删任务。显式开启时最少保留一小时，具体值应覆盖运维追溯和补偿窗口。例如七天为 <code>604800000</code>。每轮每个队列最多删除 <code>cleanup-batch-size</code> 条；只清理 DISPATCH、DEADLINE、ROCKETMQ_OUTBOUND 的过期 DONE，历史 <code>completed_at=0</code> 不删除，PENDING、DEAD、NOTIFICATION 和 <code>work_operation</code> 审计不删除。成功任务元数据删除后，工作详情不再可查，证据、报告和异常处理记录保留。已清理任务键不能再作为永久去重凭据，原始实例、任务、事件幂等数据的生命周期须单独规划。</p>

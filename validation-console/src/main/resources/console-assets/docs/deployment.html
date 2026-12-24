@@ -35,6 +35,8 @@ java -jar validation-server-distribution/target/validation-server-distribution-1
 -- validation-store/src/main/resources/migrations/observability-index-mysql.sql</code></pre>
 <p>已有库启用归档治理前，在完成生命周期基础迁移后执行：</p>
 <div class="code-label">sql</div><pre tabindex="0"><code>-- validation-store/src/main/resources/migrations/lifecycle-governance-mysql.sql</code></pre>
+<p>已有库启用持久队列最老积压年龄指标前，低峰期执行：</p>
+<div class="code-label">sql</div><pre tabindex="0"><code>-- validation-store/src/main/resources/migrations/queue-backlog-age-mysql.sql</code></pre>
 <p>统计聚合配置如下；查询接口不受 <code>enabled</code> 影响，仍可读取历史聚合数据。</p>
 <div class="table-wrap"><table><thead><tr><th>配置项</th><th>默认值</th><th>说明</th></tr></thead><tbody><tr><td><code>validation.server.statistics.enabled</code></td><td><code>true</code></td><td>是否启动后台聚合线程</td></tr><tr><td><code>validation.server.statistics.poll-ms</code></td><td><code>30000</code></td><td>两次聚合的固定间隔</td></tr><tr><td><code>validation.server.statistics.batch-size</code></td><td><code>500</code></td><td>每轮最多扫描实例更新数，100~5000</td></tr><tr><td><code>validation.server.statistics.scan-lag-ms</code></td><td><code>5000</code></td><td>安全滞后，降低长事务晚提交影响</td></tr><tr><td><code>validation.server.statistics.max-buckets-per-run</code></td><td><code>64</code></td><td>每轮最多重算小时桶数，1~500</td></tr><tr><td><code>validation.server.statistics.lease-owner</code></td><td>进程内随机标识</td><td>多实例部署时建议配置为稳定且唯一的实例标识</td></tr><tr><td><code>validation.server.statistics.lease-ms</code></td><td><code>120000</code></td><td>数据库租约时长，需大于一轮正常聚合耗时</td></tr></tbody></table></div>
 <p>结果查询读配额配置如下；两类槽位独立，占满时返回429而不是排队：</p>

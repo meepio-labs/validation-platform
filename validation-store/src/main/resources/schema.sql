@@ -288,6 +288,7 @@ CREATE INDEX IF NOT EXISTS idx_work_bucket ON durable_work(queue_name,state,work
 CREATE INDEX IF NOT EXISTS idx_work_cleanup ON durable_work(queue_name,state,completed_at,work_id);
 CREATE INDEX IF NOT EXISTS idx_work_due ON durable_work (queue_name, state, available_at, lease_until);
 CREATE INDEX IF NOT EXISTS idx_work_browse ON durable_work(queue_name,state,available_at,work_id);
+CREATE INDEX IF NOT EXISTS idx_work_state_bucket ON durable_work(state,work_bucket,next_claim_at);
 
 CREATE TABLE IF NOT EXISTS sdk_execution (
   task_id VARCHAR(64) NOT NULL,

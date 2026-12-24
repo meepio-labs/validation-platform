@@ -46,4 +46,12 @@
  </delete>
  <select id="count" resultType="long">SELECT COUNT(*) FROM durable_work WHERE state=#{state}</select>
  <select id="countBuckets" resultType="long">SELECT COUNT(*) FROM durable_work WHERE state=#{state} AND work_bucket BETWEEN #{from} AND #{to}</select>
+ <select id="summarizeStates" resultType="meepio.reconcile.store.queue.DurableQueue$StateSummary">
+  SELECT state,
+         COUNT(*) AS task_count,
+         COALESCE(MIN(next_claim_at), 0) AS oldest_next_claim_at
+  FROM durable_work
+  WHERE state IN ('PENDING','DEAD') AND work_bucket BETWEEN #{from} AND #{to}
+  GROUP BY state
+ </select>
 </mapper>

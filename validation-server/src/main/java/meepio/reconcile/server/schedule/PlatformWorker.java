@@ -101,9 +101,20 @@ public final class PlatformWorker implements AutoCloseable {
   /** 低频刷新本实例负责逻辑桶内的队列状态；Prometheus 抓取只读内存 Gauge，不触发 COUNT 查询。 */
   private void refreshQueueMetrics() {
     QueueClaimOptions options = scheduling.claimOptions();
+    Map<String, DurableQueue.StateSummary> states = new HashMap<>();
+    for (DurableQueue.StateSummary summary : queue.stateSummaries(options))
+      states.put(summary.state, summary);
+    DurableQueue.StateSummary pending = states.get("PENDING");
+    DurableQueue.StateSummary dead = states.get("DEAD");
+    long now = System.currentTimeMillis();
     service
         .operationalMetrics()
-        .queueStates(queue.count("PENDING", options), queue.count("DEAD", options));
+        .queueStates(
+            pending == null ? 0 : pending.taskCount,
+            dead == null ? 0 : dead.taskCount,
+            pending == null ? 0 : pending.oldestNextClaimAt,
+            dead == null ? 0 : dead.oldestNextClaimAt,
+            now);
   }
   /** 设置统一有限重试策略；返回自身供普通Spring的Bean方法装配。 */
   public synchronized PlatformWorker retryPolicy(WorkRetryPolicy policy) {
