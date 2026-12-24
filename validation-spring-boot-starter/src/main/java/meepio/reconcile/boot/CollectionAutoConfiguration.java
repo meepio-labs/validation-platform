@@ -1,6 +1,7 @@
 package meepio.reconcile.boot;
 
 import meepio.reconcile.api.transport.EvidenceTransport;
+import meepio.reconcile.monitoring.sdk.SdkDeliveryMetricsExporter;
 import meepio.reconcile.sdk.capture.AsyncEvidencePublisher;
 import meepio.reconcile.sdk.capture.Collector;
 import meepio.reconcile.sdk.capture.DeliveryMetrics;
@@ -33,6 +34,16 @@ public class CollectionAutoConfiguration {
   @ConditionalOnMissingBean
   public DeliveryMetrics collectionMetrics() {
     return new DeliveryMetrics();
+  }
+  /** 应用已有 Micrometer 注册表时导出采集 SDK 指标；未接入监控系统不创建额外依赖。 */
+  @Bean
+  @ConditionalOnBean(io.micrometer.core.instrument.MeterRegistry.class)
+  @ConditionalOnMissingBean(SdkDeliveryMetricsExporter.class)
+  public SdkDeliveryMetricsExporter sdkDeliveryMetricsExporter(
+      DeliveryMetrics metrics, io.micrometer.core.instrument.MeterRegistry registry) {
+    SdkDeliveryMetricsExporter exporter = new SdkDeliveryMetricsExporter(metrics);
+    exporter.bindTo(registry);
+    return exporter;
   }
   /** 上下文透传与发送通道独立配置，缺省全部关闭。 */
   @Bean

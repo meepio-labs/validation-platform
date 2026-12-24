@@ -1,19 +1,28 @@
 <script setup lang="ts">
 import { computed, reactive, watch } from "vue";
-import type { Detail, Handling } from "./types";
+import type { Detail, Handling, HandlingAction } from "./types";
 import {
   time,
   json,
   statusLabels,
   resolutionLabels,
   checkLabels,
+  handlingActionLabels,
+  localInput,
 } from "./labels";
 /** 详情展示事实证据、冻结规则及每条规则的实际/预期值。 */
 const props = defineProps<{ detail: Detail; busy: boolean }>();
 /** 人工处理统一交给已有平台写接口。 */
 const emit = defineEmits<{ handle: [body: Handling]; close: [] }>();
 /** 独立编辑表单，不直接修改后端返回的处理记录。 */
-const form = reactive({ resolution: "OPEN", note: "", verifiedCaseId: "" });
+const form = reactive({
+  action: "HANDLE" as HandlingAction,
+  resolution: "OPEN",
+  note: "",
+  verifiedCaseId: "",
+  assignee: "",
+  dueAt: "",
+});
 /** 展示应到侧和实到侧的并集，单边场景不伪造 BASELINE。 */
 const sides = computed(() =>
   Array.from(
@@ -40,21 +49,40 @@ const checks = computed(() =>
 watch(
   () => props.detail,
   (d) => {
+    form.action = "HANDLE";
     form.resolution = d.finding?.resolution || "OPEN";
     form.note = d.finding?.note || "";
     form.verifiedCaseId = d.finding?.verifiedCaseId || "";
+    form.assignee = d.finding?.assignee || "";
+    form.dueAt = d.finding?.dueAt ? localInput(d.finding.dueAt) : "";
   },
   { immediate: true },
 );
-/** FIXED 关联值仅在修复处理时提交，避免其他状态误挂验证实例。 */
+/** 将本地时间转为毫秒；空字符串表示立即催办。 */
+function dueAtValue() {
+  if (!form.dueAt) return null;
+  const value = Date.parse(form.dueAt);
+  return Number.isFinite(value) ? value : null;
+}
+/** 按动作组装请求；只有处理结论动作会修改人工结论。 */
 function submit() {
   emit("handle", {
     caseId: props.detail.summary.caseId,
-    resolution: form.resolution,
-    note: form.note,
-    ...(form.resolution === "FIXED"
-      ? { verifiedCaseId: form.verifiedCaseId.trim() }
+    action: form.action,
+    ...(form.action === "HANDLE"
+      ? {
+          resolution: form.resolution,
+          note: form.note,
+          ...(form.resolution === "FIXED"
+            ? { verifiedCaseId: form.verifiedCaseId.trim() }
+            : {}),
+        }
       : {}),
+    ...(form.action === "ASSIGN" ? { assignee: form.assignee.trim() } : {}),
+    ...(form.action === "ASSIGN" || form.action === "CLAIM"
+      ? { dueAt: dueAtValue() ?? undefined }
+      : {}),
+    ...(form.action === "REMIND" ? { dueAt: dueAtValue() } : {}),
   });
 }
 </script>
@@ -185,12 +213,45 @@ function submit() {
         最后处理者：{{ detail.finding.owner || "—" }} ·
         {{ time(detail.finding.updatedAt) }}
       </p>
+      <div class="grid three">
+        <p>
+          责任人<br /><strong>{{ detail.finding.assignee || "未指派" }}</strong>
+        </p>
+        <p>
+          认领时间<br /><strong>{{ time(detail.finding.claimedAt || 0) }}</strong>
+        </p>
+        <p>
+          处理期限<br /><strong>{{ time(detail.finding.dueAt || 0) }}</strong>
+        </p>
+        <p>
+          最近催办<br /><strong>{{ time(detail.finding.lastReminderAt || 0) }}</strong>
+        </p>
+        <p>
+          催办次数<br /><strong>{{ detail.finding.reminderCount || 0 }}</strong>
+        </p>
+        <p>
+          关闭时间<br /><strong>{{ time(detail.finding.resolvedAt || 0) }}</strong>
+        </p>
+      </div>
       <p v-if="!detail.canHandle" class="notice">
         当前身份仅可查看，归属应用或管理员可处理。
       </p>
       <form @submit.prevent="submit">
         <fieldset class="workspace" :disabled="busy || !detail.canHandle">
           <label class="field"
+            >处理动作<select v-model="form.action">
+              <option
+                v-for="(label, key) in handlingActionLabels"
+                :key="key"
+                :value="key"
+              >
+                {{ label }}
+              </option>
+            </select></label
+          >
+          <label
+            v-if="form.action === 'HANDLE'"
+            class="field"
             >处理状态<select v-model="form.resolution">
               <option
                 v-for="(label, key) in resolutionLabels"
@@ -201,13 +262,30 @@ function submit() {
               </option>
             </select></label
           >
-          <label v-if="form.resolution === 'FIXED'" class="field"
+          <label
+            v-if="form.action === 'HANDLE' && form.resolution === 'FIXED'"
+            class="field"
             >通过的重验实例标识<input
               v-model="form.verifiedCaseId"
               required
               placeholder="另一个 PASS / MATCH 实例的 caseId"
           /></label>
-          <label class="field"
+          <label v-if="form.action === 'ASSIGN'" class="field"
+            >责任人<input
+              v-model="form.assignee"
+              required
+              placeholder="填写跟进人账号"
+          /></label>
+          <label
+            v-if="form.action === 'ASSIGN' || form.action === 'CLAIM'"
+            class="field"
+            >处理期限<input v-model="form.dueAt" type="datetime-local" required />
+          </label>
+          <label v-if="form.action === 'REMIND'" class="field"
+            >催办时间<input v-model="form.dueAt" type="datetime-local" />
+            <small>留空表示立即催办。</small>
+          </label>
+          <label v-if="form.action === 'HANDLE'" class="field"
             >处理说明<textarea
               v-model="form.note"
               required
@@ -215,7 +293,7 @@ function submit() {
               placeholder="说明根因、修复或认定依据"
             />
           </label>
-          <button class="primary" type="submit">保存处理</button>
+          <button class="primary" type="submit">提交操作</button>
         </fieldset>
       </form>
       <details open>

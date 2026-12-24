@@ -75,7 +75,7 @@ export const searchIndex = [
     "summary": "Spring XML、JavaConfig、Boot、注解、事务和线程池。",
     "group": "接入业务应用",
     "href": "sdk.html",
-    "terms": "AOP AFTER_COMMIT CALLER_RUNS 选择接入方式 普通 Spring XML 普通 Spring Java 配置 Spring Boot 上下文关联：新老逻辑共享一个键 规则关联：双边无法传上下文 无注解 AOP 单边新增逻辑与计算依据 写入结果与事务 消息和查询接入 采样、异常与容量 上报模式与线程池策略 业务隔离与时间边界 监控字段"
+    "terms": "AOP AFTER_COMMIT CALLER_RUNS 选择接入方式 普通 Spring XML 普通 Spring Java 配置 Spring Boot 采集链路指标 上下文关联：新老逻辑共享一个键 规则关联：双边无法传上下文 无注解 AOP 单边新增逻辑与计算依据 写入结果与事务 消息和查询接入 采样、异常与容量 上报模式与线程池策略 业务隔离与时间边界 监控字段"
   },
   {
     "title": "向导与统一客户端",
@@ -194,7 +194,7 @@ export const searchIndex = [
     "summary": "Prometheus/Grafana/Alertmanager 和 SkyWalking 的接入配置。",
     "group": "部署与运维",
     "href": "monitoring.html",
-    "terms": " 一、能力与数据流 Prometheus 拉取时序 平台主动推送时序 当前采集内容 小时级统计聚合的观测边界 二、启用与组合 Spring Boot 平台配置 Maven 打包与 IDEA 普通 Spring / Spring MVC 主动推送到 Prometheus / Collector 通道选择、故障与存活检测 三、Prometheus、Grafana、Alertmanager 抓取配置 指标名称与统计口径 对账业务指标 计数流程与幂等口径 看板业务口径 看板配置 告警与通知 四、Apache SkyWalking Agent 与平台启动 OAP 聚合与告警 五、验证与边界"
+    "terms": " 一、能力与数据流 Prometheus 拉取时序 平台主动推送时序 当前采集内容 小时级统计聚合的观测边界 二、启用与组合 Spring Boot 平台配置 Maven 打包与 IDEA 普通 Spring / Spring MVC 主动推送到 Prometheus / Collector 通道选择、故障与存活检测 三、Prometheus、Grafana、Alertmanager 抓取配置 指标名称与统计口径 对账业务指标 计数流程与幂等口径 看板业务口径 看板配置 告警与通知 SDK 指标导出 四、Apache SkyWalking Agent 与平台启动 OAP 聚合与告警 五、验证与边界"
   },
   {
     "title": "容量与隔离",
@@ -285,7 +285,7 @@ export const searchIndex = [
     "summary": "各表的用途、写入时机、事务与数据流。",
     "group": "架构与开发",
     "href": "storage.html",
-    "terms": " 一、整体架构 从配置到结果 38张表如何分类 二、每张表的作用 配置管理：页面保存的内容 已发布运行方案：真正执行的规则 采集与实例：实际执行的数据 调度与校验：谁来算、算出了什么 异常处理：哪些问题还需要处理 历史认定：当时为什么这样判定 统计聚合：看板读小时表，不扫全量事实表 可选远程执行：默认链路不写的4张表 三、配置保存与发布流程 四、采集、比对与超时流程 双侧如何关联 数据齐全后由平台执行 缺边和执行超时分别处理 五、结果、处理和历史之间的关系 三层状态分开理解 关系图：如何还原一次对账 六、限额限次一次请求写哪些表 七、查询、展示和容量边界 页面及接口读取哪里 存储与扩展约束 八、SQL注释与实现定位 业务通知存储补充 数据生命周期与补偿"
+    "terms": " 一、整体架构 从配置到结果 38张表如何分类 二、每张表的作用 配置管理：页面保存的内容 已发布运行方案：真正执行的规则 采集与实例：实际执行的数据 调度与校验：谁来算、算出了什么 异常处理：哪些问题还需要处理 历史认定：当时为什么这样判定 统计聚合：看板读小时表，不扫全量事实表 可选远程执行：默认链路不写的4张表 三、配置保存与发布流程 四、采集、比对与超时流程 双侧如何关联 数据齐全后由平台执行 缺边和执行超时分别处理 五、结果、处理和历史之间的关系 三层状态分开理解 问题处理闭环 关系图：如何还原一次对账 六、限额限次一次请求写哪些表 七、查询、展示和容量边界 页面及接口读取哪里 存储与扩展约束 八、SQL注释与实现定位 业务通知存储补充 数据生命周期与补偿"
   },
   {
     "title": "数据库字段字典",
@@ -608,6 +608,13 @@ export const searchIndex = [
     "group": "监控平台",
     "href": "monitoring-skywalking.html",
     "terms": "validation-monitoring-skywalking 接入与配置 独立 Agent 验收"
+  },
+  {
+    "title": "SDK 指标导出",
+    "summary": "业务应用内 SDK 投递与文件缓冲指标的 Micrometer 绑定。",
+    "group": "监控平台",
+    "href": "monitoring-sdk.html",
+    "terms": "validation-monitoring-sdk SDK指标 Micrometer 依赖 接入方式 指标 部署要求"
   },
   {
     "title": "计算算子模块",

@@ -9,7 +9,8 @@ public final class NotificationRegistry {
   /** 支持的事件目录，同时供网页使用。 */
   public static final List<String> EVENTS =
       Collections.unmodifiableList(
-          Arrays.asList("DIFF", "ERROR", "UNCOMPARABLE", "MISSING", "RECOVERED", "HANDLED"));
+          Arrays.asList(
+              "DIFF", "ERROR", "UNCOMPARABLE", "MISSING", "RECOVERED", "HANDLED", "REMINDER"));
   /** 不可变启用状态。 */
   private final boolean enabled;
   /** 已校验的独立租户渠道集合。 */

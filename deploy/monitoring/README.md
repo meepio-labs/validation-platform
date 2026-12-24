@@ -7,8 +7,8 @@
 | prometheus.yml | Prometheus 配置目录 | 15 秒抓取与 Alertmanager 地址；修改目标和密钥文件挂载 |
 | prometheus-otlp.yml | Prometheus 配置目录 | 主动推送接收，启动需开启 OTLP receiver |
 | otel-collector.yml | Collector Contrib 配置目录 | 可选中转，有限持久发送队列 |
-| platform-alerts-push.yml | Prometheus 配置目录 | 推送通道业务告警及心跳过期/缺失 |
-| platform-alerts.yml | Prometheus 配置目录 | 可用性、错误、消息重试、死信、租户过载、查询延迟 |
+| platform-alerts-push.yml | Prometheus 配置目录 | 推送通道运行/业务告警、队列死信、催办重试及心跳过期/缺失 |
+| platform-alerts.yml | Prometheus 配置目录 | 可用性、错误、消息重试、队列死信、催办重试、租户过载、查询延迟 |
 | alertmanager.yml | Alertmanager 配置目录 | 分组、抑制、重复提醒；默认 discard，部署时接真实 webhook |
 | grafana-dashboard.json | Grafana 手动导入 | 运行看板与数据源选择 |
 | grafana/datasources.yml | provisioning/datasources | 固定 UID 数据源，配置 RECONCILE_PROMETHEUS_URL |
@@ -21,4 +21,4 @@
 
 提交前解析 YAML/JSON 并运行后端测试。部署前再执行 promtool/amtool 配置检查、OAP 配置加载和真实错误/恢复演练；当前环境没有运行完整监控集群，不宣称模板已经过生产验收。
 
-Grafana 顶部按采集通道选择 PULL 或 PUSH；双通道同写一个 Prometheus 时不要混合求和。两套告警模板只选定一条主通道。推送配置见 [OTLP 模块](../../validation-monitoring-otlp/README.md)。
+Grafana 顶部按采集通道选择 PULL 或 PUSH；双通道同写一个 Prometheus 时不要混合求和。两套告警模板只选定一条主通道。SDK 投递与文件缓冲面板来自业务应用指标，需要为业务应用单独配置抓取目标，不按平台 job 过滤。推送配置见 [OTLP 模块](../../validation-monitoring-otlp/README.md)。

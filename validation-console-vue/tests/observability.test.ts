@@ -214,7 +214,8 @@ describe("结果工作区", () => {
     expect(wrapper.text()).toContain('"REJECT"');
     expect(wrapper.text()).toContain('"PASS"');
     expect(wrapper.text()).not.toContain("BASELINE");
-    await wrapper.get("select").setValue("FIXED");
+    await wrapper.get("select").setValue("HANDLE");
+    await wrapper.findAll("select")[1].setValue("FIXED");
     expect(wrapper.get("input").attributes("required")).toBeDefined();
     await wrapper.setProps({ detail: { ...detail(), canHandle: false } });
     expect(wrapper.get("fieldset").attributes("disabled")).toBeDefined();

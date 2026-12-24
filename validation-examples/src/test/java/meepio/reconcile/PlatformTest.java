@@ -16,6 +16,8 @@ import meepio.reconcile.worker.SceneValidationService;
 import meepio.reconcile.worker.TrafficPolicy;
 import meepio.reconcile.worker.ValidatorRegistry;
 import meepio.reconcile.worker.transport.ValidationReportClient;
+import meepio.reconcile.web.security.AuthenticatedRoleContext;
+import meepio.reconcile.web.security.BearerAuthenticationFilter;
 import java.util.*;
 import java.util.concurrent.*;
 import java.util.concurrent.atomic.*;
@@ -279,6 +281,130 @@ public class PlatformTest {
     h.verifiedCaseId = good.caseId;
     service.handleFinding(bad.appId, h);
     assertEquals("FIXED", service.queryFinding(bad.appId, bad.caseId).resolution);
+  }
+
+  /** 指派后由持久队列触发催办；催办计数、时间和下一次任务在同一事务内更新。 */
+  @Test
+  public void findingAssignmentCreatesDurableReminder() {
+    plan();
+    CaseView bad = submit("PASS");
+    all(bad, CheckStatus.FAIL);
+    Handling assign = new Handling();
+    assign.caseId = bad.caseId;
+    assign.action = "ASSIGN";
+    assign.assignee = "trade-owner";
+    assign.dueAt = now.get() + 1000;
+    service.handleFinding(bad.appId, assign);
+    Finding assigned = service.queryFinding(bad.appId, bad.caseId);
+    assertEquals("trade-owner", assigned.assignee);
+    assertEquals(0, assigned.reminderCount);
+    now.addAndGet(1001);
+    DurableQueue queue = new DurableQueue(db);
+    DurableQueue.Item work =
+        queue.claim(ValidationService.FINDING_REMINDER, now.get(), 1, 10000).get(0);
+    assertTrue(service.processFindingReminder(work, now.get()));
+    Finding reminded = service.queryFinding(bad.appId, bad.caseId);
+    assertEquals(1, reminded.reminderCount);
+    assertEquals(Long.valueOf(now.get()), reminded.lastReminderAt);
+    assertTrue(reminded.history.get(reminded.history.size() - 1).contains("REMINDER"));
+  }
+
+  /** 问题人工关闭后，已登记的催办任务到期只做幂等完成，不再发送催办。 */
+  @Test
+  public void resolvedFindingSkipsDueReminder() {
+    plan();
+    CaseView bad = submit("PASS");
+    all(bad, CheckStatus.FAIL);
+    Handling assign = new Handling();
+    assign.caseId = bad.caseId;
+    assign.action = "ASSIGN";
+    assign.assignee = "trade-owner";
+    assign.dueAt = now.get() + 1000;
+    service.handleFinding(bad.appId, assign);
+    Handling close = new Handling();
+    close.caseId = bad.caseId;
+    close.resolution = "EXPECTED";
+    close.note = "accepted rule";
+    service.handleFinding(bad.appId, close);
+    Finding closed = service.queryFinding(bad.appId, bad.caseId);
+    assertEquals("EXPECTED", closed.resolution);
+    assertNull(closed.dueAt);
+    assertNotNull(closed.resolvedAt);
+    now.addAndGet(1001);
+    DurableQueue queue = new DurableQueue(db);
+    DurableQueue.Item work =
+        queue.claim(ValidationService.FINDING_REMINDER, now.get(), 1, 10000).get(0);
+    assertFalse(service.processFindingReminder(work, now.get()));
+    assertEquals(0, service.queryFinding(bad.appId, bad.caseId).reminderCount);
+  }
+
+  /** 认领不能抢占他人问题；取消指派、手动催办和重新打开会同步维护流转字段。 */
+  @Test
+  public void findingOwnershipClaimReminderAndReopen() {
+    plan();
+    CaseView bad = submit("PASS");
+    all(bad, CheckStatus.FAIL);
+    Handling assign = new Handling();
+    assign.caseId = bad.caseId;
+    assign.action = "ASSIGN";
+    assign.assignee = "trade-owner";
+    assign.dueAt = now.get() + 1000;
+    service.handleFinding(bad.appId, assign);
+
+    Handling wrongClaim = new Handling();
+    wrongClaim.caseId = bad.caseId;
+    wrongClaim.action = "CLAIM";
+    wrongClaim.dueAt = now.get() + 1000;
+    try {
+      AuthenticatedRoleContext.set(BearerAuthenticationFilter.Role.OPERATOR);
+      service.handleFinding("other-user", wrongClaim);
+      fail("Only the assignee can claim this finding");
+    } catch (IllegalArgumentException expected) {
+    } finally {
+      AuthenticatedRoleContext.clear();
+    }
+
+    AuthenticatedRoleContext.set(BearerAuthenticationFilter.Role.OPERATOR);
+    try {
+      service.handleFinding("trade-owner", wrongClaim);
+    } finally {
+      AuthenticatedRoleContext.clear();
+    }
+    Finding claimed = service.queryFinding(bad.appId, bad.caseId);
+    assertEquals("trade-owner", claimed.assignee);
+    assertEquals(Long.valueOf(now.get()), claimed.claimedAt);
+
+    Handling remind = new Handling();
+    remind.caseId = bad.caseId;
+    remind.action = "REMIND";
+    service.handleFinding(bad.appId, remind);
+    DurableQueue queue = new DurableQueue(db);
+    DurableQueue.Item work =
+        queue.claim(ValidationService.FINDING_REMINDER, now.get(), 1, 10000).get(0);
+    assertTrue(service.processFindingReminder(work, now.get()));
+    assertEquals(1, service.queryFinding(bad.appId, bad.caseId).reminderCount);
+
+    Handling unassign = new Handling();
+    unassign.caseId = bad.caseId;
+    unassign.action = "UNASSIGN";
+    service.handleFinding(bad.appId, unassign);
+    Finding unassigned = service.queryFinding(bad.appId, bad.caseId);
+    assertNull(unassigned.assignee);
+    assertNull(unassigned.claimedAt);
+    assertNull(unassigned.dueAt);
+
+    Handling close = new Handling();
+    close.caseId = bad.caseId;
+    close.resolution = "IGNORED";
+    close.note = "not applicable";
+    service.handleFinding(bad.appId, close);
+    assertNotNull(service.queryFinding(bad.appId, bad.caseId).resolvedAt);
+    Handling reopen = new Handling();
+    reopen.caseId = bad.caseId;
+    reopen.resolution = "OPEN";
+    reopen.note = "reopened";
+    service.handleFinding(bad.appId, reopen);
+    assertNull(service.queryFinding(bad.appId, bad.caseId).resolvedAt);
   }
 
   /** 回报失败不登记消息；上游重投在进程重建后复用执行结果并完成回报。 */

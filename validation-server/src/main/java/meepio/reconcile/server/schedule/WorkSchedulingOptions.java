@@ -124,6 +124,16 @@ public final class WorkSchedulingOptions {
   public void setCleanupIntervalMs(long value) {
     cleanupIntervalMs = value;
   }
+  /** 持久队列状态采样间隔毫秒数，范围 1000..600000；抓取指标只读内存快照。 */
+  private long queueMetricsIntervalMs = 15000;
+  /** 读取：持久队列状态采样间隔毫秒数，范围 1000..600000。 */
+  public long getQueueMetricsIntervalMs() {
+    return queueMetricsIntervalMs;
+  }
+  /** 设置：持久队列状态采样间隔毫秒数，范围 1000..600000；启动前统一校验。 */
+  public void setQueueMetricsIntervalMs(long value) {
+    queueMetricsIntervalMs = value;
+  }
   /** 生成稳定分桶配置；桶是任务领取归属，不表示数据库已物理分表。 */
   public QueueClaimOptions claimOptions() {
     return new QueueClaimOptions(bucketFrom, bucketTo, claimMode);
@@ -148,7 +158,9 @@ public final class WorkSchedulingOptions {
         || (doneRetentionMs != 0 && doneRetentionMs < 3600000)
         || cleanupBatchSize < 1
         || cleanupBatchSize > 1000
-        || cleanupIntervalMs < 1000)
+        || cleanupIntervalMs < 1000
+        || queueMetricsIntervalMs < 1000
+        || queueMetricsIntervalMs > 600000)
       throw new IllegalArgumentException("Invalid work scheduling capacity/interval/retention");
     WorkSchedulingOptions copy = new WorkSchedulingOptions();
     copy.claimMode = claimMode;
@@ -163,6 +175,7 @@ public final class WorkSchedulingOptions {
     copy.doneRetentionMs = doneRetentionMs;
     copy.cleanupBatchSize = cleanupBatchSize;
     copy.cleanupIntervalMs = cleanupIntervalMs;
+    copy.queueMetricsIntervalMs = queueMetricsIntervalMs;
     return copy;
   }
 }

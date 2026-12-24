@@ -13,6 +13,7 @@ import java.time.Duration;
 import java.util.*;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
+import java.util.concurrent.atomic.AtomicLong;
 import java.util.function.Supplier;
 
 /** 平台进程运行指标。只操作内存计数器，抓取不查数据库、不发网络请求，不记录业务正文或业务键。 */
@@ -85,6 +86,14 @@ public final class PlatformMetrics implements AutoCloseable {
     NOTIFICATION_RETRY,
     /** 业务通知耗尽重试，需人工检查渠道并补投。 */
     NOTIFICATION_DEAD,
+    /** 问题催办已生成通知或完成状态更新。 */
+    REMINDER_OK,
+    /** 问题已处理、取消指派或期限变化，催办任务幂等跳过。 */
+    REMINDER_SKIPPED,
+    /** 问题催办失败，已按队列策略登记重试。 */
+    REMINDER_RETRY,
+    /** 问题催办耗尽重试，需人工检查持久队列。 */
+    REMINDER_DEAD,
     /** 后台轮询本身异常。 */
     SCHEDULER_ERROR,
     /** 归档校验及数据库清空已提交。 */
@@ -151,6 +160,10 @@ public final class PlatformMetrics implements AutoCloseable {
   /** 已配置场景的独立拒绝次数；key 使用 NUL 分隔，避免业务标识中出现自然分隔符冲突。 */
   private final Map<String, Counter> sceneRejections =
       new java.util.concurrent.ConcurrentHashMap<>();
+  /** 当前负责逻辑桶内的待处理持久任务数；由后台线程低频刷新，抓取路径不查库。 */
+  private final AtomicLong queuePending = new AtomicLong();
+  /** 当前负责逻辑桶内的死信任务数；持续大于0需要人工补偿。 */
+  private final AtomicLong queueDead = new AtomicLong();
 
   /** 初始化有界指标目录；关闭时保留直接调用业务的行为。 */
   public PlatformMetrics(boolean enabled) {
@@ -207,6 +220,14 @@ public final class PlatformMetrics implements AutoCloseable {
               .description("Committed result transitions, not unique cases")
               .tag("status", status)
               .register(registry));
+    Gauge.builder("reconcile.platform.queue", queuePending, AtomicLong::get)
+        .description("Durable queue tasks in current assigned buckets")
+        .tag("state", "PENDING")
+        .register(registry);
+    Gauge.builder("reconcile.platform.queue", queueDead, AtomicLong::get)
+        .description("Durable queue tasks in current assigned buckets")
+        .tag("state", "DEAD")
+        .register(registry);
   }
 
   /** 固定操作的并发数、耗时分桶和调用结果。 */
@@ -324,6 +345,12 @@ public final class PlatformMetrics implements AutoCloseable {
   /** 在投递结果已确定之后记录一次后台尝试；不把等待轮询计成业务工作量。 */
   public void work(WorkEvent event) {
     if (registry != null) recordSafely(() -> work.get(event).increment());
+  }
+
+  /** 后台低频刷新持久队列状态快照；调用方负责限制频率和数据库访问。 */
+  public void queueStates(long pending, long dead) {
+    queuePending.set(Math.max(0, pending));
+    queueDead.set(Math.max(0, dead));
   }
 
   /** 记录一轮统计聚合结果；计数只描述任务尝试，不代表业务对账结果。 */

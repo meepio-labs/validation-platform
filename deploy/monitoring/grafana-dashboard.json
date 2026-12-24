@@ -1020,6 +1020,152 @@
         },
         "overrides": []
       }
+    },
+    {
+      "id": 30,
+      "title": "平台持久队列积压",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "reconcile-prometheus"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 112,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum by (state) (reconcile_platform_queue{job=\"reconcile-platform\",monitoring_transport=~\"${monitoring_transport:raw}\"})",
+          "legendFormat": "{{state}}"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        }
+      }
+    },
+    {
+      "id": 31,
+      "title": "问题催办执行结果",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "reconcile-prometheus"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 120,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum by (event) (increase(reconcile_platform_work_total{job=\"reconcile-platform\",monitoring_transport=~\"${monitoring_transport:raw}\",event=~\"REMINDER_.*\"}[5m]))",
+          "legendFormat": "{{event}}"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        }
+      }
+    },
+    {
+      "id": 32,
+      "title": "SDK 采集投递结果（业务应用）",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "reconcile-prometheus"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 120,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum by (outcome) (increase(reconcile_sdk_delivery_total[5m]))",
+          "legendFormat": "{{outcome}}"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        }
+      }
+    },
+    {
+      "id": 33,
+      "title": "SDK 文件缓冲状态（业务应用）",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "reconcile-prometheus"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 128,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "reconcile_sdk_file_current{state=\"pending\"}",
+          "legendFormat": "pending {{job}} {{instance}}"
+        },
+        {
+          "refId": "B",
+          "expr": "reconcile_sdk_file_current{state=\"quarantined\"}",
+          "legendFormat": "quarantined {{job}} {{instance}}"
+        },
+        {
+          "refId": "C",
+          "expr": "reconcile_sdk_file_current{state=\"retained_files\"}",
+          "legendFormat": "retained_files {{job}} {{instance}}"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        }
+      }
     }
   ],
   "templating": {

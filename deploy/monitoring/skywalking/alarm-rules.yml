@@ -12,12 +12,24 @@ rules:
     silence-period: 10
     tags: {level: CRITICAL}
     message: '对账平台 {name} 出现规则任务死信，请查询平台任务并补偿'
+  reconcile_queue_dead_rule:
+    expression: sum(meter_reconcile_queue_dead > 0) >= 1
+    period: 5
+    silence-period: 10
+    tags: {level: CRITICAL}
+    message: '对账平台 {name} 持久队列存在死信，请查询平台任务并补偿'
   reconcile_message_retries_rule:
     expression: sum(meter_reconcile_message_retries > 10) >= 2
     period: 5
     silence-period: 10
     tags: {level: WARNING}
     message: '对账平台 {name} 多个采样点内部消息重试增多'
+  reconcile_reminder_failures_rule:
+    expression: sum(meter_reconcile_reminder_failures > 0) >= 1
+    period: 5
+    silence-period: 10
+    tags: {level: WARNING}
+    message: '对账平台 {name} 问题催办任务出现重试或死信，请检查处理链路与通知配置'
 # 此片段不配置 webhook；接入现有 OAP hooks 后才会向外通知。
   reconcile_business_case_timeout_rule:
     expression: sum(meter_reconcile_business_case_timeout_all > 0) >= 1

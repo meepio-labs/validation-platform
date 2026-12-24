@@ -91,6 +91,20 @@ public EvidenceTransport evidenceTransport(HttpJsonClient platformClient) {
 
 starter 自动创建 Collector、关联解析器、发送队列和 Advisor。默认不开启，开启但缺少发送通道会启动失败，避免业务误认为已接入。也可自行提供 CollectionOptions 或 ReconcileKeyResolver Bean 替换默认行为。当前交付验证 Boot 2.7/JDK 8；未声称兼容 Boot 3/4。
 
+## 采集链路指标
+
+需要观察业务应用内投递成功、失败、降级、丢弃和文件缓冲状态时，额外引入 `meepio.reconcile:validation-monitoring-sdk`。该模块不创建传输通道，只把采集 SDK 共享的 `DeliveryMetrics` 绑定到业务应用已有 `MeterRegistry`。
+
+```xml
+<dependency>
+  <groupId>meepio.reconcile</groupId>
+  <artifactId>validation-monitoring-sdk</artifactId>
+  <version>1.0.0-SNAPSHOT</version>
+</dependency>
+```
+
+Spring Boot 使用 starter 时，容器中存在 `MeterRegistry` 即自动装配；普通 Spring 使用 `@Import(SdkMetricsConfiguration.class)` 或等价 XML Bean 声明。指标名称和采集口径见 [监控平台接入](监控平台接入.md#sdk-指标导出)。业务应用的 Prometheus 抓取目标需要单独配置，不能从平台服务端 `/internal/prometheus` 读取。
+
 ## 上下文关联：新老逻辑共享一个键
 
 ```java

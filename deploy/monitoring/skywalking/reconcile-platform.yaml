@@ -13,6 +13,8 @@ metricsRules:
     exp: reconcile_platform_operation_duration_sum.increase("PT1M").sum(['service', 'instance', 'operation'])
   - name: reconcile_work
     exp: reconcile_platform_work.increase("PT1M").sum(['service', 'instance', 'event'])
+  - name: reconcile_queue
+    exp: reconcile_platform_queue.sum(['service', 'instance', 'state'])
   - name: reconcile_result_changes
     exp: reconcile_platform_result_changes.increase("PT1M").sum(['service', 'instance', 'status'])
   - name: reconcile_tenant_rejections
@@ -22,8 +24,12 @@ metricsRules:
     exp: reconcile_platform_operations.tagEqual('operation', 'EVIDENCE').tagEqual('outcome', 'ERROR').increase("PT1M").sum(['service', 'instance'])
   - name: reconcile_dead_work
     exp: reconcile_platform_work.tagMatch('event', 'DISPATCH_DEAD|DEADLINE_DEAD|MQ_SEND_DEAD|NOTIFICATION_DEAD').increase("PT1M").sum(['service', 'instance'])
+  - name: reconcile_queue_dead
+    exp: reconcile_platform_queue.tagEqual('state', 'DEAD').sum(['service', 'instance'])
   - name: reconcile_message_retries
     exp: reconcile_platform_work.tagMatch('event', 'MQ_SEND_RETRY|MQ_CONSUME_RETRY').increase("PT1M").sum(['service', 'instance'])
+  - name: reconcile_reminder_failures
+    exp: reconcile_platform_work.tagMatch('event', 'REMINDER_RETRY|REMINDER_DEAD').increase("PT1M").sum(['service', 'instance'])
   - name: reconcile_business_case_created
     exp: reconcile_business_case_created.increase("PT1M").sum(['service', 'instance', 'validation_type'])
   - name: reconcile_business_evidence_accepted

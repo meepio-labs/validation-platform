@@ -26,6 +26,7 @@
     <module>validation-discovery</module>
     <module>validation-api</module>
     <module>validation-monitoring-api</module>
+    <module>validation-monitoring-sdk</module>
     <module>validation-monitoring-prometheus</module>
     <module>validation-monitoring-otlp</module>
     <module>validation-monitoring-skywalking</module>

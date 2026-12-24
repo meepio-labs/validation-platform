@@ -93,6 +93,13 @@ export interface Detail {
     owner?: string;
     note?: string;
     verifiedCaseId?: string;
+    /** 问题首次创建时间，用于处理时长统计。 */ createdAt?: number;
+    /** 当前跟进责任人；指派可先不认领。 */ assignee?: string | null;
+    /** 责任人认领时间。 */ claimedAt?: number | null;
+    /** 当前处理期限或催办触发时间。 */ dueAt?: number | null;
+    /** 最近一次催办时间。 */ lastReminderAt?: number | null;
+    /** 已发送催办次数。 */ reminderCount?: number;
+    /** 人工关闭时间；重新打开后为空。 */ resolvedAt?: number | null;
     history: string[];
     updatedAt: number;
   } | null;
@@ -154,12 +161,17 @@ export interface Overview {
   /** 采集覆盖统计。 */ coverage: Coverage;
   /** 异常规则影响排行。 */ failures: FailureGroup[];
 }
-/** 人工处理命令，FIXED 必须提供同业务键且通过的另一个实例。 */
+/** 人工处理命令；关闭类走 HANDLE，流转类走 ASSIGN/CLAIM/UNASSIGN/REMIND。 */
 export interface Handling {
   /** 被处理的实例标识。 */ caseId: string;
-  /** OPEN/EXPECTED/FIXED/IGNORED。 */ resolution: string;
-  /** 必填的处理说明。 */ note: string;
+  /** HANDLE时必填，OPEN/EXPECTED/FIXED/IGNORED；其他动作不修改结论。 */ resolution?: string;
+  /** HANDLE必填；其他动作可留作备注。 */ note?: string;
   /** 验证修复的另一个通过实例。 */ verifiedCaseId?: string;
+  /** 处理动作；空值时服务端兼容旧的处理结论请求。 */ action?: HandlingAction;
+  /** ASSIGN指定的责任人；CLAIM由服务端使用当前登录人。 */ assignee?: string;
+  /** ASSIGN/CLAIM的处理期限，或REMIND的触发时间。 */ dueAt?: number | null;
 }
+/** 问题流转动作。 */
+export type HandlingAction = "HANDLE" | "ASSIGN" | "CLAIM" | "UNASSIGN" | "REMIND";
 /** 三个运行结果入口，共享一组筛选条件。 */
 export type Section = "results" | "analysis" | "dashboard";

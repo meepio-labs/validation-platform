@@ -68,4 +68,9 @@ public interface WorkMapper {
   int deleteDone(@Param("ids") List<String> ids, @Param("before") long before);
   /** 指定状态的任务数。 */
   long count(@Param("state") String state);
+  /** 指定状态和逻辑桶范围的任务数；用于实例分组的低频观测。 */
+  long countBuckets(
+      @Param("state") String state,
+      @Param("from") int from,
+      @Param("to") int to);
 }
