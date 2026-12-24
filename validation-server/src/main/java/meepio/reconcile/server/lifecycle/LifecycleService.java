@@ -192,6 +192,46 @@ public final class LifecycleService {
       throw e;
     }
   }
+  /**
+   * 安全清理冷存储孤立段。
+   *
+   * <p>治理规则是：只处理超过保护宽限期的段，先批量查询validation_case的archive_key引用，
+   * 再删除既未被引用也不是新写入半成品的jsonl或partial文件。被任何实例引用的段永不删除。
+   */
+  public synchronized int cleanupArchiveSegments(long now) {
+    if (!policy.getSegmentCleanupEnabled()) return 0;
+    ArchiveStorage storage = db.archiveStorage();
+    if (!(storage instanceof ArchiveSegmentGovernor)) {
+      // 对象存储适配方未实现治理SPI时保持文件原状；这不是平台错误，不触发异常指标。
+      return 0;
+    }
+    ArchiveSegmentGovernor governor = (ArchiveSegmentGovernor) storage;
+    try {
+      long modifiedBefore = now - policy.getOrphanSegmentGraceMs();
+      List<ArchiveSegment> segments =
+          governor.listSegments(
+              db.archiveNamespace(), modifiedBefore, policy.getSegmentCleanupBatchSize());
+      int deleted = 0;
+      if (!segments.isEmpty()) {
+        List<String> keys = new ArrayList<>();
+        for (ArchiveSegment segment : segments) keys.add(segment.key);
+        Set<String> referenced =
+            new HashSet<>(db.read(c -> mapper().referencedArchiveKeys(keys)));
+        for (ArchiveSegment segment : segments) {
+          if (referenced.contains(segment.key)) continue;
+          if (governor.deleteSegment(db.archiveNamespace(), segment, modifiedBefore)) {
+            deleted++;
+            metrics.work(ARCHIVE_SEGMENT_DELETED);
+          }
+        }
+      }
+      metrics.work(ARCHIVE_SEGMENT_CLEAN_OK);
+      return deleted;
+    } catch (RuntimeException e) {
+      metrics.work(ARCHIVE_SEGMENT_CLEAN_ERROR);
+      throw e;
+    }
+  }
   /** 不同终态使用不同保留期，OPEN异常永远不会仅因时间经过而归档。 */
   private long retention(String status) {
     if (Arrays.asList("MATCH", "PASS", "OBSERVED").contains(status))

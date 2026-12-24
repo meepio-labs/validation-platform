@@ -8,8 +8,12 @@ import java.nio.file.*;
 import java.security.MessageDigest;
 import java.util.*;
 
-/** 文件归档实现：每轮批次一个段，刷盘后原子封口；与SDK临时补传文件不同，禁止上传后自动删除。 */
-public final class FileArchiveStorage implements ArchiveStorage {
+/**
+ * 文件归档实现：每轮批次一个段，刷盘后原子封口。
+ *
+ * <p>与SDK临时补传文件不同，正常写入和读取不会自动删除段；孤立段由生命周期治理服务确认数据库无引用后调用治理接口删除。
+ */
+public final class FileArchiveStorage implements ArchiveStorage, ArchiveSegmentGovernor {
   /** 归档根目录，生产必须使用持久共享存储并纳入备份，不得使用容器临时目录。 */
   private final Path root;
   /** 单实例回读上限，阻止损坏指针导致无限内存分配。 */
@@ -96,6 +100,60 @@ public final class FileArchiveStorage implements ArchiveStorage {
       return data;
     } catch (IOException e) {
       throw new IllegalStateException("Archive unavailable or corrupt", e);
+    }
+  }
+  /** 列出当前租户目录中超过保护时间的封口段和partial片段；只返回本实现创建的UUID命名文件。 */
+  public List<ArchiveSegment> listSegments(String namespace, long modifiedBefore, int limit) {
+    if (limit < 1 || limit > 10000)
+      throw new IllegalArgumentException("Invalid archive segment limit");
+    String dir = directory(namespace);
+    Path folder = root.resolve(dir);
+    if (!Files.isDirectory(folder)) return Collections.emptyList();
+    List<ArchiveSegment> segments = new ArrayList<>();
+    try (DirectoryStream<Path> stream = Files.newDirectoryStream(folder)) {
+      for (Path path : stream) {
+        if (!Files.isRegularFile(path, LinkOption.NOFOLLOW_LINKS)) continue;
+        String name = path.getFileName().toString();
+        boolean sealed = name.endsWith(".jsonl");
+        if (!name.matches("[0-9a-f-]{36}\\.(jsonl|partial)")) continue;
+        long modified = Files.getLastModifiedTime(path, LinkOption.NOFOLLOW_LINKS).toMillis();
+        if (modified >= modifiedBefore) continue;
+        segments.add(
+            new ArchiveSegment(
+                dir + "/" + name,
+                Files.size(path),
+                modified,
+                sealed));
+      }
+    } catch (IOException e) {
+      throw new IllegalStateException("Archive segment listing failed", e);
+    }
+    segments.sort(
+        (a, b) -> {
+          int byTime = Long.compare(a.lastModifiedAt, b.lastModifiedAt);
+          return byTime != 0 ? byTime : a.key.compareTo(b.key);
+        });
+    return segments.size() <= limit ? segments : new ArrayList<>(segments.subList(0, limit));
+  }
+  /** 删除未被引用且仍处于保护期之外的段；删除成功后同步目录项，避免重启后目录状态回退。 */
+  public boolean deleteSegment(String namespace, ArchiveSegment segment, long modifiedBefore) {
+    String dir = directory(namespace);
+    if (segment == null
+        || !segment.key.matches(dir + "/[0-9a-f-]{36}\\.(jsonl|partial)"))
+      throw new IllegalStateException("Invalid archive segment");
+    Path file = root.resolve(segment.key);
+    try {
+      if (!Files.isRegularFile(file, LinkOption.NOFOLLOW_LINKS)) return false;
+      long modified = Files.getLastModifiedTime(file, LinkOption.NOFOLLOW_LINKS).toMillis();
+      if (modified >= modifiedBefore || modified != segment.lastModifiedAt)
+        return false;
+      if (!Files.deleteIfExists(file)) return false;
+      try (FileChannel directory = FileChannel.open(file.getParent(), StandardOpenOption.READ)) {
+        directory.force(true);
+      }
+      return true;
+    } catch (IOException e) {
+      throw new IllegalStateException("Archive segment deletion failed", e);
     }
   }
   /** 对实际写入字节做摘要，不依赖JSON字段排序。 */

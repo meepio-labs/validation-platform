@@ -111,7 +111,13 @@ public final class PlatformMetrics implements AutoCloseable {
   /** 一轮到期数据治理完成，包含没有可清理数据的空转。 */
   GOVERNANCE_OK,
   /** 到期数据治理失败，下一轮按索引重新领取，不跳过未提交数据。 */
-  GOVERNANCE_ERROR
+  GOVERNANCE_ERROR,
+  /** 一轮冷存储孤立段治理完成，包含没有可删除段的空转。 */
+  ARCHIVE_SEGMENT_CLEAN_OK,
+  /** 一个孤立冷存储段已通过引用核验并安全删除。 */
+  ARCHIVE_SEGMENT_DELETED,
+  /** 冷存储段列举、引用查询或删除失败，本轮停止并保留全部候选文件。 */
+  ARCHIVE_SEGMENT_CLEAN_ERROR
   }
   /** 兼容手工装配与关闭监控时的空实现，不创建注册表或线程。 */
   public static final PlatformMetrics DISABLED = new PlatformMetrics(false);

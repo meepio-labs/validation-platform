@@ -19,6 +19,7 @@ import meepio.reconcile.store.mapper.LifecycleMapper;
 import meepio.reconcile.store.queue.DurableQueue;
 import java.sql.PreparedStatement;
 import java.nio.file.*;
+import java.nio.file.attribute.FileTime;
 import java.util.*;
 import java.util.concurrent.atomic.AtomicLong;
 import org.junit.*;
@@ -306,6 +307,49 @@ public class LifecycleTest {
     assertFalse(cold.tasks.isEmpty());
     for (TaskState task : cold.tasks.values()) assertNotNull(task.report);
     assertEquals(0, p.service.outcomes("admin", 0, 500).size());
+  }
+  /** 孤立段治理只删除超宽限期且无数据库引用的文件；被引用段和未到期段必须保留。 */
+  @Test
+  public void archiveSegmentCleanupKeepsReferencedAndYoungFiles() throws Exception {
+    Path folder = temporary.newFolder().toPath();
+    FileArchiveStorage storage = new FileArchiveStorage(folder, 8388608, 104857600);
+    PlatformTest p = setup(storage);
+    CaseView cv = p.submit("PASS");
+    p.all(cv, CheckStatus.PASS);
+    LifecycleProperties policy = policy();
+    policy.setSegmentCleanupEnabled(true);
+    policy.setOrphanSegmentGraceMs(60000L);
+    policy.setSegmentCleanupBatchSize(10);
+    policy.validate();
+    LifecycleService archive = new LifecycleService(p.db, policy, PlatformMetrics.DISABLED);
+    assertEquals(1, cycle(archive, p.now.get() + 2000));
+
+    ArchivePointer oldOrphan =
+        storage.writeBatch("default", Collections.singletonList("old".getBytes())).get(0);
+    ArchivePointer youngOrphan =
+        storage.writeBatch("default", Collections.singletonList("young".getBytes())).get(0);
+    CaseRecord row = p.db.read(c -> p.db.mapper(CaseMapper.class).selectById(cv.caseId));
+    Path referenced = folder.resolve(row.getArchiveKey());
+    Path old = folder.resolve(oldOrphan.key);
+    Path young = folder.resolve(youngOrphan.key);
+    Path partial =
+        referenced
+            .getParent()
+            .resolve(UUID.randomUUID().toString() + ".partial");
+    Files.write(partial, new byte[] {1, 2, 3});
+    long protectedUntil = p.now.get() + 70000;
+    Files.setLastModifiedTime(referenced, FileTime.fromMillis(p.now.get()));
+    Files.setLastModifiedTime(old, FileTime.fromMillis(p.now.get()));
+    Files.setLastModifiedTime(partial, FileTime.fromMillis(p.now.get()));
+    Files.setLastModifiedTime(young, FileTime.fromMillis(protectedUntil - 1000));
+
+    assertEquals(2, archive.cleanupArchiveSegments(protectedUntil));
+    assertTrue(Files.exists(referenced));
+    assertFalse(Files.exists(old));
+    assertFalse(Files.exists(partial));
+    assertTrue(Files.exists(young));
+    CaseView cold = p.service.queryCase(cv.appId, cv.caseId);
+    assertFalse(cold.results.isEmpty());
   }
   /** 未处理异常不归档，关闭后需再等待保留期；归档后仍可重新标记为OPEN且证据可读。 */
   @Test

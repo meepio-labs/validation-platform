@@ -29,6 +29,7 @@ docs/diagram-data-lifecycle-1-dd5bb597f856.svg
 docs/diagram-data-lifecycle-2-1d8af88f15f1.svg
 docs/diagram-data-lifecycle-3-1d8dfed39e29.svg
 docs/diagram-data-lifecycle-4-b85fbffd2d33.svg
+docs/diagram-data-lifecycle-5-e470b6a7675c.svg
 docs/diagram-discovery-1-e4324b150fd2.svg
 docs/diagram-execution-1-b80b07fc84ee.svg
 docs/diagram-file-buffer-1-aee161d00b38.svg
