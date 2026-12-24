@@ -52,5 +52,14 @@ jobs:
     steps:
       - name: Check out source
         uses: actions/checkout@v4
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22.12.0'
+          cache: npm
+          cache-dependency-path: validation-console/package-lock.json
+      - name: Install diagram dependencies
+        run: npm ci
+        working-directory: validation-console
       - name: Build documentation
         run: python3 scripts/build-docs.py --check
