@@ -1,0 +1,24 @@
+validation-console/src/main/resources/console-assets/docs/modules.html
+  h_3407f4a8b1f0e2 95
+validation-console/src/main/resources/console-assets/docs/monitoring.html
+  h_3407f4a8b1f0e2 2,5,68,154,243-248
+validation-console/src/main/resources/console-assets/docs/reliability.html
+  h_3407f4a8b1f0e2 28
+validation-console/src/main/resources/console-assets/docs/search-index.js
+  h_3407f4a8b1f0e2 204
+validation-console/src/main/resources/console-assets/docs/server-rocketmq.html
+  h_3407f4a8b1f0e2 33-35,37
+validation-console/src/main/resources/console-assets/docs/transports-tenancy.html
+  h_3407f4a8b1f0e2 268-269,283-285,287,289
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "79c2cf06e956c8a6f165f711c8ebc74ca0be3a11",
+  "prompts": {},
+  "humans": {
+    "h_3407f4a8b1f0e2": {
+      "author": "linzixiang199141 <45085325+linzixiang199141@users.noreply.github.com>"
+    }
+  }
+}
