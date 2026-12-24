@@ -181,8 +181,21 @@ public class ValidationServerProperties {
 
   /** 平台发布审批配置。required=true时必须提供PublishApprovalService实现。 */
   public static class Approval {
+    /** 审批模式；AUTO保留旧required语义，BUILTIN启用平台内置审批流。 */
+    private ApprovalMode mode = ApprovalMode.AUTO;
+
     /** 是否强制发布审批；true且未接审批服务时发布返回503。 */
     private boolean required = false;
+
+    /** 获取审批模式。 */
+    public ApprovalMode getMode() {
+      return mode;
+    }
+
+    /** 配置审批模式；AUTO按required兼容旧行为。 */
+    public void setMode(ApprovalMode value) {
+      this.mode = value == null ? ApprovalMode.AUTO : value;
+    }
 
     /** 获取是否强制发布审批。 */
     public boolean isRequired() {
@@ -193,6 +206,18 @@ public class ValidationServerProperties {
     public void setRequired(boolean value) {
       this.required = value;
     }
+  }
+
+  /** 发布审批模式；内置审批用于独立部署，外部模式由公司审批流实现。 */
+  public enum ApprovalMode {
+    /** AUTO按required兼容：未强制时直接发布，强制时要求外部实现。 */
+    AUTO,
+    /** DIRECT管理员认证后直接发布，仅限本地或单管理员联调。 */
+    DIRECT,
+    /** BUILTIN平台存储审批单，申请人不能自审，通过后发布冻结快照。 */
+    BUILTIN,
+    /** EXTERNAL强制使用外部审批服务实现，未提供Bean时发布失败。 */
+    EXTERNAL
   }
 
   /** 认证与角色隔离配置；管理端令牌和业务应用令牌必须分开配置。 */

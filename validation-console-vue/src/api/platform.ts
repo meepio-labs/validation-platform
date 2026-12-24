@@ -1,5 +1,9 @@
 import type {
   Artifact,
+  ApprovalDecision,
+  ApprovalPage,
+  ApprovalRow,
+  ApprovalSubmit,
   Catalog,
   Change,
   Design,
@@ -83,6 +87,12 @@ export function createPlatformApi(
     get: (key: SceneKey) => post<Detail>("scenes/get", sceneKey(key)),
     save: (body: Save) => post<Detail>("scenes/save", body),
     publish: (body: Change) => post<Detail>("scenes/publish", change(body)),
+    submitApproval: (body: ApprovalSubmit) =>
+      post<ApprovalRow>("scenes/approvals/submit", change(body)),
+    listApprovals: (query: Record<string, unknown>) =>
+      post<ApprovalPage>("scenes/approvals/list", query),
+    decideApproval: (body: ApprovalDecision) =>
+      post<Detail>("scenes/approvals/decision", body),
     copy: (
       body: Change & {
         targetAppId: string;

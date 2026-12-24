@@ -30,6 +30,8 @@ public class DesignerController {
   private final Set<String> extensions;
   /** 已配置远程调用凭据的引用，不返回任何凭据内容。 */
   private final Set<String> remoteRefs;
+  /** 当前部署发布审批模式，工作台据此展示直接发布或提交审批。 */
+  private final ValidationServerProperties.ApprovalMode approvalMode;
   /** 组装与线上同源的算子、扩展与发布服务。 */
   public DesignerController(
       RuleOperatorRegistry operators,
@@ -42,6 +44,7 @@ public class DesignerController {
     this.designer = new DesignService(operators, beans);
     this.extensions = new TreeSet<>(beans.keySet());
     this.remoteRefs = new TreeSet<>(properties.getExecutorTokens().keySet());
+    this.approvalMode = properties.getApproval().getMode();
     if (!extensions.isEmpty()) available.add(ExecutorType.EXTENSION);
     if (!remoteRefs.isEmpty()) {
       available.add(ExecutorType.RPC);
@@ -61,6 +64,7 @@ public class DesignerController {
     result.put("availableExecutorTypes", available);
     result.put("extensions", extensions);
     result.put("remoteRefs", remoteRefs);
+    result.put("approvalMode", approvalMode);
     return result;
   }
   /** 生成采集 JSON 与规则计划并使用真实引擎试算；不会写入线上实例。 */
@@ -180,6 +184,30 @@ public class DesignerController {
     Preview preview = checked(draft);
     if (!preview.valid) throw new ProtocolException(422, "试算未通过配置校验，请先处理错误");
     return management.publish(principal, body, draft, preview);
+  }
+  /** 内置审批模式下提交发布申请，服务端冻结草稿与试算产物。 */
+  @PostMapping("/designer/scenes/approvals/submit")
+  public meepio.reconcile.store.entity.ManagedRows.ApprovalRow managedApprovalSubmit(
+      @RequestAttribute(BearerAuthenticationFilter.PRINCIPAL) String principal,
+      @RequestBody ManagedDesignModels.ApprovalSubmit body) {
+    Design draft = management.forPublish(principal, body);
+    Preview preview = checked(draft);
+    if (!preview.valid) throw new ProtocolException(422, "试算未通过配置校验，请先处理错误");
+    return management.submitApproval(principal, body, draft, preview);
+  }
+  /** 有界查询发布审批单，支持应用、场景和状态筛选。 */
+  @PostMapping("/designer/scenes/approvals/list")
+  public ManagedDesignModels.ApprovalPage managedApprovalList(
+      @RequestAttribute(BearerAuthenticationFilter.PRINCIPAL) String principal,
+      @RequestBody ManagedDesignModels.ApprovalQuery body) {
+    return management.listApprovals(principal, body);
+  }
+  /** 批准、拒绝或撤销发布审批；批准动作会原子发布冻结快照。 */
+  @PostMapping("/designer/scenes/approvals/decision")
+  public ManagedDesignModels.Detail managedApprovalDecision(
+      @RequestAttribute(BearerAuthenticationFilter.PRINCIPAL) String principal,
+      @RequestBody ManagedDesignModels.ApprovalDecision body) {
+    return management.decideApproval(principal, body);
   }
   /** 工作台错误保留字段级说明；不返回业务样例和内部堆栈。 */
   private Preview checked(Design body) {

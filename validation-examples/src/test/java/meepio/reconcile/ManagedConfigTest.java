@@ -10,6 +10,8 @@ import meepio.reconcile.api.support.Json;
 import meepio.reconcile.designer.DesignService;
 import meepio.reconcile.designer.model.DesignModels.*;
 import meepio.reconcile.engine.operator.RuleOperatorRegistry;
+import meepio.reconcile.server.approval.BuiltinPublishApprovalService;
+import meepio.reconcile.server.config.ValidationServerProperties;
 import meepio.reconcile.sdk.capture.DeliveryOptions;
 import meepio.reconcile.server.ServerApplication;
 import meepio.reconcile.server.model.ManagedDesignModels.*;
@@ -21,6 +23,8 @@ import meepio.reconcile.store.Database;
 import meepio.reconcile.store.entity.ManagedRows.*;
 import meepio.reconcile.store.mapper.ManagedMapper;
 import meepio.reconcile.store.repository.RelationalStore;
+import meepio.reconcile.web.security.AuthenticatedRoleContext;
+import meepio.reconcile.web.security.BearerAuthenticationFilter;
 import java.net.HttpURLConnection;
 import java.net.URL;
 import java.util.*;
@@ -39,11 +43,19 @@ public class ManagedConfigTest {
 
   @Before
   public void setup() {
+    // 直连服务时模拟HTTP过滤器写入的可信角色，验证非字面量管理员主体也可通过服务层权限校验。
+    AuthenticatedRoleContext.set(BearerAuthenticationFilter.Role.TENANT_ADMIN);
     url = "jdbc:h2:mem:managed-" + UUID.randomUUID() + ";DB_CLOSE_DELAY=-1";
     db = Database.driver(url, "sa", "");
     db.initialize("/schema.sql");
     validation = new ValidationService(db);
     management = new ManagedDesignService(db, validation);
+  }
+
+  @After
+  public void tearDown() {
+    // 清理ThreadLocal，避免测试线程复用时角色串扰。
+    AuthenticatedRoleContext.clear();
   }
 
   private Design design() {
@@ -181,6 +193,83 @@ public class ManagedConfigTest {
         "limit-rpc", new meepio.reconcile.sdk.context.PropagationOptions.Channel());
     Detail conflict = publish(management.save("admin", save(second, b.scene.revision)));
     rejected(409, () -> management.download("admin", export(a, conflict)));
+  }
+
+  /** 内置审批流必须冻结申请快照，禁止申请人自审，批准后原子发布同一内容。 */
+  @Test
+  public void builtinApprovalPublishesFrozenSnapshot() {
+    BuiltinPublishApprovalService approvals = new BuiltinPublishApprovalService(db);
+    validation.setPublishApprovals(approvals);
+    ValidationServerProperties properties = new ValidationServerProperties();
+    properties.getApproval().setMode(ValidationServerProperties.ApprovalMode.BUILTIN);
+    management =
+        new ManagedDesignService(db, validation, approvals, properties);
+    Detail draft = management.save("admin", save(design(), 0));
+    Change c = change(draft);
+    rejected(409, () -> management.publish("admin", c, draft.design, preview(draft.design)));
+
+    ApprovalSubmit submit = new ApprovalSubmit();
+    submit.appId = draft.scene.appId;
+    submit.sceneId = draft.scene.sceneId;
+    submit.expectedRevision = draft.scene.revision;
+    submit.note = "发布限额限次场景";
+    ApprovalRow approval =
+        management.submitApproval("applicant", submit, draft.design, preview(draft.design));
+    assertEquals("PENDING", approval.status);
+    assertEquals("applicant", approval.applicant);
+
+    ApprovalDecision self = new ApprovalDecision();
+    self.approvalKey = approval.approvalKey;
+    self.action = "APPROVE";
+    self.note = "申请人不能自审";
+    rejected(403, () -> management.decideApproval("applicant", self));
+
+    ApprovalDecision approve = new ApprovalDecision();
+    approve.approvalKey = approval.approvalKey;
+    approve.action = "APPROVE";
+    approve.note = "审批通过";
+    Detail published = management.decideApproval("approver", approve);
+    assertEquals("ACTIVE", published.scene.status);
+    assertEquals(approval.designKey, published.scene.publishedKey);
+    db.read(
+        connection -> {
+          ApprovalRow row = db.mapper(ManagedMapper.class).approval(approval.approvalKey);
+          assertEquals("APPROVED", row.status);
+          assertEquals("approver", row.approver);
+          assertTrue(row.publishedAt > 0);
+          return null;
+        });
+  }
+
+  /** 场景在申请后继续保存会推进并发序号，旧审批单不能发布已变化的草稿。 */
+  @Test
+  public void builtinApprovalRejectsSnapshotAfterSceneChanges() {
+    BuiltinPublishApprovalService approvals = new BuiltinPublishApprovalService(db);
+    validation.setPublishApprovals(approvals);
+    ValidationServerProperties properties = new ValidationServerProperties();
+    properties.getApproval().setMode(ValidationServerProperties.ApprovalMode.BUILTIN);
+    management =
+        new ManagedDesignService(db, validation, approvals, properties);
+    Detail draft = management.save("admin", save(design(), 0));
+    ApprovalSubmit submit = new ApprovalSubmit();
+    submit.appId = draft.scene.appId;
+    submit.sceneId = draft.scene.sceneId;
+    submit.expectedRevision = draft.scene.revision;
+    management.submitApproval("applicant", submit, draft.design, preview(draft.design));
+
+    Design changed = Json.copy(draft.design, Design.class);
+    changed.plan.planId = draft.design.plan.planId + "-changed";
+    Detail next = management.save("applicant", save(changed, draft.scene.revision));
+    ApprovalQuery query = new ApprovalQuery();
+    query.status = "PENDING";
+    List<ApprovalRow> pending = management.listApprovals("admin", query).items;
+    assertEquals(1, pending.size());
+    ApprovalDecision decision = new ApprovalDecision();
+    decision.approvalKey = pending.get(0).approvalKey;
+    decision.action = "APPROVE";
+    decision.note = "草稿已变化";
+    rejected(409, () -> management.decideApproval("approver", decision));
+    assertEquals(next.scene.revision, management.get("admin", change(next)).scene.revision);
   }
 
   @Test

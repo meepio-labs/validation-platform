@@ -440,6 +440,30 @@ CREATE TABLE IF NOT EXISTS work_operation (
   KEY idx_work_operation_history (work_id,created_at,request_id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_bin COMMENT='平台内部失败任务人工补投审计；与原工作恢复同事务';
 
+CREATE TABLE IF NOT EXISTS publish_approval (
+  approval_key VARCHAR(64) NOT NULL COMMENT '审批单摘要键；由场景键、申请时并发序号和冻结设计快照生成，不允许外部指定',
+  scene_key VARCHAR(64) NOT NULL COMMENT '所属管理场景摘要键；关联managed_scene.scene_key',
+  app_id VARCHAR(128) NOT NULL COMMENT '场景归属应用；用于审批列表过滤和租户数据隔离',
+  scene_id VARCHAR(128) NOT NULL COMMENT '应用内场景标识；与app_id共同定位配置',
+  plan_id VARCHAR(128) NOT NULL COMMENT '申请发布使用的规则计划标识；审批通过后注册该计划',
+  expected_revision BIGINT NOT NULL COMMENT '申请提交时的场景并发序号；发布前校验草稿未被其他操作推进',
+  content_digest VARCHAR(64) NOT NULL COMMENT '冻结设计与生成物的联合摘要；审批和发布始终校验同一内容',
+  design_key VARCHAR(64) NOT NULL COMMENT '申请时冻结的不可变设计快照；审批通过后只能发布该快照',
+  preview_json MEDIUMTEXT NOT NULL COMMENT '冻结的完整试算结果；审批发布时不依赖当前草稿或重新生成',
+  status VARCHAR(16) NOT NULL COMMENT '审批状态：PENDING待审批、APPROVED已通过并发布、REJECTED已拒绝、CANCELLED申请人撤销、EXPIRED场景已变化',
+  applicant VARCHAR(128) NOT NULL COMMENT '提交发布申请的认证主体；仅记录，不作为审批权限',
+  approver VARCHAR(128) COMMENT '做出审批结论的认证主体；内置审批禁止与申请人相同',
+  application_note VARCHAR(1024) COMMENT '发布申请说明；说明发布原因和影响范围',
+  decision_note VARCHAR(1024) COMMENT '审批结论说明；用于审计和事后追溯',
+  external_ticket_id VARCHAR(128) COMMENT '外部审批系统单号；内置审批流为空，接公司审批流后写入',
+  created_at BIGINT NOT NULL COMMENT '发布申请提交时间，Unix毫秒',
+  decided_at BIGINT NOT NULL DEFAULT 0 COMMENT '审批结论时间，Unix毫秒；未决策为0',
+  published_at BIGINT NOT NULL DEFAULT 0 COMMENT '审批通过并完成发布时间，Unix毫秒；拒绝或撤销为0',
+  PRIMARY KEY (approval_key),
+  KEY idx_approval_scene (scene_key,status,created_at),
+  KEY idx_approval_filter (app_id,scene_id,status,approval_key)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_bin COMMENT='发布审批单表；一次管理场景发布的审批申请；申请时冻结设计快照和试算产物，审批通过后原子发布同一快照。';
+
 CREATE TABLE IF NOT EXISTS notification_subscription (
   subscription_id VARCHAR(64) NOT NULL COMMENT '订阅标识，保存后应用场景不可改变',
   app_id VARCHAR(128) NOT NULL COMMENT '所属应用，控制订阅与投递查询权限',

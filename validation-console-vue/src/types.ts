@@ -16,6 +16,15 @@ export type ExecutorType =
   | "REMOTE"
   | "ROCKETMQ";
 export type SceneStatus = "DRAFT" | "ACTIVE" | "PAUSED" | "OFFLINE";
+/** 内置发布审批单状态；EXPIRED预留给后续超期回收任务。 */
+export type ApprovalStatus =
+  | "PENDING"
+  | "APPROVED"
+  | "REJECTED"
+  | "CANCELLED"
+  | "EXPIRED";
+/** 服务端发布审批模式；决定工作台发布按钮提交审批还是直接发布。 */
+export type ApprovalMode = "AUTO" | "DIRECT" | "BUILTIN" | "EXTERNAL";
 /** 业务样例和扩展参数保持 JSON 结构，不限定业务字段。 */
 export type Json =
   | null
@@ -281,6 +290,68 @@ export interface LifecycleSave extends Change {
   /** 已关闭MISSING在线保留毫秒。 */
   missingRetentionMs: number | null;
 }
+/** 发布审批单。申请时冻结设计和试算结果，批准后只能发布该快照。 */
+export interface ApprovalRow extends SceneKey {
+  /** 服务端生成的审批单摘要键，决策和审计均使用该键。 */
+  approvalKey: string;
+  /** 管理场景摘要键，仅用于服务端关联，不作为前端请求字段。 */
+  sceneKey: string;
+  /** 申请发布的规则计划标识。 */
+  planId: string;
+  /** 申请时的并发序号；发布前场景序号不能变化。 */
+  expectedRevision: number;
+  /** 设计与生成物联合摘要，用于识别冻结内容。 */
+  contentDigest: string;
+  /** 申请时冻结的不可变设计快照键。 */
+  designKey: string;
+  /** 服务端冻结的完整试算结果JSON，不在列表中渲染。 */
+  previewJson: string;
+  /** 审批单当前状态。 */
+  status: ApprovalStatus;
+  /** 提交申请的认证主体。 */
+  applicant: string;
+  /** 做出结论的认证主体，未处理时为空。 */
+  approver: string | null;
+  /** 申请说明。 */
+  applicationNote: string;
+  /** 审批结论或撤销原因。 */
+  decisionNote: string;
+  /** 外部审批系统单号；内置审批允许为空。 */
+  externalTicketId: string | null;
+  /** 申请时间，Unix毫秒。 */
+  createdAt: number;
+  /** 审批结论时间，Unix毫秒。 */
+  decidedAt: number;
+  /** 批准并实际发布时间，Unix毫秒。 */
+  publishedAt: number;
+}
+/** 审批单有界查询请求。 */
+export interface ApprovalQuery extends SceneKey {
+  /** 可选审批状态筛选。 */
+  status?: string;
+  /** 上页返回的游标，首页为空。 */
+  after?: string | null;
+  /** 每页数量，1至100。 */
+  limit: number;
+}
+/** 审批单分页结果。 */
+export interface ApprovalPage {
+  /** 当前页审批单。 */
+  items: ApprovalRow[];
+  /** 下一页游标，没有下一页为空。 */
+  next: string | null;
+}
+/** 审批决策请求；继承Change的说明字段用于申请或决策备注。 */
+export interface ApprovalSubmit extends Change {}
+/** APPROVE批准、REJECT拒绝、CANCEL申请人撤销。 */
+export interface ApprovalDecision {
+  /** 平台生成的审批单摘要键。 */
+  approvalKey: string;
+  /** 审批动作。 */
+  action: "APPROVE" | "REJECT" | "CANCEL";
+  /** 审批结论或撤销原因。 */
+  note: string;
+}
 /** 目录由后端返回；前端只解释展示元数据，不执行规则。 */
 export interface Operator {
   /** 后端提供的中文名称；可选以兼容旧目录，不能作为执行编码。 */
@@ -323,6 +394,8 @@ export interface Catalog {
   extensions: string[];
   /** 当前配置的远程调用引用，不包含调用凭据。 */
   remoteRefs: string[];
+  /** 当前部署的发布审批模式。 */
+  approvalMode: ApprovalMode;
 }
 export interface CheckResult {
   /** 计划内唯一检查标识，与报告和样例预期对应。 */

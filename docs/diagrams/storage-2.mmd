@@ -7,7 +7,12 @@ flowchart TD
     SCENE --> TEST[读取已保存草稿并试算]
     TEST --> CHECK{结构与试算通过？}
     CHECK -->|否| EDIT
-    CHECK -->|是| PUBLISH[发布事务：再次校验revision与草稿内容]
+    CHECK -->|是| APPROVAL{审批模式}
+    APPROVAL -->|DIRECT或AUTO| PUBLISH[发布事务：再次校验revision与草稿内容]
+    APPROVAL -->|BUILTIN| SUBMIT[publish_approval冻结设计与试算]
+    SUBMIT --> DECIDE{审批决策}
+    DECIDE -->|APPROVE| PUBLISH
+    DECIDE -->|REJECT或CANCEL| END[结束审批，不发布]
     PUBLISH --> PLAN[scene_plan / scene_plan_source]
     PUBLISH --> RULE[validation_rule / scene_plan_rule / validation_executor]
     PUBLISH --> FREEZE[managed_design 冻结reconcile_json与设计]

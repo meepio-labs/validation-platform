@@ -136,40 +136,92 @@ SDK、RPC 或消息通道上报仍使用应用凭据，并在平台内映射为 
 4. 服务层执行 `TenantContext` 与 `principal/appId` 校验。
 5. 只有 `ADMIN`、`TENANT_ADMIN`、`OPERATOR`、`VIEWER` 可读取当前租户全部数据；`APPLICATION` 只能读取自己归属的数据。
 
-## 审批仍是边界内能力
+## 发布审批
 
-身份和入口 RBAC 已落地，发布审批仍未内置业务审批流。`ValidationServerProperties.Approval.required=true` 时，部署必须提供 `PublishApprovalService` 实现；未接入公司审批体系时不要开启该开关。审批通过后发布固定快照、记录操作者和审批单号的存储设计仍待外部审批接口明确后实现。
+平台现在内置发布审批流，可独立完成申请、审批、撤销、拒绝和发布审计；也可切换为外部审批服务模式，用于对接公司统一审批流。
 
-## 后续接入位置
+### 审批模式
 
-- `ValidationServerConfiguration.platformAuthentication`：替换或扩展认证提供者。
-- `HttpAccessPolicy.defaultPolicy()`：新增 HTTP 入口时登记路径能力。
-- `RoleAuthorization`：新增业务服务时补齐服务层授权。
-- `TenantAuthenticationFilter` 和租户注册表：扩展协议入口或租户身份映射。
-- `PublishApprovalService`：对接外部审批结论和审批快照。
+```yaml
+validation:
+  server:
+    approval:
+      mode: BUILTIN
+```
 
-当前管理员令牌是本地联调凭据，识别为统一admin身份，不代表已具备用户登录、权限或审批能力。服务默认绑定127.0.0.1，实际以部署配置为准；对其他用户开放前需要完成上述接入。
+| 模式 | 行为 | 适用场景 |
+|---|---|---|
+| `AUTO` | 兼容旧配置：`required=false` 直接发布；`required=true` 要求提供 `PublishApprovalService` | 存量部署平滑迁移 |
+| `DIRECT` | 管理员认证后直接发布，不产生审批单 | 本机联调或单人部署 |
+| `BUILTIN` | 平台存储审批单，申请冻结快照，审批人批准后原子发布 | 独立部署、团队内部管控 |
+| `EXTERNAL` | 强制使用部署方提供的 `PublishApprovalService` | 对接公司统一审批流 |
 
-## 已落地的入口角色隔离
+`BUILTIN` 模式下不能同时注册自定义 `PublishApprovalService`。启动守卫 `PublishApprovalModeGuard` 会在所有单例装配完成后检查容器；发现混用时应用启动失败，避免页面走内置审批、发布时却执行另一套外部规则。
 
-平台HTTP入口已经把管理员令牌与业务应用令牌分开：`validation.server.authentication.admin-tokens` 只能进入配置发布、通知管理、运维操作等管理路径；`validation.server.authentication.application-tokens` 只能进入数据上报和授权查询路径。旧`validation.server.tokens`继续兼容，其中`admin`主体按管理员处理，其余主体按业务应用处理。
+### 内置审批流程
 
-这是入口层兜底隔离，不能替代后续SSO与授权服务：当前人员身份仍是本地令牌，发布也没有真实审批结论。生产对外开放前必须完成OIDC登录、外部授权和审批服务接入。
+```mermaid
+sequenceDiagram
+    autonumber
+    participant U as 申请人
+    participant W as Vue工作台
+    participant S as ManagedDesignService
+    participant DB as 管理库
+    participant A as 审批人
 
-## 接入位置
+    U->>W: 保存草稿并完成试算
+    W->>S: approvals/submit 携带expectedRevision
+    S->>DB: 锁定场景，校验revision、试算和待审批单
+    S->>DB: 冻结design_key、preview_json、content_digest
+    S-->>W: 返回PENDING审批单
+    A->>W: 查询审批单
+    W->>S: approvals/decision
+    alt APPROVE
+        S->>DB: 校验申请人≠审批人、草稿快照一致、序号未变
+        S->>DB: 同一事务更新APPROVED并发布冻结快照
+        S->>DB: 写入scene_plan、发布指针、操作历史和published_at
+    else REJECT
+        S->>DB: 更新REJECTED，不发布
+    else CANCEL
+        S->>DB: 仅申请人可更新CANCELLED，不发布
+    end
+```
 
-- `ValidationServerConfiguration.platformAuthentication`：接OIDC 身份提供方，并区分工作台人员会话和SDK/消息/RPC应用身份。两套工作台共享接入方式，人员页面移除令牌输入。
-- `ManagedDesignService.admin`及其他管理、结果查询入口：改用授权服务判定；列表、详情、编辑、复制、下载和发布都校验操作及数据范围，身份来自可信服务端认证。
-- `ManagedDesignService.publishInTransaction`：消费审批服务结论，发布申请对应的固定设计快照；保存审批流程单号、内容摘要及审计信息。具体存储方式待审批接口确定后设计。
-- `ValidationService.registerSceneInTransaction`：直接`/scenes`、旧`/designer/publish`和管理`/designer/scenes/publish`最终均受同一审批授权约束。
-- 审批服务回调或查询适配：后续明确可信校验、重复通知幂等、驳回/撤回、审批后配置变更及发布失败重试；当前不新增模拟回调接口。
+提交申请时保存的是不可变快照和完整试算结果，不是审批时的当前草稿。审批通过后只能发布该快照；申请后场景再次保存、复制、恢复或修改保留策略都会推进 `revision`，旧审批单无法发布新内容。
 
-## 后续发布流程
+### 防绕过规则
 
-用户通过OIDC 身份提供方登录 → 授权服务检查 → 编辑草稿并试算 → 提交审批服务 → 审批通过 → 平台核对批准快照及生效基线 → 发布固定内容并记录真实操作者。
+- 提交、查询和决策均要求 `ADMIN` 或 `TENANT_ADMIN`，角色来自认证过滤器，不读取请求体。
+- 申请人不能批准或拒绝自己的发布申请。
+- 只有申请人可以撤销申请。
+- 同一场景同一时间只允许一个 `PENDING` 审批单。
+- 当前草稿与已发布内容完全一致时不能重复申请。
+- `BUILTIN` 模式下 `publish` 直接发布接口返回 409，必须先提交审批。
+- `BUILTIN` 模式下直接 `/scenes` 注册没有审批单键，会被发布校验器拒绝。
+- 批准与发布在同一个数据库事务内执行；发布失败时审批状态一起回滚。
 
-审批状态独立于场景运行状态；提交新配置不停止旧方案。修改已提交内容需重新审批，不能用旧审批结果发布新内容。业务侧采集配置仍需下载并加载，审批通过不代表SDK已更新。
+### HTTP接口
 
-## 实现边界
+以下接口均为 POST，路径以 `/designer/scenes/` 开头：
 
-当前文档说明待接入的位置，不能作为已经具备人员登录和审批能力的证明。对接协议明确后再实施接入和联调。
+| 路径 | 关键请求字段 | 结果 |
+|---|---|---|
+| `approvals/submit` | `appId`、`sceneId`、`expectedRevision`、`note` | `PENDING` 审批单 |
+| `approvals/list` | 可选 `appId`、`sceneId`、`status`、`after`、`limit` | 审批单分页 |
+| `approvals/decision` | `approvalKey`、`action`、`note` | 批准时返回发布后的场景视图 |
+
+`action` 只允许 `APPROVE`、`REJECT`、`CANCEL`。审批状态为 `PENDING`、`APPROVED`、`REJECTED`、`CANCELLED`、`EXPIRED`。
+
+### 存储
+
+审批单存储在 `publish_approval` 表中，保存场景定位、申请时并发序号、冻结设计键、试算报告、内容摘要、申请人、审批人、说明和发布时间。已有库执行：
+
+```text
+validation-store/src/main/resources/migrations/publish-approval-mysql.sql
+```
+
+字段语义见 [数据库字段字典](数据库字段字典.md)。
+
+### 对接公司审批流
+
+公司统一审批流确定后使用 `EXTERNAL` 模式，由部署方实现 `PublishApprovalService`，在 `requireApproved` 中校验审批结论、审批单号、申请人、审批人和内容摘要。`publish_approval.external_ticket_id` 已预留外部审批单号，当前内置审批流不写入。SSO、授权服务和审批回调协议仍需按公司体系适配。

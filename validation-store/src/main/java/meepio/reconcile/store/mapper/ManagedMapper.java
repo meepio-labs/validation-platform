@@ -41,4 +41,23 @@ public interface ManagedMapper extends BaseMapper<SceneRow> {
   int insertExecutor(ExecutorRow row);
   /** 写入场景操作历史及对应快照，不覆盖已有快照。 */
   int insertHistory(HistoryRow row);
+  /** 按审批单键加锁读取，审批决策和发布必须在同一事务内串行执行。 */
+  ApprovalRow lockApproval(@Param("key") String key);
+  /** 读取审批单详情，不持有行锁。 */
+  ApprovalRow approval(@Param("key") String key);
+  /** 有界读取审批单列表，使用审批单摘要键游标。 */
+  List<ApprovalRow> listApprovals(
+      @Param("appId") String appId,
+      @Param("sceneId") String sceneId,
+      @Param("status") String status,
+      @Param("after") String after,
+      @Param("limit") int limit);
+  /** 查询场景当前待审批发布单，用于阻止同一场景重复申请。 */
+  ApprovalRow pendingApproval(@Param("sceneKey") String sceneKey);
+  /** 写入发布审批单。 */
+  int insertApproval(ApprovalRow row);
+  /** 更新审批状态、审批人与结论说明，不修改冻结快照。 */
+  int updateApproval(ApprovalRow row);
+  /** 审批发布成功后补写实际发布时间；只允许已批准单推进。 */
+  int markApprovalPublished(@Param("key") String key, @Param("publishedAt") long publishedAt);
 }

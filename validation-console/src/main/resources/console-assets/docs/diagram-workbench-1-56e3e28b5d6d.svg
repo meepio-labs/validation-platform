@@ -1,0 +1,97 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2285.7610000000004 314.59000000000003" width="2285.7610000000004" height="314.59000000000003" style="--bg:#ffffff;--fg:#25334a;--line:#8190a5;--accent:#245bd4;--muted:#4c5d75;background:var(--bg)">
+<style>
+  500;600;700&amp;display=swap');
+  text { font-family: "PingFang SC", "Microsoft YaHei", system-ui, sans-serif; }
+  svg {
+    /* Derived from --bg and --fg (overridable via --line, --accent, etc.) */
+    --_text:          var(--fg);
+    --_text-sec:      var(--muted, color-mix(in srgb, var(--fg) 60%, var(--bg)));
+    --_text-muted:    var(--muted, color-mix(in srgb, var(--fg) 40%, var(--bg)));
+    --_text-faint:    color-mix(in srgb, var(--fg) 25%, var(--bg));
+    --_line:          var(--line, color-mix(in srgb, var(--fg) 50%, var(--bg)));
+    --_arrow:         var(--accent, color-mix(in srgb, var(--fg) 85%, var(--bg)));
+    --_node-fill:     var(--surface, color-mix(in srgb, var(--fg) 3%, var(--bg)));
+    --_node-stroke:   var(--border, color-mix(in srgb, var(--fg) 20%, var(--bg)));
+    --_group-fill:    var(--bg);
+    --_group-hdr:     color-mix(in srgb, var(--fg) 5%, var(--bg));
+    --_inner-stroke:  color-mix(in srgb, var(--fg) 12%, var(--bg));
+    --_key-badge:     color-mix(in srgb, var(--fg) 10%, var(--bg));
+  }
+</style>
+<defs>
+  <marker id="arrowhead" markerWidth="8" markerHeight="5" refX="7" refY="2.5" orient="auto">
+    <polygon points="0 0, 8 2.5, 0 5" fill="var(--_arrow)" stroke="var(--_arrow)" stroke-width="0.75" stroke-linejoin="round" />
+  </marker>
+  <marker id="arrowhead-start" markerWidth="8" markerHeight="5" refX="1" refY="2.5" orient="auto-start-reverse">
+    <polygon points="8 0, 0 2.5, 8 5" fill="var(--_arrow)" stroke="var(--_arrow)" stroke-width="0.75" stroke-linejoin="round" />
+  </marker>
+</defs>
+<polyline class="edge" data-from="A" data-to="B" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="185.69,190.4925 233.69,190.4925" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="B" data-to="C" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="409.02,190.4925 457.02,190.4925" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="C" data-to="D" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="661.99,190.4925 709.99,190.4925" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="D" data-to="E" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="914.96,190.4925 962.96,190.4925" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="E" data-to="F" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="1167.93,190.4925 1215.93,190.4925" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="F" data-to="G" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="1504.633,190.4925 1522.633,190.4925 1522.633,124.845 1540.633,124.845" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="G" data-to="P" data-style="solid" data-arrow-start="false" data-arrow-end="true" data-label="DIRECT或AUTO" points="1667.9005000000002,82.4225 1758.3230000000003,82.4225 1758.3230000000003,86.98374999999999 2073.251,86.98374999999999 2073.251,94.88125 2085.251,94.88125" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="G" data-to="AP" data-style="solid" data-arrow-start="false" data-arrow-end="true" data-label="BUILTIN" points="1710.323,124.845 1906.3810000000003,124.845" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="AP" data-to="P" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="2037.2510000000002,124.845 2073.251,124.845 2073.251,107.18125 2085.251,107.18125" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="F" data-to="H" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="1504.633,190.4925 1522.633,190.4925 1522.633,256.14 1540.633,256.14" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="H" data-to="I" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="1698.92,256.14 1734.92,256.14" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="G" data-to="J" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="1667.9005000000002,167.26749999999998 1758.323,167.26749999999998 1758.323,181.595 1770.323,181.595" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<g class="edge-label" data-from="G" data-to="P" data-label="DIRECT或AUTO">
+  <rect x="1766.3230000000003" y="70.98374999999999" width="96.05799999999999" height="30.3" rx="2" ry="2" fill="var(--bg)" stroke="var(--_inner-stroke)" stroke-width="1" />
+  <text x="1814.3520000000003" y="86.13374999999999" text-anchor="middle" font-size="11" font-weight="400" fill="var(--_text-sec)" dy="3.8499999999999996">DIRECT或AUTO</text>
+</g>
+<g class="edge-label" data-from="G" data-to="AP" data-label="BUILTIN">
+  <rect x="1804.3390000000004" y="108.845" width="58.04200000000001" height="30.3" rx="2" ry="2" fill="var(--bg)" stroke="var(--_inner-stroke)" stroke-width="1" />
+  <text x="1833.3600000000004" y="123.995" text-anchor="middle" font-size="11" font-weight="400" fill="var(--_text-sec)" dy="3.8499999999999996">BUILTIN</text>
+</g>
+<g class="node" data-id="A" data-label="场景与执行方式" data-shape="rectangle">
+  <rect x="40" y="172.0425" width="145.69" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="112.845" y="190.4925" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">场景与执行方式</text>
+</g>
+<g class="node" data-id="B" data-label="上传单边或双边样例" data-shape="rectangle">
+  <rect x="233.69" y="172.0425" width="175.32999999999998" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="321.355" y="190.4925" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">上传单边或双边样例</text>
+</g>
+<g class="node" data-id="C" data-label="配置采集路径和关联方式" data-shape="rectangle">
+  <rect x="457.02" y="172.0425" width="204.96999999999997" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="559.505" y="190.4925" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">配置采集路径和关联方式</text>
+</g>
+<g class="node" data-id="D" data-label="选择规则模板及算子编排" data-shape="rectangle">
+  <rect x="709.99" y="172.0425" width="204.96999999999997" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="812.475" y="190.4925" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">选择规则模板及算子编排</text>
+</g>
+<g class="node" data-id="E" data-label="平台生成配置并真实试算" data-shape="rectangle">
+  <rect x="962.96" y="172.0425" width="204.96999999999997" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="1065.445" y="190.4925" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">平台生成配置并真实试算</text>
+</g>
+<g class="node" data-id="F" data-label="查看关联键 / 实际值 / 期望值 / 计算过程" data-shape="rectangle">
+  <rect x="1215.93" y="172.0425" width="288.703" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="1360.2815" y="190.4925" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">查看关联键 / 实际值 / 期望值 / 计算过程</text>
+</g>
+<g class="node" data-id="G" data-label="服务端审批模式" data-shape="diamond">
+  <polygon points="1625.478,40 1710.323,124.845 1625.478,209.69 1540.633,124.845" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="1625.478" y="124.845" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">服务端审批模式</text>
+</g>
+<g class="node" data-id="P" data-label="直接发布规则计划" data-shape="rectangle">
+  <rect x="2085.251" y="82.58125" width="160.51" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="2165.5060000000003" y="101.03125" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">直接发布规则计划</text>
+</g>
+<g class="node" data-id="AP" data-label="提交发布审批" data-shape="rectangle">
+  <rect x="1906.3810000000003" y="106.395" width="130.87" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="1971.8160000000003" y="124.845" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">提交发布审批</text>
+</g>
+<g class="node" data-id="H" data-label="下载 reconcile.json" data-shape="rectangle">
+  <rect x="1540.633" y="237.69" width="158.287" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="1619.7765" y="256.14" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">下载 reconcile.json</text>
+</g>
+<g class="node" data-id="I" data-label="普通 Spring 或 Boot SDK 加载" data-shape="rectangle">
+  <rect x="1734.92" y="237.69" width="220.53099999999995" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="1845.1855" y="256.14" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">普通 Spring 或 Boot SDK 加载</text>
+</g>
+<g class="node" data-id="J" data-label="平台持久存储并执行规则" data-shape="rectangle">
+  <rect x="1770.323" y="163.14499999999998" width="204.96999999999997" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="1872.808" y="181.59499999999997" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">平台持久存储并执行规则</text>
+</g>
+</svg>

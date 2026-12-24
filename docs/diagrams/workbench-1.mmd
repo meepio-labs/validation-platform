@@ -4,7 +4,10 @@ flowchart LR
   C --> D[选择规则模板及算子编排]
   D --> E[平台生成配置并真实试算]
   E --> F[查看关联键 / 实际值 / 期望值 / 计算过程]
-  F --> G[发布规则计划]
+  F --> G{服务端审批模式}
+  G -->|DIRECT或AUTO| P[直接发布规则计划]
+  G -->|BUILTIN| AP[提交发布审批]
+  AP --> P
   F --> H[下载 reconcile.json]
   H --> I[普通 Spring 或 Boot SDK 加载]
   G --> J[平台持久存储并执行规则]

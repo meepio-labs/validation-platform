@@ -125,10 +125,26 @@ public class ValidationServerConfiguration {
   @Bean
   @org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean(
       PublishApprovalService.class)
-  public PublishApprovalService publishApprovalService(ValidationServerProperties p) {
-    return p.getApproval().isRequired()
-        ? new RequiredPublishApprovalService()
-        : new DirectPublishApprovalService();
+  public PublishApprovalService publishApprovalService(
+      ValidationServerProperties p,
+      @Qualifier("platformDatabase") meepio.reconcile.store.Database db) {
+    ValidationServerProperties.ApprovalMode mode = p.getApproval().getMode();
+    if (mode == ValidationServerProperties.ApprovalMode.BUILTIN)
+      return new meepio.reconcile.server.approval.BuiltinPublishApprovalService(db);
+    if (mode == ValidationServerProperties.ApprovalMode.DIRECT)
+      return new DirectPublishApprovalService();
+    if (mode == ValidationServerProperties.ApprovalMode.EXTERNAL || p.getApproval().isRequired())
+      return new RequiredPublishApprovalService();
+    return new DirectPublishApprovalService();
+  }
+
+  /** 装配发布审批模式守卫；BUILTIN禁止混用外部实现，配置冲突时应用启动失败。 */
+  @Bean
+  public meepio.reconcile.server.approval.PublishApprovalModeGuard publishApprovalModeGuard(
+      ValidationServerProperties p,
+      org.springframework.context.ApplicationContext context) {
+    return new meepio.reconcile.server.approval.PublishApprovalModeGuard(
+        p, context.getBeansOfType(meepio.reconcile.server.approval.PublishApprovalService.class));
   }
 
   /** 为平台 HTTP 路由安装统一认证过滤器，并按角色执行默认最小权限策略。 */

@@ -61,6 +61,7 @@ describe("Vue 输入与规则组件", () => {
       availableExecutorTypes: [],
       extensions: [],
       remoteRefs: [],
+      approvalMode: "AUTO",
     } as Catalog;
     const model = {
       op: "ADD",

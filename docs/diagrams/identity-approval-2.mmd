@@ -1,0 +1,24 @@
+sequenceDiagram
+    autonumber
+    participant U as 申请人
+    participant W as Vue工作台
+    participant S as ManagedDesignService
+    participant DB as 管理库
+    participant A as 审批人
+
+    U->>W: 保存草稿并完成试算
+    W->>S: approvals/submit 携带expectedRevision
+    S->>DB: 锁定场景，校验revision、试算和待审批单
+    S->>DB: 冻结design_key、preview_json、content_digest
+    S-->>W: 返回PENDING审批单
+    A->>W: 查询审批单
+    W->>S: approvals/decision
+    alt APPROVE
+        S->>DB: 校验申请人≠审批人、草稿快照一致、序号未变
+        S->>DB: 同一事务更新APPROVED并发布冻结快照
+        S->>DB: 写入scene_plan、发布指针、操作历史和published_at
+    else REJECT
+        S->>DB: 更新REJECTED，不发布
+    else CANCEL
+        S->>DB: 仅申请人可更新CANCELLED，不发布
+    end
