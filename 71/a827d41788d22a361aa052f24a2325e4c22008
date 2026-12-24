@@ -1,0 +1,70 @@
+.github/workflows/ci.yml
+  h_3407f4a8b1f0e2 1-56
+README.md
+  h_3407f4a8b1f0e2 52
+docs/README.md
+  h_3407f4a8b1f0e2 19
+docs/diagrams/results-3.mmd
+  h_3407f4a8b1f0e2 1-9
+docs/存储设计.md
+  h_3407f4a8b1f0e2 3,35,47,113-123,298-299
+docs/对账结果与异常分析.md
+  h_3407f4a8b1f0e2 74,101-128,136,173-176,187
+docs/数据库字段字典.md
+  h_3407f4a8b1f0e2 3,680-764
+docs/监控平台接入.md
+  h_3407f4a8b1f0e2 103-116
+docs/部署与运行.md
+  h_3407f4a8b1f0e2 69-88
+validation-api/src/main/java/meepio/reconcile/api/model/StatisticsModels.java
+  h_3407f4a8b1f0e2 24-27
+validation-console/src/main/resources/console-assets/docs/deployment.html
+  h_3407f4a8b1f0e2 32-37
+validation-console/src/main/resources/console-assets/docs/diagram-results-3-c8a0122231f1.svg
+  h_3407f4a8b1f0e2 1-89
+validation-console/src/main/resources/console-assets/docs/index.html
+  h_3407f4a8b1f0e2 10
+validation-console/src/main/resources/console-assets/docs/monitoring.html
+  h_3407f4a8b1f0e2 2,70-73
+validation-console/src/main/resources/console-assets/docs/project-overview.html
+  h_3407f4a8b1f0e2 19
+validation-console/src/main/resources/console-assets/docs/results.html
+  h_3407f4a8b1f0e2 2,48,54-67,69,90,92
+validation-console/src/main/resources/console-assets/docs/schema.html
+  h_3407f4a8b1f0e2 2-3,154-173
+validation-console/src/main/resources/console-assets/docs/search-index.js
+  h_3407f4a8b1f0e2 155,197,281,288
+validation-console/src/main/resources/console-assets/docs/storage.html
+  h_3407f4a8b1f0e2 2-3,27-28,46-48,155
+validation-console/src/main/resources/console-assets/public-assets.txt
+  h_3407f4a8b1f0e2 49
+validation-server/src/main/java/meepio/reconcile/server/statistics/StatisticsConfiguration.java
+  h_3407f4a8b1f0e2 95-96
+validation-server/src/main/java/meepio/reconcile/server/statistics/StatisticsProperties.java
+  h_3407f4a8b1f0e2 3,19-22,74-93,97-99,101-102
+validation-server/src/main/java/meepio/reconcile/server/statistics/StatisticsService.java
+  h_3407f4a8b1f0e2 46,53-59,81,107-109,113-117,120-135,287-291
+validation-server/src/test/java/meepio/reconcile/server/statistics/StatisticsServiceTest.java
+  h_3407f4a8b1f0e2 11,99-149
+validation-store/src/main/java/meepio/reconcile/store/mapper/StatisticsMapper.java
+  h_3407f4a8b1f0e2 13-29,36-37
+validation-store/src/main/resources/mapper/reconcile/StatisticsMapper.xml
+  h_3407f4a8b1f0e2 8-9,14-15,17-31,35-37,131-132
+validation-store/src/main/resources/migrations/observability-statistics-lease-mysql.sql
+  h_3407f4a8b1f0e2 1-6
+validation-store/src/main/resources/schema-mysql.sql
+  h_3407f4a8b1f0e2 494-495
+validation-store/src/main/resources/schema.sql
+  h_3407f4a8b1f0e2 550-551,561-562
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "71a827d41788d22a361aa052f24a2325e4c22008",
+  "prompts": {},
+  "humans": {
+    "h_3407f4a8b1f0e2": {
+      "author": "linzixiang199141 <45085325+linzixiang199141@users.noreply.github.com>"
+    }
+  }
+}
