@@ -276,7 +276,8 @@ CREATE TABLE IF NOT EXISTS durable_work (
   KEY idx_work_cleanup (queue_name,state,completed_at,work_id),
   KEY idx_work_due (queue_name, state, available_at, lease_until),
   KEY idx_work_browse (queue_name,state,available_at,work_id),
-  KEY idx_work_case (case_id,state,work_id)
+  KEY idx_work_case (case_id,state,work_id),
+  KEY idx_work_state_bucket (state,work_bucket,next_claim_at)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_bin COMMENT='持久调度队列表；一项平台派发、到期检查或内部ROCKETMQ发送工作；保存到期索引、租约和重试状态。';
 
 CREATE TABLE IF NOT EXISTS sdk_execution (

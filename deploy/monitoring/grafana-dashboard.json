@@ -1056,6 +1056,40 @@
       }
     },
     {
+      "id": 34,
+      "title": "平台持久队列最老积压年龄",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "reconcile-prometheus"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 128,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "max by (state, instance) (reconcile_platform_queue_oldest_age_seconds{job=\"reconcile-platform\",monitoring_transport=~\"${monitoring_transport:raw}\"})",
+          "legendFormat": "{{instance}} {{state}}"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s"
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        }
+      }
+    },
+    {
       "id": 31,
       "title": "问题催办执行结果",
       "type": "timeseries",

@@ -178,6 +178,10 @@ public final class PlatformMetrics implements AutoCloseable {
   private final AtomicLong queuePending = new AtomicLong();
   /** 当前负责逻辑桶内的死信任务数；持续大于0需要人工补偿。 */
   private final AtomicLong queueDead = new AtomicLong();
+  /** 当前负责逻辑桶内最老待处理任务超过可竞争时间的毫秒数；计划内延迟为0。 */
+  private final AtomicLong queuePendingAgeMs = new AtomicLong();
+  /** 当前负责逻辑桶内最老死信停留的毫秒数；死信数量为0时为0。 */
+  private final AtomicLong queueDeadAgeMs = new AtomicLong();
 
   /** 初始化有界指标目录；关闭时保留直接调用业务的行为。 */
   public PlatformMetrics(boolean enabled) {
@@ -240,6 +244,14 @@ public final class PlatformMetrics implements AutoCloseable {
         .register(registry);
     Gauge.builder("reconcile.platform.queue", queueDead, AtomicLong::get)
         .description("Durable queue tasks in current assigned buckets")
+        .tag("state", "DEAD")
+        .register(registry);
+    Gauge.builder("reconcile.platform.queue.oldest.age.seconds", queuePendingAgeMs, ageMsSeconds())
+        .description("Seconds since the oldest overdue pending durable work")
+        .tag("state", "PENDING")
+        .register(registry);
+    Gauge.builder("reconcile.platform.queue.oldest.age.seconds", queueDeadAgeMs, ageMsSeconds())
+        .description("Seconds since the oldest dead durable work became terminal")
         .tag("state", "DEAD")
         .register(registry);
   }
@@ -363,8 +375,31 @@ public final class PlatformMetrics implements AutoCloseable {
 
   /** 后台低频刷新持久队列状态快照；调用方负责限制频率和数据库访问。 */
   public void queueStates(long pending, long dead) {
+    queueStates(pending, dead, 0, 0, 0);
+  }
+
+  /** 后台低频刷新队列数量与最老积压年龄；未来重试或租约未到期时年龄按0处理。 */
+  public void queueStates(
+      long pending,
+      long dead,
+      long pendingOldestNextClaimAt,
+      long deadOldestNextClaimAt,
+      long now) {
     queuePending.set(Math.max(0, pending));
     queueDead.set(Math.max(0, dead));
+    queuePendingAgeMs.set(
+        pending > 0 ? overdueAgeMs(now, pendingOldestNextClaimAt) : 0);
+    queueDeadAgeMs.set(dead > 0 ? overdueAgeMs(now, deadOldestNextClaimAt) : 0);
+  }
+
+  /** 将毫秒时间戳快照转换为秒级Gauge取值函数；负数表示尚未到期，导出为0。 */
+  private static java.util.function.ToDoubleFunction<AtomicLong> ageMsSeconds() {
+    return value -> Math.max(0, value.get()) / 1000.0;
+  }
+
+  /** 计算当前时间相对最早可竞争时间的超期毫秒；未来时间为0。 */
+  private static long overdueAgeMs(long now, long oldestNextClaimAt) {
+    return oldestNextClaimAt <= 0 ? 0 : Math.max(0, now - oldestNextClaimAt);
   }
 
   /** 记录一轮统计聚合结果；计数只描述任务尝试，不代表业务对账结果。 */

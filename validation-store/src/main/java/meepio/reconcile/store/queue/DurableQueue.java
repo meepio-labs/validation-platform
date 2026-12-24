@@ -22,6 +22,15 @@ public final class DurableQueue {
     /** 已领取次数，用于有限重试与退避。 */
     public int attempts;
   }
+  /** 队列状态低频采样结果；只聚合平台队列表，不包含业务结果语义。 */
+  public static class StateSummary {
+    /** 固定状态目录：PENDING 或 DEAD。 */
+    public String state;
+    /** 当前逻辑桶范围内该状态的任务数量。 */
+    public long taskCount;
+    /** 该状态最早的下一次可竞争时间，Unix毫秒；数量为0时返回0。 */
+    public long oldestNextClaimAt;
+  }
   /** MyBatis-Plus 事务访问入口。 */
   private final Database db;
   /** 复用平台数据库，不访问业务方数据库。 */
@@ -169,5 +178,14 @@ public final class DurableQueue {
     java.util.Objects.requireNonNull(options, "options");
     return db.tx(
         c -> db.mapper(WorkMapper.class).countBuckets(state, options.bucketFrom, options.bucketTo));
+  }
+
+  /** 一次查询返回指定逻辑桶内 PENDING/DEAD 数量和最老积压时间；供低频监控采样使用。 */
+  public List<StateSummary> stateSummaries(QueueClaimOptions options) {
+    java.util.Objects.requireNonNull(options, "options");
+    return db.tx(
+        c ->
+            db.mapper(WorkMapper.class)
+                .summarizeStates(options.bucketFrom, options.bucketTo));
   }
 }

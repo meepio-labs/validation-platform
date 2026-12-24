@@ -1,5 +1,6 @@
 package meepio.reconcile.store.mapper;
 
+import meepio.reconcile.store.queue.DurableQueue;
 import meepio.reconcile.store.queue.DurableQueue.Item;
 import java.util.List;
 import org.apache.ibatis.annotations.Param;
@@ -73,4 +74,7 @@ public interface WorkMapper {
       @Param("state") String state,
       @Param("from") int from,
       @Param("to") int to);
+  /** 一次返回 PENDING/DEAD 数量和最老可竞争时间；队列监控专用，避免额外 COUNT/MIN 查询。 */
+  List<DurableQueue.StateSummary> summarizeStates(
+      @Param("from") int from, @Param("to") int to);
 }

@@ -15,6 +15,8 @@ metricsRules:
     exp: reconcile_platform_work.increase("PT1M").sum(['service', 'instance', 'event'])
   - name: reconcile_queue
     exp: reconcile_platform_queue.sum(['service', 'instance', 'state'])
+  - name: reconcile_queue_oldest_age
+    exp: reconcile_platform_queue_oldest_age_seconds.sum(['service', 'instance', 'state'])
   - name: reconcile_result_changes
     exp: reconcile_platform_result_changes.increase("PT1M").sum(['service', 'instance', 'status'])
   - name: reconcile_tenant_rejections
