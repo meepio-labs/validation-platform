@@ -1,0 +1,68 @@
+deploy/monitoring/grafana-dashboard.json
+  h_3407f4a8b1f0e2 1203-1343
+deploy/monitoring/grafana/dashboard-provisioned.json
+  h_3407f4a8b1f0e2 1194-1334
+deploy/monitoring/platform-alerts-push.yml
+  h_3407f4a8b1f0e2 52-67
+deploy/monitoring/platform-alerts.yml
+  h_3407f4a8b1f0e2 52-67
+deploy/monitoring/skywalking/alarm-rules.yml
+  h_3407f4a8b1f0e2 58-75
+deploy/monitoring/skywalking/reconcile-platform.yaml
+  h_3407f4a8b1f0e2 91-100
+docs/可靠上报与问题处理路线.md
+  h_3407f4a8b1f0e2 50
+docs/多协议接入与租户隔离.md
+  h_3407f4a8b1f0e2 386-387,402-403,408,423
+docs/模块能力介绍.md
+  h_3407f4a8b1f0e2 241
+docs/监控平台接入.md
+  h_3407f4a8b1f0e2 14,102,270-274,487-499
+pom.xml
+  h_3407f4a8b1f0e2 33
+validation-monitoring-rocketmq/pom.xml
+  h_3407f4a8b1f0e2 1-41
+validation-monitoring-rocketmq/src/main/java/meepio/reconcile/monitoring/rocketmq/DefaultRocketMqBacklogProvider.java
+  h_3407f4a8b1f0e2 1-110
+validation-monitoring-rocketmq/src/main/java/meepio/reconcile/monitoring/rocketmq/RocketMqBacklogMonitor.java
+  h_3407f4a8b1f0e2 1-203
+validation-monitoring-rocketmq/src/main/java/meepio/reconcile/monitoring/rocketmq/RocketMqBacklogProvider.java
+  h_3407f4a8b1f0e2 1-16
+validation-monitoring-rocketmq/src/main/java/meepio/reconcile/monitoring/rocketmq/RocketMqBacklogSnapshot.java
+  h_3407f4a8b1f0e2 1-32
+validation-monitoring-rocketmq/src/main/java/meepio/reconcile/monitoring/rocketmq/RocketMqConsumerChannel.java
+  h_3407f4a8b1f0e2 1-86
+validation-monitoring-rocketmq/src/main/java/meepio/reconcile/monitoring/rocketmq/package-info.java
+  h_3407f4a8b1f0e2 1-2
+validation-monitoring-rocketmq/src/test/java/meepio/reconcile/monitoring/rocketmq/DefaultRocketMqBacklogProviderTest.java
+  h_3407f4a8b1f0e2 1-64
+validation-monitoring-rocketmq/src/test/java/meepio/reconcile/monitoring/rocketmq/RocketMqBacklogMonitorTest.java
+  h_3407f4a8b1f0e2 1-139
+validation-server/src/main/java/meepio/reconcile/server/monitoring/PlatformMetrics.java
+  h_3407f4a8b1f0e2 155-159
+validation-transport-brpc-server/src/test/java/meepio/reconcile/brpc/NativeRoundTripTest.java
+  h_3407f4a8b1f0e2 23-41
+validation-transport-rocketmq-server/README.md
+  h_3407f4a8b1f0e2 45-46,63
+validation-transport-rocketmq-server/pom.xml
+  h_3407f4a8b1f0e2 27-31
+validation-transport-rocketmq-server/src/main/java/meepio/reconcile/rocketmq/server/config/RocketMqServerConfiguration.java
+  h_3407f4a8b1f0e2 3-4,9-12,83-116
+validation-transport-rocketmq-server/src/main/java/meepio/reconcile/rocketmq/server/config/RocketMqServerOptions.java
+  h_3407f4a8b1f0e2 35-38,151-166,197-199
+validation-transport-rocketmq-server/src/main/java/meepio/reconcile/rocketmq/server/tenant/TenantRocketMqConfiguration.java
+  h_3407f4a8b1f0e2 4,23,32
+validation-transport-rocketmq-server/src/main/java/meepio/reconcile/rocketmq/server/tenant/TenantRocketMqRuntime.java
+  h_3407f4a8b1f0e2 5-7,10,25-26,33,38,41-42,65-79,95-96,102-112
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "6cc6471043c645c5b473dda36746c1d6d617d753",
+  "prompts": {},
+  "humans": {
+    "h_3407f4a8b1f0e2": {
+      "author": "linzixiang199141 <45085325+linzixiang199141@users.noreply.github.com>"
+    }
+  }
+}
