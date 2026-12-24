@@ -279,8 +279,8 @@
           "path": "docs/数据生命周期与限速补偿.md",
           "slug": "data-lifecycle",
           "title": "数据生命周期与限速补偿",
-          "summary": "完成任务回收、批量归档、历史回读与RocketMQ低频超时补偿。",
-          "keywords": "归档 回收 保留 冷存储 补偿 DEAD"
+          "summary": "完成任务回收、批量归档、历史回读、冷存储到期删除与RocketMQ低频超时补偿。",
+          "keywords": "归档 回收 保留 冷存储 到期删除 补偿 DEAD"
         }
       ]
     },

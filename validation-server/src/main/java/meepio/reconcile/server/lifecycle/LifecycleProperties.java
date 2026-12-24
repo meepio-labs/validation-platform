@@ -235,6 +235,49 @@ public class LifecycleProperties {
   public void setOrphanSegmentGraceMs(long value) {
     orphanSegmentGraceMs = value;
   }
+  /** 是否删除超过冷保留期的已归档实例及其全部运行明细；默认关闭。 */
+  private boolean caseExpiryEnabled = false;
+  /** 获取是否删除超过冷保留期的已归档实例及其全部运行明细。 */
+  public boolean getCaseExpiryEnabled() {
+    return caseExpiryEnabled;
+  }
+  /** 配置是否删除超过冷保留期的已归档实例及其全部运行明细。 */
+  public void setCaseExpiryEnabled(boolean value) {
+    caseExpiryEnabled = value;
+  }
+  /** 冷数据到期轮次完成后的等待毫秒，最小1000，默认5分钟。 */
+  private long caseExpiryIntervalMs = 300000L;
+  /** 获取冷数据到期轮次完成后的等待毫秒。 */
+  public long getCaseExpiryIntervalMs() {
+    return caseExpiryIntervalMs;
+  }
+  /** 配置冷数据到期轮次完成后的等待毫秒。 */
+  public void setCaseExpiryIntervalMs(long value) {
+    caseExpiryIntervalMs = value;
+  }
+  /** 每轮最多删除的已归档实例数，范围1至1000，默认500。 */
+  private int caseExpiryBatchSize = 500;
+  /** 获取每轮最多删除的已归档实例数。 */
+  public int getCaseExpiryBatchSize() {
+    return caseExpiryBatchSize;
+  }
+  /** 配置每轮最多删除的已归档实例数。 */
+  public void setCaseExpiryBatchSize(int value) {
+    caseExpiryBatchSize = value;
+  }
+  /**
+   * 已归档实例在数据库中的最终保留毫秒，从archived_at计算，默认180天。
+   * 该值必须不小于认定流水和去重墓碑保留期；到期后删除实例行、运行明细和归档引用。
+   */
+  private long coldRetentionMs = 15552000000L;
+  /** 获取已归档实例在数据库中的最终保留毫秒。 */
+  public long getColdRetentionMs() {
+    return coldRetentionMs;
+  }
+  /** 配置已归档实例在数据库中的最终保留毫秒。 */
+  public void setColdRetentionMs(long value) {
+    coldRetentionMs = value;
+  }
   /** 启动前校验容量、周期及保留期，防止负值造成误清理或忙轮询。 */
   public void validate() {
     if (directory == null
@@ -260,6 +303,12 @@ public class LifecycleProperties {
         || segmentCleanupBatchSize < 1
         || segmentCleanupBatchSize > 1000
         || orphanSegmentGraceMs < 60000
+        || caseExpiryIntervalMs < 1000
+        || caseExpiryBatchSize < 1
+        || caseExpiryBatchSize > 1000
+        || coldRetentionMs < 86400000L
+        || coldRetentionMs < outcomeRetentionMs
+        || coldRetentionMs < tombstoneRetentionMs
         || maxEntryBytes < 1024
         || maxEntryBytes > 67108864
         || maxBatchBytes < maxEntryBytes

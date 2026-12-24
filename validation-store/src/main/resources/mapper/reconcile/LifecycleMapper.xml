@@ -117,4 +117,51 @@
  DELETE FROM evidence_tombstone WHERE event_key IN
  <foreach collection="keys" item="key" open="(" separator="," close=")">#{key}</foreach>
 </delete>
+<select id="expiredArchivedCases" timeout="5" resultType="meepio.reconcile.store.entity.CaseRecord">
+ SELECT * FROM validation_case WHERE archived_at&gt;0 AND archived_at&lt;=#{before}
+ AND (archived_at &gt; #{afterAt} OR (archived_at=#{afterAt} AND case_id &gt; #{afterId}))
+ ORDER BY archived_at,case_id LIMIT #{limit}
+</select>
+<select id="openFinding" timeout="5" resultType="boolean">
+ SELECT EXISTS(SELECT 1 FROM validation_finding WHERE case_id=#{caseId} AND resolution='OPEN')
+</select>
+<delete id="deleteWorkOperations" timeout="5">
+ DELETE FROM work_operation
+ WHERE work_id IN (SELECT work_id FROM durable_work WHERE case_id=#{caseId})
+ OR work_id=CONCAT('case-deadline:',#{caseId})
+</delete>
+<delete id="deleteDurableWork" timeout="5">
+ DELETE FROM durable_work
+ WHERE case_id=#{caseId} OR work_id=CONCAT('case-deadline:',#{caseId})
+</delete>
+<delete id="deleteSdkRulesByCase" timeout="5">
+ DELETE FROM sdk_execution_rule WHERE task_id IN
+ (SELECT task_id FROM sdk_execution WHERE case_id=#{caseId})
+</delete>
+<delete id="deleteSdkEvidenceByCase" timeout="5">
+ DELETE FROM sdk_execution_evidence WHERE task_id IN
+ (SELECT task_id FROM sdk_execution WHERE case_id=#{caseId})
+</delete>
+<delete id="deleteSdkResultsByCase" timeout="5">
+ DELETE FROM sdk_check_result WHERE task_id IN
+ (SELECT task_id FROM sdk_execution WHERE case_id=#{caseId})
+</delete>
+<delete id="deleteSdkExecutionsByCase" timeout="5">
+ DELETE FROM sdk_execution WHERE case_id=#{caseId}
+</delete>
+<delete id="deleteNotificationEventsByCase" timeout="5">
+ DELETE FROM notification_event WHERE case_id=#{caseId}
+</delete>
+<delete id="deleteFindingsByCase" timeout="5">
+ DELETE FROM validation_finding WHERE case_id=#{caseId}
+</delete>
+<delete id="deleteEvidenceByCase" timeout="5">
+ DELETE FROM validation_evidence WHERE case_id=#{caseId}
+</delete>
+<delete id="deleteCheckResultsByCase" timeout="5">
+ DELETE FROM validation_check_result WHERE case_id=#{caseId}
+</delete>
+<delete id="deleteCase" timeout="5">
+ DELETE FROM validation_case WHERE case_id=#{caseId} AND archived_at&gt;0
+</delete>
 </mapper>
