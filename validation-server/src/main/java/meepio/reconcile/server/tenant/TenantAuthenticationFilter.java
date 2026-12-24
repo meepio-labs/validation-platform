@@ -21,6 +21,7 @@ public final class TenantAuthenticationFilter extends OncePerRequestFilter {
                   "/outcomes",
                   "/metrics",
                   "/operators",
+                  "/sdk/config",
                   "/designer/catalog",
                   "/designer/preview",
                   "/designer/scenes/list",

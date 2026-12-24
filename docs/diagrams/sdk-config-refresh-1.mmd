@@ -1,0 +1,19 @@
+flowchart LR
+    A[平台发布场景] --> B[冻结已发布 reconcile.json]
+    C[CollectionConfigRefresher 定时器] -->|POST /sdk/config| D[平台 HTTP 入口]
+    D --> E{身份与租户授权}
+    E -->|通过| F[按 appId 和 producer 合并已发布场景]
+    E -->|拒绝| G[返回认证或权限错误]
+    F --> H[返回配置、摘要和场景快照]
+    H --> C
+    C --> I{本地重新计算摘要}
+    I -->|不一致| J[拒绝本次配置]
+    I -->|一致| K[CollectionOptions.validate]
+    K -->|失败| J
+    K -->|通过| L{运行期不可变摘要}
+    L -->|一致| M[原子更新 Collector 与 CaptureAdvisor]
+    L -->|变更| N[标记 RESTART_REQUIRED]
+    J --> O[保持旧配置并记录错误]
+    N --> O
+    M --> P[新 bindings/methods/scopes 生效]
+    P --> Q[业务请求继续采集并上报]

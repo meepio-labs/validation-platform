@@ -13,3 +13,5 @@ sequenceDiagram
     P->>D: 冻结采集配置、规则及历史
     U->>P: 按生产者下载reconcile.json
     U->>S: 在业务应用加载配置
+    S->>P: 可选定时拉取已发布配置
+    P-->>S: 返回摘要与可热更新配置

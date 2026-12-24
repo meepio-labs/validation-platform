@@ -11,8 +11,8 @@ import java.util.*;
 
 /** 通用采集入口；AOP、消息监听、现有查询接口、批量任务都可复用，不执行任何比对规则。 */
 public final class Collector {
-  /** 创建时复制的绑定配置，不受外部 Map 后续修改影响。 */
-  private final Map<String, CaptureBinding> bindings = new HashMap<String, CaptureBinding>();
+  /** 当前生效的不可变绑定快照；热更新时整体替换，避免半更新配置被请求读取。 */
+  private volatile Map<String, CaptureBinding> bindings = Collections.emptyMap();
   /** 负责复杂关联规则，默认实现仅执行 JSON Pointer 提取。 */
   private final ReconcileKeyResolver resolver;
   /** 有界异步上报器，不依赖业务数据库。 */
@@ -31,21 +31,7 @@ public final class Collector {
     this.metrics = publisher == null ? new DeliveryMetrics() : publisher.metrics;
     this.snapshots =
         new BoundedSnapshot(publisher == null ? new DeliveryOptions() : publisher.options());
-    for (CaptureBinding b : bindings) {
-      Json.id(b.bindingId);
-      Json.id(b.appId);
-      Json.id(b.sceneId);
-      Json.id(b.planId);
-      Json.id(b.side);
-      Json.id(b.runId);
-      Json.id(b.stage);
-      if (b.sampleRate < 0
-          || b.sampleRate > 1
-          || Double.isNaN(b.sampleRate)
-          || b.correlationMode == null) throw new IllegalArgumentException("Invalid sampling/mode");
-      if (this.bindings.put(b.bindingId, Json.copy(b, CaptureBinding.class)) != null)
-        throw new IllegalArgumentException("Duplicate binding");
-    }
+    this.bindings = checkedBindings(bindings);
   }
   /** 构造独立快照供 AOP 在事务提交后发送；调用者负责处理提取异常。 */
   public EvidenceEvent prepare(
@@ -100,6 +86,34 @@ public final class Collector {
       event.observedAt = observed.longValue();
     }
     return event;
+  }
+  /** 原子替换运行期绑定配置；任一配置非法或重复时拒绝整体更新并继续使用旧配置。 */
+  public void update(List<CaptureBinding> next) {
+    Map<String, CaptureBinding> replacement = checkedBindings(next);
+    this.bindings = replacement;
+  }
+  /** 统一校验并深拷贝绑定，防止调用方在热更新后继续修改 SDK 内部配置。 */
+  private static Map<String, CaptureBinding> checkedBindings(List<CaptureBinding> source) {
+    if (source == null) throw new IllegalArgumentException("Bindings required");
+    Map<String, CaptureBinding> copy =
+        new LinkedHashMap<String, CaptureBinding>(Math.max(8, source.size() * 2));
+    for (CaptureBinding b : source) {
+      if (b == null) throw new IllegalArgumentException("Binding required");
+      Json.id(b.bindingId);
+      Json.id(b.appId);
+      Json.id(b.sceneId);
+      Json.id(b.planId);
+      Json.id(b.side);
+      Json.id(b.runId);
+      Json.id(b.stage);
+      if (b.sampleRate < 0
+          || b.sampleRate > 1
+          || Double.isNaN(b.sampleRate)
+          || b.correlationMode == null) throw new IllegalArgumentException("Invalid sampling/mode");
+      if (copy.put(b.bindingId, Json.copy(b, CaptureBinding.class)) != null)
+        throw new IllegalArgumentException("Duplicate binding");
+    }
+    return Collections.unmodifiableMap(copy);
   }
   /** 固定采集根；保留自定义关联解析器读取任意 args/result/context 字段的兼容能力。 */
   private ObjectNode snapshotRoot(Object[] args, Object result, Object context) {

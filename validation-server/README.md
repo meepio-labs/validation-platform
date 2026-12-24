@@ -49,6 +49,8 @@ java -jar validation-server-distribution/target/validation-server-distribution-1
 
 ACCEPTED 表示新事件已接收，DUPLICATE 表示原事件重投，二者 id 为 caseId。两侧齐全后异步执行比对，最终 MATCH/PASS/DIFF/MISSING 等在工作台或 /cases 查询。完整 [字段与验收](../docs/上报事件与联调.md) 适用于所有通道。
 
+Java Spring SDK 还可 POST `/sdk/config` 拉取已发布采集配置。该接口同样使用 Bearer 令牌；APPLICATION 身份只能读取自己的应用和 producer，响应包含合并后的 reconcile 配置、配置摘要、场景状态与发布序号。SDK 校验摘要后应用可热更新字段；接口不暴露草稿、样例和规则计划正文。详见 [SDK 配置热更新](../docs/SDK配置热更新.md)。
+
 ## 四、发布到注册中心
 
 ### Spring Cloud 原生注册（SPRING_CLOUD）

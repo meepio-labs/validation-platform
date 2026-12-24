@@ -116,6 +116,39 @@ public final class ManagedDesignModels {
     /** 提示业务方仍需将文件加载到SDK。 */
     public String message = "下载不代表SDK已应用；请更新业务侧本地配置。";
   }
+  /** SDK定时拉取配置请求；应用身份的appId和producer必须与认证主体一致。 */
+  public static class SdkConfigPull {
+    /** 配置归属应用；服务端会用认证身份重新校验，不信任请求伪造。 */
+    public String appId;
+    /** 可选场景列表；为空时服务端返回该应用全部已发布场景。 */
+    public List<String> sceneIds = new ArrayList<>();
+    /** 可选实际采集生产者；应用身份下不填写时默认等于认证主体。 */
+    public String producer;
+    /** SDK当前配置摘要，仅用于诊断，不作为服务端安全判断依据。 */
+    public String currentDigest;
+  }
+  /** SDK定时拉取配置响应；只返回冻结后的采集配置和轻量场景状态。 */
+  public static class SdkConfig {
+    /** 按生产者过滤并合并后的SDK配置树。 */
+    public JsonNode reconcile;
+    /** 平台计算的配置摘要，SDK解析后必须一致才允许应用。 */
+    public String configDigest;
+    /** 本次配置包内最大场景版本号。 */
+    public long revision;
+    /**场景状态快照，便于SDK诊断暂停、下线和配置版本。 */
+    public List<SceneSnapshot> scenes = new ArrayList<>();
+    /** 运行提示；配置是否生效由SDK热更新结果决定。 */
+    public String message = "平台配置已返回；SDK校验通过并完成热更新后才会生效。";
+    /** SDK诊断所需的轻量场景状态。 */
+    public static class SceneSnapshot {
+      /** 场景标识。 */
+      public String sceneId;
+      /** ACTIVE、PAUSED或OFFLINE。 */
+      public String status;
+      /** 场景配置版本号。 */
+      public long revision;
+    }
+  }
   /** 发布审批单查询条件；全部条件均可为空，支持运营侧快速过滤。 */
   public static class ApprovalQuery {
     /** 可选应用精确筛选。 */

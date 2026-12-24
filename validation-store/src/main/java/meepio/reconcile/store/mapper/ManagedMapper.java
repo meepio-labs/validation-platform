@@ -18,6 +18,15 @@ public interface ManagedMapper extends BaseMapper<SceneRow> {
       @Param("status") String status,
       @Param("after") String after,
       @Param("limit") int limit);
+  /**
+   * 按应用读取已发布场景。
+   *
+   * <p>该查询只保留 {@code published_key} 不为空的场景，专用于 SDK 运行期拉取配置。
+   * 调用方传入“单次上限 + 1”的 limit，用于判断已发布场景是否超过单次返回上限，
+   * 避免草稿或未发布场景占用查询窗口导致已发布场景被漏掉。
+   */
+  List<SceneRow> listPublishedScenes(
+      @Param("appId") String appId, @Param("limit") int limit);
   /** 读取不可变设计头。 */
   DesignRow design(@Param("key") String key);
   /** 按顺序读取采集点。 */

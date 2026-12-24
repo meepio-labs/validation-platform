@@ -54,4 +54,10 @@ public class CollectionConfiguration {
   public CaptureAdvisor collectionAdvisor(Collector collector, CollectionOptions options) {
     return new CaptureAdvisor(collector, options.methods, options.scopes);
   }
+  /** 热更新网关绑定启动配置和当前运行对象；显式创建刷新器后即可定时拉取平台配置。 */
+  @Bean
+  public CollectionRuntime collectionRuntime(
+      CollectionOptions options, Collector collector, CaptureAdvisor advisor) {
+    return new CollectionRuntime(options, collector, advisor);
+  }
 }

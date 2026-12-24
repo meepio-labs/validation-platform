@@ -106,7 +106,9 @@ public LimitResult check(LimitRequest request) {
 
 CONTEXT 需要在分流前创建同一个 CorrelationScope；RULE 从业务输入提取同义关联字段。两侧 sampleRate、归组维度必须一致。完整 [上下文与采集示例](../docs/SDK接入.md) 已包含跨线程 TTL、跨系统关联、方法配置与事务边界。
 
-reconcile.json 启动时加载，平台修改后需要下载并重新部署，本模块没有默认热更新。ASYNC 只隔离发送等待，快照序列化仍有业务线程开销。对大对象配置字段提取和大小上限。
+reconcile.json 默认启动时加载，平台修改后可选择下载并重新部署，或开启热更新。ASYNC 只隔离发送等待，快照序列化仍有业务线程开销。对大对象配置字段提取和大小上限。
+
+业务可选择开启配置热更新：`CollectionConfiguration` 会创建 `CollectionRuntime`，再显式声明 `CollectionConfigRefresher`。热更新只替换 bindings、methods 和 scopes；投递线程池、文件缓冲、快照边界和上下文通道仍需重启。详见 [SDK 配置热更新](../docs/SDK配置热更新.md)。
 
 ## 七、验收
 

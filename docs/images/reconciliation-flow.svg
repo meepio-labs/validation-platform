@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1280" height="1240" viewBox="0 0 1280 1240" role="img" aria-labelledby="title desc">
 <title id="title">对账核心交互流程</title>
-<desc id="desc">使用方配置并发布场景，加载采集配置后上报真实数据；平台认证、去重和关联，数据齐备后异步执行规则，缺边到期复核，最后保存结论并查询、排查和关联修复后的重验。</desc>
+<desc id="desc">使用方配置并发布场景，业务应用加载或定时拉取采集配置后上报真实数据；平台认证、去重和关联，数据齐备后异步执行规则，缺边到期复核，最后保存结论并查询、排查和关联修复后的重验。</desc>
 <defs>
 <marker id="arrow-blue" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#2563eb"/></marker>
 <marker id="arrow-purple" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#9333ea"/></marker>
@@ -34,9 +34,9 @@
 <text x="460" y="211" text-anchor="start" font-size="16" font-weight="400" fill="#6b7280">固定应到侧、规则与等待时间</text>
 <text x="460" y="235" text-anchor="start" font-size="16" font-weight="400" fill="#6b7280">实例引用固定计划，不逐请求建规则</text>
 <rect id="load" data-node-id="load" data-graph-role="node" x="900" y="150" width="330" height="110" rx="8" fill="#faf5ff" stroke="#d1d5db" stroke-width="1.5"/>
-<text x="920" y="181" text-anchor="start" font-size="21" font-weight="600" fill="#111827">3  加载采集配置</text>
+<text x="920" y="181" text-anchor="start" font-size="21" font-weight="600" fill="#111827">3  加载或拉取采集配置</text>
 <text x="920" y="211" text-anchor="start" font-size="16" font-weight="400" fill="#6b7280">按生产者下载 reconcile.json</text>
-<text x="920" y="235" text-anchor="start" font-size="16" font-weight="400" fill="#6b7280">业务应用加载；当前不自动推送</text>
+<text x="920" y="235" text-anchor="start" font-size="16" font-weight="400" fill="#6b7280">Java SDK 可选定时拉取热更新</text>
 <rect id="business" data-node-id="business" data-graph-role="node" x="40" y="360" width="300" height="110" rx="8" fill="#eff6ff" stroke="#d1d5db" stroke-width="1.5"/>
 <text x="60" y="391" text-anchor="start" font-size="21" font-weight="600" fill="#111827">4  业务产生真实数据</text>
 <text x="60" y="421" text-anchor="start" font-size="16" font-weight="400" fill="#6b7280">双边：旧／新，或上游／下游</text>
@@ -75,8 +75,8 @@
 <text x="920" y="1101" text-anchor="start" font-size="16" font-weight="400" fill="#6b7280">查看两侧值、规则明细及处理记录</text>
 <text x="920" y="1125" text-anchor="start" font-size="16" font-weight="400" fill="#6b7280">修复后新 runId 重验，关联通过实例</text>
 <text x="390" y="191" text-anchor="middle" font-size="16" font-weight="400" fill="#9333ea">发布</text>
-<text x="850" y="191" text-anchor="middle" font-size="16" font-weight="400" fill="#9333ea">下载</text>
-<text x="775" y="275" text-anchor="start" font-size="15" font-weight="400" fill="#9333ea">加载配置</text>
+<text x="850" y="191" text-anchor="middle" font-size="16" font-weight="400" fill="#9333ea">下载 / 拉取</text>
+<text x="775" y="275" text-anchor="start" font-size="15" font-weight="400" fill="#9333ea">加载 / 热更新</text>
 <text x="390" y="401" text-anchor="middle" font-size="16" font-weight="400" fill="#2563eb">快照</text>
 <text x="850" y="401" text-anchor="middle" font-size="16" font-weight="400" fill="#2563eb">事件</text>
 <text x="1080" y="530" text-anchor="start" font-size="16" font-weight="400" fill="#2563eb">同事务入库</text>

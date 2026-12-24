@@ -1,6 +1,7 @@
 package meepio.reconcile.spring.aop;
 
 import meepio.reconcile.api.model.Models.EvidenceEvent;
+import meepio.reconcile.api.support.Json;
 import meepio.reconcile.sdk.capture.Collector;
 import meepio.reconcile.sdk.context.CorrelationScope;
 import meepio.reconcile.spring.annotation.ReconcileCapture;
@@ -16,16 +17,13 @@ import org.springframework.transaction.support.*;
 public class CaptureAdvisor extends StaticMethodMatcherPointcutAdvisor {
   /** 采集器只负责快照和上报，不包含平台校验器。 */
   private final Collector collector;
-  /** 方法签名到采集配置，例如包名.Service#check(包名.Request)。 */
-  private final Map<String, MethodCapture> methods;
-  /** 方法签名到公共入口场景，支持不修改业务源码的上下文创建。 */
-  private final Map<String, String> scopes;
+  /** 当前生效的方法映射和作用域映射快照；热更新时两者一起替换，避免读到半更新配置。 */
+  private volatile Routes routes;
   /** 注入采集器与可选方法映射，配置仅在初始化时读取。 */
   public CaptureAdvisor(
       Collector collector, Map<String, MethodCapture> methods, Map<String, String> scopes) {
     this.collector = collector;
-    this.methods = new HashMap<String, MethodCapture>(methods);
-    this.scopes = new HashMap<String, String>(scopes);
+    this.routes = checkedRoutes(methods, scopes);
     setOrder(100);
     setAdvice(
         new MethodInterceptor() {
@@ -38,8 +36,13 @@ public class CaptureAdvisor extends StaticMethodMatcherPointcutAdvisor {
   /** 只代理有注解或被配置的方法；必须经 Spring 代理调用，this 内部调用不会进入。 */
   public boolean matches(Method method, Class<?> targetClass) {
     Method actual = AopUtils.getMostSpecificMethod(method, targetClass);
-    return capture(actual, method, targetClass) != null
-        || scope(actual, method, targetClass) != null;
+    Routes current = routes;
+    return capture(current, actual, method, targetClass) != null
+        || scope(current, actual, method, targetClass) != null;
+  }
+  /** 原子替换配置式方法映射；注解映射来自代码，不受本方法影响。 */
+  public void update(Map<String, MethodCapture> methods, Map<String, String> scopes) {
+    this.routes = checkedRoutes(methods, scopes);
   }
   /** 使用完整参数类型区分重载；返回配置文件中采用的稳定方法标识。 */
   public static String signature(Class<?> type, Method method) {
@@ -53,18 +56,18 @@ public class CaptureAdvisor extends StaticMethodMatcherPointcutAdvisor {
     return b.append(')').toString();
   }
   /** 实现类注解优先，其次接口注解，最后读取显式方法映射。 */
-  private MethodCapture capture(Method actual, Method invoked, Class<?> target) {
+  private MethodCapture capture(Routes routes, Method actual, Method invoked, Class<?> target) {
     ReconcileCapture a = AnnotationUtils.findAnnotation(actual, ReconcileCapture.class);
     if (a == null) a = AnnotationUtils.findAnnotation(invoked, ReconcileCapture.class);
     return a == null
-        ? methods.get(signature(target, actual))
+        ? routes.methods.get(signature(target, actual))
         : new MethodCapture(a.binding(), a.timing());
   }
   /** 获取公共入口场景；支持实现类、接口注解和无注解配置。 */
-  private String scope(Method actual, Method invoked, Class<?> target) {
+  private String scope(Routes routes, Method actual, Method invoked, Class<?> target) {
     ReconcileScope a = AnnotationUtils.findAnnotation(actual, ReconcileScope.class);
     if (a == null) a = AnnotationUtils.findAnnotation(invoked, ReconcileScope.class);
-    return a == null ? scopes.get(signature(target, actual)) : a.scene();
+    return a == null ? routes.scopes.get(signature(target, actual)) : a.scene();
   }
   /** 入口建立作用域，采集点固定结果；采集错误不得覆盖业务返回或异常。 */
   private Object intercept(MethodInvocation call) throws Throwable {
@@ -73,13 +76,14 @@ public class CaptureAdvisor extends StaticMethodMatcherPointcutAdvisor {
     try {
       Class<?> target = AopUtils.getTargetClass(call.getThis());
       Method actual = AopUtils.getMostSpecificMethod(call.getMethod(), target);
-      String scene = scope(actual, call.getMethod(), target);
+      Routes current = routes;
+      String scene = scope(current, actual, call.getMethod(), target);
       // 下游同场景入口复用接收的关联键，避免注解覆盖上游透传的键。
       if (scene != null
           && (CorrelationScope.current() == null
               || !scene.equals(CorrelationScope.current().sceneId)))
         opened = CorrelationScope.open(scene);
-      capture = capture(actual, call.getMethod(), target);
+      capture = capture(current, actual, call.getMethod(), target);
     } catch (RuntimeException preparationFailure) {
       collector.recordFailure();
     }
@@ -135,5 +139,38 @@ public class CaptureAdvisor extends StaticMethodMatcherPointcutAdvisor {
             }
           }
         });
+  }
+  /** 校验并复制可热更新的方法路由配置；空值表示允许清空全部配置式映射。 */
+  private static Routes checkedRoutes(
+      Map<String, MethodCapture> methods, Map<String, String> scopes) {
+    if (methods == null || scopes == null)
+      throw new IllegalArgumentException("Method and scope mappings required");
+    Map<String, MethodCapture> methodCopy = new LinkedHashMap<String, MethodCapture>();
+    for (Map.Entry<String, MethodCapture> entry : methods.entrySet()) {
+      if (entry.getKey() == null || entry.getKey().isEmpty() || entry.getValue() == null)
+        throw new IllegalArgumentException("Invalid method mapping");
+      methodCopy.put(entry.getKey(), Json.copy(entry.getValue(), MethodCapture.class));
+    }
+    Map<String, String> scopeCopy = new LinkedHashMap<String, String>();
+    for (Map.Entry<String, String> entry : scopes.entrySet()) {
+      if (entry.getKey() == null || entry.getKey().isEmpty())
+        throw new IllegalArgumentException("Invalid scope mapping");
+      if (entry.getValue() == null || entry.getValue().isEmpty())
+        throw new IllegalArgumentException("Invalid scope scene");
+      scopeCopy.put(entry.getKey(), entry.getValue());
+    }
+    return new Routes(Collections.unmodifiableMap(methodCopy), Collections.unmodifiableMap(scopeCopy));
+  }
+  /** 单次请求读取的完整路由快照；方法和作用域来自同一份配置。 */
+  private static final class Routes {
+    /** 方法签名到采集点绑定与时机的映射。 */
+    final Map<String, MethodCapture> methods;
+    /** 方法签名到公共入口场景的映射。 */
+    final Map<String, String> scopes;
+    /** 创建后不可修改，热更新通过替换整个对象生效。 */
+    Routes(Map<String, MethodCapture> methods, Map<String, String> scopes) {
+      this.methods = methods;
+      this.scopes = scopes;
+    }
   }
 }

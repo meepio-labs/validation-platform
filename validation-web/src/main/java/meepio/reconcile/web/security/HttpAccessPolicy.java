@@ -16,6 +16,9 @@ public final class HttpAccessPolicy {
     /** 配置读取和目录查询。 */
     CONFIG_READ(EnumSet.of(BearerAuthenticationFilter.Role.ADMIN, BearerAuthenticationFilter.Role.TENANT_ADMIN,
         BearerAuthenticationFilter.Role.OPERATOR, BearerAuthenticationFilter.Role.VIEWER)),
+    /** SDK运行期配置拉取；应用身份继续由服务层限制在自己的应用和生产者。 */
+    SDK_CONFIG_READ(EnumSet.of(BearerAuthenticationFilter.Role.ADMIN, BearerAuthenticationFilter.Role.TENANT_ADMIN,
+        BearerAuthenticationFilter.Role.OPERATOR, BearerAuthenticationFilter.Role.APPLICATION)),
     /** 配置保存、发布和恢复等管理变更。 */
     CONFIG_WRITE(EnumSet.of(BearerAuthenticationFilter.Role.ADMIN,
         BearerAuthenticationFilter.Role.TENANT_ADMIN)),
@@ -71,6 +74,7 @@ public final class HttpAccessPolicy {
     policy.exact("/findings/handle", Action.OPERATE);
     policy.exact("/scenes", Action.CONFIG_WRITE);
     policy.exact("/designer/catalog", Action.CONFIG_READ);
+    policy.exact("/sdk/config", Action.SDK_CONFIG_READ);
     policy.exact("/designer/preview", Action.CONFIG_READ);
     policy.exact("/designer/publish", Action.CONFIG_WRITE);
     for (String path : Arrays.asList(
