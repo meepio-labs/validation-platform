@@ -1,0 +1,250 @@
+docs/README.md
+  h_3407f4a8b1f0e2 40
+docs/ROCKETMQ接入.md
+  h_3407f4a8b1f0e2 80-81
+docs/RocketMQ可靠性演练.md
+  h_3407f4a8b1f0e2 1-83
+docs/catalog.json
+  h_3407f4a8b1f0e2 236-242
+docs/diagrams/rocketmq-reliability-1.mmd
+  h_3407f4a8b1f0e2 1-16
+docs/可靠上报与问题处理路线.md
+  h_3407f4a8b1f0e2 14,99
+validation-console/src/main/resources/console-assets/docs/architecture.html
+  h_3407f4a8b1f0e2 2
+validation-console/src/main/resources/console-assets/docs/business-notifications.html
+  h_3407f4a8b1f0e2 2
+validation-console/src/main/resources/console-assets/docs/capacity.html
+  h_3407f4a8b1f0e2 2
+validation-console/src/main/resources/console-assets/docs/client-delivery.html
+  h_3407f4a8b1f0e2 2
+validation-console/src/main/resources/console-assets/docs/concepts.html
+  h_3407f4a8b1f0e2 2
+validation-console/src/main/resources/console-assets/docs/configuration.html
+  h_3407f4a8b1f0e2 2
+validation-console/src/main/resources/console-assets/docs/console-development.html
+  h_3407f4a8b1f0e2 2
+validation-console/src/main/resources/console-assets/docs/contract.html
+  h_3407f4a8b1f0e2 2
+validation-console/src/main/resources/console-assets/docs/correlation.html
+  h_3407f4a8b1f0e2 2
+validation-console/src/main/resources/console-assets/docs/cross-language-discovery.html
+  h_3407f4a8b1f0e2 2
+validation-console/src/main/resources/console-assets/docs/cross-language-rpc.html
+  h_3407f4a8b1f0e2 2
+validation-console/src/main/resources/console-assets/docs/cross-language.html
+  h_3407f4a8b1f0e2 2
+validation-console/src/main/resources/console-assets/docs/data-lifecycle.html
+  h_3407f4a8b1f0e2 2
+validation-console/src/main/resources/console-assets/docs/deployment.html
+  h_3407f4a8b1f0e2 2
+validation-console/src/main/resources/console-assets/docs/diagram-rocketmq-reliability-1-1ce787dee663.svg
+  h_3407f4a8b1f0e2 1-140
+validation-console/src/main/resources/console-assets/docs/discovery.html
+  h_3407f4a8b1f0e2 2
+validation-console/src/main/resources/console-assets/docs/docs-maintenance.html
+  h_3407f4a8b1f0e2 2
+validation-console/src/main/resources/console-assets/docs/example-businessingressexamples-java.html
+  h_3407f4a8b1f0e2 2
+validation-console/src/main/resources/console-assets/docs/example-collection-http-xml.html
+  h_3407f4a8b1f0e2 2
+validation-console/src/main/resources/console-assets/docs/example-evidence-baseline-json.html
+  h_3407f4a8b1f0e2 2
+validation-console/src/main/resources/console-assets/docs/example-evidence-candidate-json.html
+  h_3407f4a8b1f0e2 2
+validation-console/src/main/resources/console-assets/docs/example-httpcollectionconfiguration-java.html
+  h_3407f4a8b1f0e2 2
+validation-console/src/main/resources/console-assets/docs/example-limit-single-json.html
+  h_3407f4a8b1f0e2 2
+validation-console/src/main/resources/console-assets/docs/example-limit_capture-py.html
+  h_3407f4a8b1f0e2 2
+validation-console/src/main/resources/console-assets/docs/example-limit_go-go.html
+  h_3407f4a8b1f0e2 2
+validation-console/src/main/resources/console-assets/docs/example-limit_rpc-py.html
+  h_3407f4a8b1f0e2 2
+validation-console/src/main/resources/console-assets/docs/example-limit_rpc_go-go.html
+  h_3407f4a8b1f0e2 2
+validation-console/src/main/resources/console-assets/docs/example-plan-json.html
+  h_3407f4a8b1f0e2 2
+validation-console/src/main/resources/console-assets/docs/example-reconcile-baseline-json.html
+  h_3407f4a8b1f0e2 2
+validation-console/src/main/resources/console-assets/docs/example-reconcile-candidate-json.html
+  h_3407f4a8b1f0e2 2
+validation-console/src/main/resources/console-assets/docs/example-reconcile-go-json.html
+  h_3407f4a8b1f0e2 2
+validation-console/src/main/resources/console-assets/docs/example-reconcile-json.html
+  h_3407f4a8b1f0e2 2
+validation-console/src/main/resources/console-assets/docs/example-registry_rpc-py.html
+  h_3407f4a8b1f0e2 2
+validation-console/src/main/resources/console-assets/docs/example-registry_rpc_go-go.html
+  h_3407f4a8b1f0e2 2
+validation-console/src/main/resources/console-assets/docs/example-rocketmqcollectionconfiguration-java.html
+  h_3407f4a8b1f0e2 2
+validation-console/src/main/resources/console-assets/docs/execution.html
+  h_3407f4a8b1f0e2 2
+validation-console/src/main/resources/console-assets/docs/expressions.html
+  h_3407f4a8b1f0e2 2
+validation-console/src/main/resources/console-assets/docs/faq.html
+  h_3407f4a8b1f0e2 2
+validation-console/src/main/resources/console-assets/docs/file-buffer.html
+  h_3407f4a8b1f0e2 2
+validation-console/src/main/resources/console-assets/docs/identity-approval.html
+  h_3407f4a8b1f0e2 2,155
+validation-console/src/main/resources/console-assets/docs/index.html
+  h_3407f4a8b1f0e2 2,12
+validation-console/src/main/resources/console-assets/docs/local-mysql.html
+  h_3407f4a8b1f0e2 2
+validation-console/src/main/resources/console-assets/docs/low-intrusion.html
+  h_3407f4a8b1f0e2 2
+validation-console/src/main/resources/console-assets/docs/module-boot.html
+  h_3407f4a8b1f0e2 2
+validation-console/src/main/resources/console-assets/docs/module-console-vue.html
+  h_3407f4a8b1f0e2 2
+validation-console/src/main/resources/console-assets/docs/module-console.html
+  h_3407f4a8b1f0e2 2
+validation-console/src/main/resources/console-assets/docs/module-operators.html
+  h_3407f4a8b1f0e2 2
+validation-console/src/main/resources/console-assets/docs/module-spring-example-collectionsetup.html
+  h_3407f4a8b1f0e2 2
+validation-console/src/main/resources/console-assets/docs/module-spring.html
+  h_3407f4a8b1f0e2 2
+validation-console/src/main/resources/console-assets/docs/modules.html
+  h_3407f4a8b1f0e2 2
+validation-console/src/main/resources/console-assets/docs/monitoring-api.html
+  h_3407f4a8b1f0e2 2
+validation-console/src/main/resources/console-assets/docs/monitoring-deployment.html
+  h_3407f4a8b1f0e2 2
+validation-console/src/main/resources/console-assets/docs/monitoring-otlp.html
+  h_3407f4a8b1f0e2 2
+validation-console/src/main/resources/console-assets/docs/monitoring-prometheus.html
+  h_3407f4a8b1f0e2 2
+validation-console/src/main/resources/console-assets/docs/monitoring-skywalking.html
+  h_3407f4a8b1f0e2 2
+validation-console/src/main/resources/console-assets/docs/monitoring.html
+  h_3407f4a8b1f0e2 2
+validation-console/src/main/resources/console-assets/docs/onboarding.html
+  h_3407f4a8b1f0e2 2
+validation-console/src/main/resources/console-assets/docs/operator-extension.html
+  h_3407f4a8b1f0e2 2
+validation-console/src/main/resources/console-assets/docs/packages.html
+  h_3407f4a8b1f0e2 2
+validation-console/src/main/resources/console-assets/docs/project-overview.html
+  h_3407f4a8b1f0e2 2
+validation-console/src/main/resources/console-assets/docs/quick-onboarding.html
+  h_3407f4a8b1f0e2 2
+validation-console/src/main/resources/console-assets/docs/quickstart.html
+  h_3407f4a8b1f0e2 2
+validation-console/src/main/resources/console-assets/docs/reliability.html
+  h_3407f4a8b1f0e2 2,6,47
+validation-console/src/main/resources/console-assets/docs/report-brpc-example-brpcreportingconfiguration.html
+  h_3407f4a8b1f0e2 2
+validation-console/src/main/resources/console-assets/docs/report-brpc.html
+  h_3407f4a8b1f0e2 2
+validation-console/src/main/resources/console-assets/docs/report-dubbo-example-dubboreportingconfiguration.html
+  h_3407f4a8b1f0e2 2
+validation-console/src/main/resources/console-assets/docs/report-dubbo.html
+  h_3407f4a8b1f0e2 2
+validation-console/src/main/resources/console-assets/docs/report-grpc-example-grpcreportingconfiguration.html
+  h_3407f4a8b1f0e2 2
+validation-console/src/main/resources/console-assets/docs/report-grpc.html
+  h_3407f4a8b1f0e2 2
+validation-console/src/main/resources/console-assets/docs/report-http-discovery-example-httpdiscoveryreportingconfiguration.html
+  h_3407f4a8b1f0e2 2
+validation-console/src/main/resources/console-assets/docs/report-http-discovery.html
+  h_3407f4a8b1f0e2 2
+validation-console/src/main/resources/console-assets/docs/report-http.html
+  h_3407f4a8b1f0e2 2
+validation-console/src/main/resources/console-assets/docs/report-openfeign.html
+  h_3407f4a8b1f0e2 2
+validation-console/src/main/resources/console-assets/docs/report-rocketmq.html
+  h_3407f4a8b1f0e2 2
+validation-console/src/main/resources/console-assets/docs/report-rpc.html
+  h_3407f4a8b1f0e2 2
+validation-console/src/main/resources/console-assets/docs/report-sofa-example-sofareportingconfiguration.html
+  h_3407f4a8b1f0e2 2
+validation-console/src/main/resources/console-assets/docs/report-sofa.html
+  h_3407f4a8b1f0e2 2
+validation-console/src/main/resources/console-assets/docs/report-tars-example-tarsreportingconfiguration.html
+  h_3407f4a8b1f0e2 2
+validation-console/src/main/resources/console-assets/docs/report-tars.html
+  h_3407f4a8b1f0e2 2
+validation-console/src/main/resources/console-assets/docs/report-thrift-example-thriftreportingconfiguration.html
+  h_3407f4a8b1f0e2 2
+validation-console/src/main/resources/console-assets/docs/report-thrift.html
+  h_3407f4a8b1f0e2 2
+validation-console/src/main/resources/console-assets/docs/reporting-contract.html
+  h_3407f4a8b1f0e2 2
+validation-console/src/main/resources/console-assets/docs/reporting-modules.html
+  h_3407f4a8b1f0e2 2
+validation-console/src/main/resources/console-assets/docs/results.html
+  h_3407f4a8b1f0e2 2
+validation-console/src/main/resources/console-assets/docs/rocketmq-reliability.html
+  h_3407f4a8b1f0e2 1-37
+validation-console/src/main/resources/console-assets/docs/rocketmq.html
+  h_3407f4a8b1f0e2 2,50
+validation-console/src/main/resources/console-assets/docs/rules.html
+  h_3407f4a8b1f0e2 2
+validation-console/src/main/resources/console-assets/docs/scenarios.html
+  h_3407f4a8b1f0e2 2
+validation-console/src/main/resources/console-assets/docs/schema.html
+  h_3407f4a8b1f0e2 2
+validation-console/src/main/resources/console-assets/docs/sdk-go-rpc.html
+  h_3407f4a8b1f0e2 2
+validation-console/src/main/resources/console-assets/docs/sdk-go.html
+  h_3407f4a8b1f0e2 2
+validation-console/src/main/resources/console-assets/docs/sdk-python.html
+  h_3407f4a8b1f0e2 2
+validation-console/src/main/resources/console-assets/docs/sdk.html
+  h_3407f4a8b1f0e2 2
+validation-console/src/main/resources/console-assets/docs/search-index.js
+  h_3407f4a8b1f0e2 213-219
+validation-console/src/main/resources/console-assets/docs/server-brpc.html
+  h_3407f4a8b1f0e2 2
+validation-console/src/main/resources/console-assets/docs/server-distribution.html
+  h_3407f4a8b1f0e2 2
+validation-console/src/main/resources/console-assets/docs/server-dubbo.html
+  h_3407f4a8b1f0e2 2
+validation-console/src/main/resources/console-assets/docs/server-grpc.html
+  h_3407f4a8b1f0e2 2
+validation-console/src/main/resources/console-assets/docs/server-http.html
+  h_3407f4a8b1f0e2 2
+validation-console/src/main/resources/console-assets/docs/server-rocketmq.html
+  h_3407f4a8b1f0e2 2
+validation-console/src/main/resources/console-assets/docs/server-rpc.html
+  h_3407f4a8b1f0e2 2
+validation-console/src/main/resources/console-assets/docs/server-sofa.html
+  h_3407f4a8b1f0e2 2
+validation-console/src/main/resources/console-assets/docs/server-tars.html
+  h_3407f4a8b1f0e2 2
+validation-console/src/main/resources/console-assets/docs/server-thrift.html
+  h_3407f4a8b1f0e2 2
+validation-console/src/main/resources/console-assets/docs/source-rocketmq.html
+  h_3407f4a8b1f0e2 2
+validation-console/src/main/resources/console-assets/docs/storage.html
+  h_3407f4a8b1f0e2 2
+validation-console/src/main/resources/console-assets/docs/transports-tenancy.html
+  h_3407f4a8b1f0e2 2
+validation-console/src/main/resources/console-assets/docs/verification-history.html
+  h_3407f4a8b1f0e2 2
+validation-console/src/main/resources/console-assets/docs/vue-development.html
+  h_3407f4a8b1f0e2 2
+validation-console/src/main/resources/console-assets/docs/work-operations.html
+  h_3407f4a8b1f0e2 2
+validation-console/src/main/resources/console-assets/docs/work-scheduling.html
+  h_3407f4a8b1f0e2 2
+validation-console/src/main/resources/console-assets/docs/workbench.html
+  h_3407f4a8b1f0e2 2
+validation-transport-rocketmq-server/src/test/java/meepio/reconcile/rocketmq/RocketMqReliabilityDrillTest.java
+  h_3407f4a8b1f0e2 1-368
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "f4d328a3185cfd5afdd6dd4616c61b407f5b8940",
+  "prompts": {},
+  "humans": {
+    "h_3407f4a8b1f0e2": {
+      "author": "linzixiang199141 <45085325+linzixiang199141@users.noreply.github.com>"
+    }
+  }
+}
