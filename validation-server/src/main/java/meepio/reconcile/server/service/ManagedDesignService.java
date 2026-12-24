@@ -686,7 +686,7 @@ public class ManagedDesignService {
     return row;
   }
   /** 管理接口沿用管理员权限，负责人字段不作为授权信息。 */
-  // TODO(COMPANY_PERMISSION): 接授权服务体系，按员工、应用、场景、操作鉴权并过滤列表；不自建角色权限体系。
+  // TODO(COMPANY_PERMISSION): 当前仅执行内置租户管理员RBAC；后续接公司授权服务体系，按员工、应用、场景、操作鉴权并过滤列表。
   private void admin(String principal) {
     if (!RoleAuthorization.canManageConfiguration(principal))
       throw new ProtocolException(403, "需要租户管理员权限");
