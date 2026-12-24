@@ -98,10 +98,26 @@ public final class PlatformMetrics implements AutoCloseable {
     /** 一次低频补偿检查完成，包含幂等跳过。 */
     COMPENSATION_CHECK,
     /** 补偿检查失败，下轮游标周期再访。 */
-    COMPENSATION_ERROR
+  COMPENSATION_ERROR,
+  /** 一轮到期数据治理完成，包含没有可清理数据的空转。 */
+  GOVERNANCE_OK,
+  /** 到期数据治理失败，下一轮按索引重新领取，不跳过未提交数据。 */
+  GOVERNANCE_ERROR
   }
   /** 兼容手工装配与关闭监控时的空实现，不创建注册表或线程。 */
   public static final PlatformMetrics DISABLED = new PlatformMetrics(false);
+  /** 统计聚合任务的固定运行结果；用于区分正常空转、租约竞争和真实错误。 */
+  public enum StatisticsEvent {
+    /** 一轮聚合成功提交，包含没有脏数据的空转。 */
+    RUN_OK,
+    /** 其他实例持有统计租约，本实例本轮未执行。 */
+    RUN_BUSY,
+    /** 重算前或提交前租约丢失，本轮没有写入聚合表。 */
+    RUN_LOST,
+    /** 聚合任务抛出异常，需要结合平台日志定位数据库或配置问题。 */
+    RUN_ERROR
+  }
+
   /** 私有注册表，不与其他应用的全局注册表混用，也不注册用户提供的采集回调。 */
   private final MeterRegistry registry;
   /** 本组件拥有的适配器；为空表示禁用，销毁时统一关闭。 */
@@ -117,6 +133,13 @@ public final class PlatformMetrics implements AutoCloseable {
   private final Map<Operation, OperationMeters> operations = new EnumMap<>(Operation.class);
   /** 固定后台事件计数。 */
   private final Map<WorkEvent, Counter> work = new EnumMap<>(WorkEvent.class);
+  /** 统计任务固定结果计数。 */
+  private final Map<StatisticsEvent, Counter> statisticsEvents =
+      new EnumMap<>(StatisticsEvent.class);
+  /** 统计任务单轮耗时，不区分空转与重算，避免为每轮生成动态标签。 */
+  private Timer statisticsTimer;
+  /** 已知租户的聚合延迟Gauge；标签只允许统计运行时注册，不来自请求参数。 */
+  private final Map<String, Gauge> statisticsLag = new java.util.concurrent.ConcurrentHashMap<>();
   /** 已提交的结果变更计数；同一实例可有多次变更，不等于当前状态数量。 */
   private final Map<String, Counter> results = new LinkedHashMap<>();
   /** 已配置租户的拒绝次数；只能在启动时注册标签，不能由请求内容创建。 */
@@ -155,6 +178,26 @@ public final class PlatformMetrics implements AutoCloseable {
               .description("Background delivery attempts by outcome")
               .tag("event", event.name())
               .register(registry));
+    for (StatisticsEvent event : StatisticsEvent.values())
+      statisticsEvents.put(
+          event,
+          Counter.builder("reconcile.platform.statistics.runs")
+              .description("Statistics aggregation rounds by outcome")
+              .tag("outcome", event.name())
+              .register(registry));
+    statisticsTimer =
+        Timer.builder("reconcile.platform.statistics.duration")
+            .description("Statistics aggregation round duration")
+            .serviceLevelObjectives(
+                Duration.ofMillis(5),
+                Duration.ofMillis(25),
+                Duration.ofMillis(100),
+                Duration.ofMillis(500),
+                Duration.ofSeconds(1),
+                Duration.ofSeconds(5),
+                Duration.ofSeconds(15),
+                Duration.ofSeconds(30))
+            .register(registry);
     for (String status :
         Arrays.asList(
             "WAIT", "MATCH", "PASS", "DIFF", "MISSING", "UNCOMPARABLE", "ERROR", "OBSERVED"))
@@ -281,6 +324,33 @@ public final class PlatformMetrics implements AutoCloseable {
   /** 在投递结果已确定之后记录一次后台尝试；不把等待轮询计成业务工作量。 */
   public void work(WorkEvent event) {
     if (registry != null) recordSafely(() -> work.get(event).increment());
+  }
+
+  /** 记录一轮统计聚合结果；计数只描述任务尝试，不代表业务对账结果。 */
+  public void statistics(StatisticsEvent event) {
+    if (registry != null) recordSafely(() -> statisticsEvents.get(event).increment());
+  }
+
+  /** 记录统计聚合单轮耗时；监控失败不影响聚合事务。 */
+  public void statisticsDuration(long nanos) {
+    if (registry != null && statisticsTimer != null)
+      recordSafely(() -> statisticsTimer.record(Math.max(0, nanos), TimeUnit.NANOSECONDS));
+  }
+
+  /** 注册固定租户的聚合延迟Gauge；供运行时装配调用，租户值必须来自可信配置。 */
+  public void registerStatisticsTenant(String tenant, Supplier<Number> lagSeconds) {
+    if (registry == null) return;
+    statisticsLag.computeIfAbsent(
+        tenant,
+        value ->
+            Gauge.builder(
+                    "reconcile.platform.statistics.lag.seconds",
+                    lagSeconds,
+                    ignored -> lagSeconds.get().doubleValue())
+                .description(
+                    "Seconds between current time and statistics completedThrough; -1 means no successful round")
+                .tag("tenant", value)
+                .register(registry));
   }
 
   /** 仅供可信租户配置初始化时调用；内存开销与已配置租户数成正比。 */

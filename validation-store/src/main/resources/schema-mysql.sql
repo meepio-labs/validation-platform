@@ -113,6 +113,16 @@ CREATE TABLE IF NOT EXISTS evidence_inbox (
   KEY idx_inbox_case (case_id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_bin COMMENT='上报事件去重表；一条已接受上报事件的身份及内容摘要；防止重投重复处理，并识别同事件编号不同内容的冲突。';
 
+CREATE TABLE IF NOT EXISTS evidence_tombstone (
+  event_key VARCHAR(64) NOT NULL COMMENT '去重主键；与原evidence_inbox.event_key一致，归档后仍用于识别重投',
+  digest VARCHAR(64) NOT NULL COMMENT '原上报事件内容摘要；同event_key不同摘要仍按冲突拒绝',
+  case_id VARCHAR(64) NOT NULL COMMENT '对账实例键；用于排查和按实例治理，不保存完整业务数据',
+  archived_at BIGINT NOT NULL COMMENT '收件箱行压缩为墓碑的时间，Unix毫秒；也是墓碑到期清理索引',
+  PRIMARY KEY (event_key),
+  KEY idx_tombstone_case (case_id),
+  KEY idx_tombstone_expiry (archived_at,event_key)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_bin COMMENT='上报去重墓碑表；归档实例收件箱的轻量替代，只保留幂等身份与摘要，到期后分批清理。';
+
 CREATE TABLE IF NOT EXISTS validation_task (
   task_id VARCHAR(64) NOT NULL COMMENT '任务主键；由case_id、完整方案摘要、固定证据摘要、executor_ref生成，同执行器多规则共用一个任务',
   case_id VARCHAR(64) NOT NULL COMMENT '对账实例键；由应用、场景、方案、批次、阶段、业务关联键生成，关联validation_case',

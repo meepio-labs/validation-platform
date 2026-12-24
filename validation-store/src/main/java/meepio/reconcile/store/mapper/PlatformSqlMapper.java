@@ -56,10 +56,16 @@ public interface PlatformSqlMapper {
   List<EvidenceRow> evidence(@Param("caseId") String caseId);
   /** 读取独立事件去重账本。 */
   InboxRow inbox(@Param("eventKey") String eventKey);
+  /** 读取归档后的去重墓碑；只返回幂等判定所需字段。 */
+  TombstoneRow tombstone(@Param("eventKey") String eventKey);
   /** 读取执行任务元数据与当前报告状态列表。 */
   List<TaskRow> tasks(@Param("caseId") String caseId);
+  /** 读取指定实例的原始事件去重账本，归档时逐条压缩成墓碑。 */
+  List<InboxRow> inboxByCase(@Param("caseId") String caseId);
   /** 读取执行任务元数据与当前报告状态。 */
   TaskRow task(@Param("taskId") String taskId);
+  /** 归档删除任务行后，从最后一次认定快照定位任务所属实例。 */
+  String outcomeTaskCaseId(@Param("taskId") String taskId);
   /** 读取每任务每检查项的不可变结果列表。 */
   List<CheckRow> checks(@Param("taskId") String taskId);
   /** 读取异常当前处理状态。 */

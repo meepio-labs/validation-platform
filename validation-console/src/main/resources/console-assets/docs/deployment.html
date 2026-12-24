@@ -33,8 +33,12 @@ java -jar validation-server-distribution/target/validation-server-distribution-1
 <div class="code-label">sql</div><pre tabindex="0"><code>-- validation-store/src/main/resources/migrations/observability-statistics-mysql.sql
 -- validation-store/src/main/resources/migrations/observability-statistics-lease-mysql.sql
 -- validation-store/src/main/resources/migrations/observability-index-mysql.sql</code></pre>
+<p>已有库启用归档治理前，在完成生命周期基础迁移后执行：</p>
+<div class="code-label">sql</div><pre tabindex="0"><code>-- validation-store/src/main/resources/migrations/lifecycle-governance-mysql.sql</code></pre>
 <p>统计聚合配置如下；查询接口不受 <code>enabled</code> 影响，仍可读取历史聚合数据。</p>
 <div class="table-wrap"><table><thead><tr><th>配置项</th><th>默认值</th><th>说明</th></tr></thead><tbody><tr><td><code>validation.server.statistics.enabled</code></td><td><code>true</code></td><td>是否启动后台聚合线程</td></tr><tr><td><code>validation.server.statistics.poll-ms</code></td><td><code>30000</code></td><td>两次聚合的固定间隔</td></tr><tr><td><code>validation.server.statistics.batch-size</code></td><td><code>500</code></td><td>每轮最多扫描实例更新数，100~5000</td></tr><tr><td><code>validation.server.statistics.scan-lag-ms</code></td><td><code>5000</code></td><td>安全滞后，降低长事务晚提交影响</td></tr><tr><td><code>validation.server.statistics.max-buckets-per-run</code></td><td><code>64</code></td><td>每轮最多重算小时桶数，1~500</td></tr><tr><td><code>validation.server.statistics.lease-owner</code></td><td>进程内随机标识</td><td>多实例部署时建议配置为稳定且唯一的实例标识</td></tr><tr><td><code>validation.server.statistics.lease-ms</code></td><td><code>120000</code></td><td>数据库租约时长，需大于一轮正常聚合耗时</td></tr></tbody></table></div>
+<p>结果查询读配额配置如下；两类槽位独立，占满时返回429而不是排队：</p>
+<div class="table-wrap"><table><thead><tr><th>配置项</th><th>默认值</th><th>说明</th></tr></thead><tbody><tr><td><code>validation.server.observability.analysis-concurrency</code></td><td><code>2</code></td><td>复杂筛选回退在线精确统计的并发槽，1~64</td></tr><tr><td><code>validation.server.observability.statistics-concurrency</code></td><td><code>4</code></td><td>小时聚合查询并发槽，1~64</td></tr></tbody></table></div>
 <p>人员管理凭据与业务上报凭据分开：管理端使用<code>validation.server.authentication.admin-tokens</code>，业务上报使用<code>validation.server.authentication.application-tokens</code>，应用身份只授予计划中对应数据侧权限。Prometheus 另用独立监控令牌。内置发布审批和公司授权适配扩展点已支持；具体公司SSO、权限服务对接和外部审批流仍需部署方实现，状态与接入位置见 <a href="identity-approval.html">身份与审批</a>。</p>
 <h2 id="六运行验收">六、运行验收</h2>
 <ol><li>页面能打开，合法身份能访问自己范围内的配置，非法身份被拒绝。</li><li>上报一组正常数据和一组差异数据，查询到真实结果和规则详情。</li><li>原事件重投不重复生成业务结果；单侧缺失能按截止时间认定。</li><li>验证启用的协议、注册发现、Broker 和监控平台与目标环境连通。</li><li>查询结果后能保存处理说明并关联修复后的通过实例。</li></ol>

@@ -1,0 +1,12 @@
+flowchart TD
+  A[治理线程定时触发] --> B{outcome保留期开启?}
+  B -->|是| C[按validation_case.archived_at读取到期实例]
+  C --> D[同事务删除认定证据关联、任务快照和认定头]
+  B -->|否| E[跳过]
+  D --> F{墓碑保留期开启?}
+  E --> F
+  F -->|是| G[按evidence_tombstone.archived_at读取到期事件键]
+  G --> H[删除到期墓碑]
+  F -->|否| I[跳过]
+  D --> J[归档详情与处理历史仍可查]
+  H --> K[超过迟到重试窗口后的重复上报不再承诺幂等]

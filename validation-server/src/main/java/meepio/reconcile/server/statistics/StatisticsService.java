@@ -1,6 +1,7 @@
 package meepio.reconcile.server.statistics;
 
 import meepio.reconcile.api.model.StatisticsModels.*;
+import meepio.reconcile.server.monitoring.PlatformMetrics;
 import meepio.reconcile.store.Database;
 import meepio.reconcile.store.mapper.StatisticsMapper;
 import java.util.*;
@@ -15,17 +16,30 @@ public final class StatisticsService {
   private final Database db;
   /** 本服务的运行参数快照。 */
   private final StatisticsProperties properties;
+  /** 统计任务运行指标；空值兼容旧测试，实际由DISABLED空实现兜底。 */
+  private final PlatformMetrics metrics;
+  /** 最近一次成功提交的数据上界；只用于监控Gauge，不作为查询依据。 */
+  private volatile long lastCompletedThrough;
+  /** 最近一次成功提交时间；未成功运行时为0。 */
+  private volatile long lastSuccessAt;
 
   /** 使用保守默认参数构造，兼容直接实例化的测试和普通Spring MVC接入。 */
   public StatisticsService(Database db) {
-    this(db, new StatisticsProperties());
+    this(db, new StatisticsProperties(), PlatformMetrics.DISABLED);
   }
 
   /** 注入固定数据库或租户路由数据库，并复制部署配置。 */
   public StatisticsService(Database db, StatisticsProperties properties) {
+    this(db, properties, PlatformMetrics.DISABLED);
+  }
+
+  /** 注入数据库、部署配置和统一监控；统计任务自身异常不打断业务请求。 */
+  public StatisticsService(
+      Database db, StatisticsProperties properties, PlatformMetrics metrics) {
     this.db = db;
     properties.validate();
     this.properties = properties;
+    this.metrics = metrics == null ? PlatformMetrics.DISABLED : metrics;
   }
 
   /** 读取已完成聚合的数据上界；没有任务记录时返回0。 */
@@ -44,80 +58,112 @@ public final class StatisticsService {
    * 这样同一条实例在一个小时内多次变化不会累计错误，人工处理状态恢复也能覆盖旧计数。
    */
   public synchronized boolean runOnce(long now) {
-    StatisticsMapper mapper = db.mapper(StatisticsMapper.class);
-    db.tx(
-        c -> {
-          if (mapper.findJob(JOB_ID) == null) mapper.insertJob(JOB_ID, now);
-          return null;
-        });
-    long leaseExpiresAt = now + currentLeaseMs();
-    int acquired =
-        db.tx(
-            c ->
-                mapper.acquireJobLease(
-                    JOB_ID, properties.getLeaseOwner(), leaseExpiresAt, now));
-    if (acquired != 1) return false;
-    JobState state = db.read(c -> mapper.findJob(JOB_ID));
-    List<UpdatedCaseRow> rows =
-        db.read(
-            c -> mapper.updatedCases(state.lastScannedUpdatedAt, state.lastScannedCaseId,
-                currentBatch()));
+    long startedAt = System.nanoTime();
+    try {
+      StatisticsMapper mapper = db.mapper(StatisticsMapper.class);
+      db.tx(
+          c -> {
+            if (mapper.findJob(JOB_ID) == null) mapper.insertJob(JOB_ID, now);
+            return null;
+          });
+      long leaseExpiresAt = now + currentLeaseMs();
+      int acquired =
+          db.tx(
+              c ->
+                  mapper.acquireJobLease(
+                      JOB_ID, properties.getLeaseOwner(), leaseExpiresAt, now));
+      if (acquired != 1) {
+        metrics.statistics(PlatformMetrics.StatisticsEvent.RUN_BUSY);
+        return false;
+      }
+      JobState state = db.read(c -> mapper.findJob(JOB_ID));
+      List<UpdatedCaseRow> rows =
+          db.read(
+              c ->
+                  mapper.updatedCases(state.lastScannedUpdatedAt, state.lastScannedCaseId,
+                      currentBatch()));
 
-    Map<BucketKey, Boolean> dirty = new TreeMap<>();
-    for (UpdatedCaseRow row : rows) {
-      dirty.put(new BucketKey(hour(row.createdAt), row.appId, row.sceneId), Boolean.TRUE);
-      if (dirty.size() > currentMaxBuckets()) break;
-    }
-    Set<BucketKey> selected =
-        dirty.size() > currentMaxBuckets()
-            ? new LinkedHashSet<>(new ArrayList<>(dirty.keySet()).subList(0, currentMaxBuckets()))
-            : dirty.keySet();
+      Map<BucketKey, Boolean> dirty = new TreeMap<>();
+      for (UpdatedCaseRow row : rows) {
+        dirty.put(new BucketKey(hour(row.createdAt), row.appId, row.sceneId), Boolean.TRUE);
+        if (dirty.size() > currentMaxBuckets()) break;
+      }
+      Set<BucketKey> selected =
+          dirty.size() > currentMaxBuckets()
+              ? new LinkedHashSet<>(
+                  new ArrayList<>(dirty.keySet()).subList(0, currentMaxBuckets()))
+              : dirty.keySet();
 
-    UpdatedCaseRow lastSelected = null;
-    for (UpdatedCaseRow row : rows) {
-      if (selected.contains(new BucketKey(hour(row.createdAt), row.appId, row.sceneId)))
-        lastSelected = row;
-    }
-    if (!renewLease(mapper, now)) return false;
-    List<CaseStatRow> caseRows = new ArrayList<>();
-    List<CheckStatRow> checkRows = new ArrayList<>();
-    List<CoverageStatRow> coverageRows = new ArrayList<>();
-    for (BucketKey key : selected) {
-      caseRows.addAll(mapper.caseRows(key.appId, key.sceneId, key.bucketAt, key.bucketAt + BUCKET_MS));
-      checkRows.addAll(mapper.checkRows(key.appId, key.sceneId, key.bucketAt, key.bucketAt + BUCKET_MS));
-      coverageRows.addAll(coverageRows(mapper, key));
-    }
+      UpdatedCaseRow lastSelected = null;
+      for (UpdatedCaseRow row : rows) {
+        if (selected.contains(new BucketKey(hour(row.createdAt), row.appId, row.sceneId)))
+          lastSelected = row;
+      }
+      if (!renewLease(mapper, now)) {
+        metrics.statistics(PlatformMetrics.StatisticsEvent.RUN_LOST);
+        return false;
+      }
+      List<CaseStatRow> caseRows = new ArrayList<>();
+      List<CheckStatRow> checkRows = new ArrayList<>();
+      List<CoverageStatRow> coverageRows = new ArrayList<>();
+      for (BucketKey key : selected) {
+        caseRows.addAll(
+            mapper.caseRows(key.appId, key.sceneId, key.bucketAt, key.bucketAt + BUCKET_MS));
+        checkRows.addAll(
+            mapper.checkRows(key.appId, key.sceneId, key.bucketAt, key.bucketAt + BUCKET_MS));
+        coverageRows.addAll(coverageRows(mapper, key));
+      }
 
-    long completedThrough = state.completedThrough;
-    boolean exhausted = rows.size() < currentBatch();
-    if (exhausted && selected.size() == dirty.size()) {
-      long safeBoundary = hour(now - currentLag());
-      completedThrough = Math.max(completedThrough, safeBoundary - 1L);
-    }
-    long cursorAt = Math.max(state.lastScannedUpdatedAt,
-        lastSelected == null ? completedThrough : lastSelected.updatedAt);
-    String cursorId = lastSelected == null ? "" : lastSelected.caseId;
-    if (cursorAt == completedThrough) cursorId = "";
-    final long stableCursorAt = cursorAt;
-    final String stableCursorId = cursorId;
-    final long stableCompletedThrough = completedThrough;
+      long completedThrough = state.completedThrough;
+      boolean exhausted = rows.size() < currentBatch();
+      if (exhausted && selected.size() == dirty.size()) {
+        long safeBoundary = hour(now - currentLag());
+        completedThrough = Math.max(completedThrough, safeBoundary - 1L);
+      }
+      long cursorAt = Math.max(state.lastScannedUpdatedAt,
+          lastSelected == null ? completedThrough : lastSelected.updatedAt);
+      String cursorId = lastSelected == null ? "" : lastSelected.caseId;
+      if (cursorAt == completedThrough) cursorId = "";
+      final long stableCursorAt = cursorAt;
+      final String stableCursorId = cursorId;
+      final long stableCompletedThrough = completedThrough;
 
-    db.tx(
-        c -> {
-      if (mapper.renewJobLease(
-              JOB_ID, properties.getLeaseOwner(), now + currentLeaseMs(), now)
-          != 1) throw new IllegalStateException("statistics lease lost before commit");
-          for (BucketKey key : selected) {
-            replace(mapper, key, caseRows, checkRows, coverageRows);
-          }
-          int updated =
-              mapper.updateJob(
-                  JOB_ID, stableCursorAt, stableCursorId, stableCompletedThrough, now,
-                  properties.getLeaseOwner());
-          if (updated != 1) throw new IllegalStateException("statistics lease lost during commit");
-          return null;
-        });
-    return true;
+      db.tx(
+          c -> {
+            if (mapper.renewJobLease(
+                    JOB_ID, properties.getLeaseOwner(), now + currentLeaseMs(), now)
+                != 1) throw new IllegalStateException("statistics lease lost before commit");
+            for (BucketKey key : selected) {
+              replace(mapper, key, caseRows, checkRows, coverageRows);
+            }
+            int updated =
+                mapper.updateJob(
+                    JOB_ID, stableCursorAt, stableCursorId, stableCompletedThrough, now,
+                    properties.getLeaseOwner());
+            if (updated != 1) throw new IllegalStateException("statistics lease lost during commit");
+            return null;
+          });
+      lastCompletedThrough = stableCompletedThrough;
+      lastSuccessAt = System.currentTimeMillis();
+      metrics.statistics(PlatformMetrics.StatisticsEvent.RUN_OK);
+      return true;
+    } catch (RuntimeException e) {
+      metrics.statistics(PlatformMetrics.StatisticsEvent.RUN_ERROR);
+      throw e;
+    } finally {
+      metrics.statisticsDuration(System.nanoTime() - startedAt);
+    }
+  }
+
+  /**
+   * 读取监控用的聚合延迟，不访问数据库。
+   *
+   * <p>返回-1表示本进程接管租约后尚未成功聚合过一轮；0及以上表示当前时间与已完成水位的秒差。
+   * 该值只用于看板告警，查询接口仍以数据库中的任务水位为准。
+   */
+  public double aggregationLagSeconds(long now) {
+    if (lastSuccessAt == 0) return -1D;
+    return Math.max(0D, (now - lastCompletedThrough) / 1000D);
   }
 
   /** 重算前续租；租约丢失时当前实例必须放弃本轮写入。 */

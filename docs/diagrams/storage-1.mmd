@@ -7,6 +7,7 @@ flowchart TD
     PLAN -->|应到侧、身份与固定规则| API
     API -->|同事务去重与归组| DATA[实例 / 证据 / 事件去重]
     DATA -->|数据齐全创建任务| TASK[validation_task]
+    DATA -->|归档后压缩去重账本| TOMB[evidence_tombstone]
     DATA -->|登记实例截止时间| QUEUE[durable_work]
     TASK -->|登记派发与任务截止时间| QUEUE
     QUEUE -->|DISPATCH队列| ENGINE[平台内置 / Lua / 扩展执行器]

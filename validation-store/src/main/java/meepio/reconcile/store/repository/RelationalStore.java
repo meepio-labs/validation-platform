@@ -151,7 +151,9 @@ public final class RelationalStore {
     ArchivePayload archive = ArchiveReader.read(db, row);
     for (EvidenceRow e : archive == null ? sql.evidence(id) : archive.evidence)
       cv.results.put(e.side, event(e));
-    for (TaskRow t : sql.tasks(id)) cv.tasks.put(t.taskId, taskState(t, cv, archive));
+    List<TaskRow> archivedTasks = archive == null ? null : archive.tasks;
+    if (archivedTasks == null) archivedTasks = sql.tasks(id);
+    for (TaskRow t : archivedTasks) cv.tasks.put(t.taskId, taskState(t, cv, archive));
     return cv;
   }
   /** 在持有实例行锁的事务中只更新状态列；首次报告逐条写入后不可覆盖。 */
@@ -200,7 +202,9 @@ public final class RelationalStore {
   /** 读取去重摘要；账本不存完整业务数据。 */
   public String inboxDigest(String eventKey) {
     InboxRow r = sql.inbox(eventKey);
-    return r == null ? null : r.digest;
+    if (r != null) return r.digest;
+    TombstoneRow tombstone = sql.tombstone(eventKey);
+    return tombstone == null ? null : tombstone.digest;
   }
   /** 将原始事件身份与类别拍平，和实例更新保持同一事务。 */
   public void insertInbox(
@@ -234,7 +238,8 @@ public final class RelationalStore {
   /** 按任务编号定位实例，不需要读取大JSON或扫描实例表。 */
   public String taskCaseId(String id) {
     TaskRow r = sql.task(id);
-    return r == null ? null : r.caseId;
+    if (r != null) return r.caseId;
+    return sql.outcomeTaskCaseId(id);
   }
   /** 把认定头、当时已到侧、任务状态拆行追加，禁止用当前状态冒充历史快照。 */
   public void insertOutcome(CaseView cv, long now) {
@@ -285,7 +290,11 @@ public final class RelationalStore {
     f.note = r.note;
     f.verifiedCaseId = r.verifiedCaseId;
     f.updatedAt = r.updatedAt;
-    for (HistoryRow h : sql.history(id)) f.history.add(h.description);
+    CaseRecord current = db.mapper(CaseMapper.class).selectById(id);
+    ArchivePayload archive = ArchiveReader.read(db, current);
+    List<HistoryRow> rows = archive == null ? null : archive.history;
+    if (rows == null) rows = sql.history(id);
+    for (HistoryRow h : rows) f.history.add(h.description);
     return f;
   }
   /** 更新异常可查询列，新增历史逐条追加；已存在的历史不重写。 */

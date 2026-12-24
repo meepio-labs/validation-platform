@@ -3,6 +3,8 @@ package meepio.reconcile.store.mapper;
 import meepio.reconcile.store.archive.ArchivePointer;
 import meepio.reconcile.store.entity.CaseRecord;
 import meepio.reconcile.store.entity.LifecycleCandidate;
+import meepio.reconcile.store.entity.StorageRows.InboxRow;
+import meepio.reconcile.store.entity.StorageRows.TombstoneRow;
 import meepio.reconcile.store.entity.StorageRows.TaskRow;
 import java.util.List;
 import org.apache.ibatis.annotations.Param;
@@ -39,6 +41,18 @@ public interface LifecycleMapper {
   int clearEvidence(@Param("caseId") String caseId);
   /** 只清空报告大字段；状态、reason_code和rule_id保留，现有看板统计不改变。 */
   int clearChecks(@Param("caseId") String caseId);
+  /** 归档前读取实例全部去重账本行，后续只保留事件键与摘要墓碑。 */
+  List<InboxRow> inboxByCase(@Param("caseId") String caseId);
+  /** 删除同实例旧墓碑，避免异常补数据时主键冲突；调用者必须与重插同事务。 */
+  int deleteTombstonesByCase(@Param("caseId") String caseId);
+  /** 批量写入去重墓碑，只保留幂等冲突判定所需身份与摘要。 */
+  int insertTombstones(@Param("rows") List<TombstoneRow> rows);
+  /** 删除原始去重账本；归档快照与墓碑已完整保存其幂等身份。 */
+  int deleteInbox(@Param("caseId") String caseId);
+  /** 删除任务元数据；归档快照保留完整TaskRow供详情回读。 */
+  int deleteTasks(@Param("caseId") String caseId);
+  /** 删除异常历史明细；归档快照保留完整HistoryRow供详情回读。 */
+  int deleteHistory(@Param("caseId") String caseId);
   /** RocketMQ补偿：只查超出缓冲仍WAIT的实例，按deadline索引游标推进。 */
   List<CaseRecord> overdueCases(
       @Param("before") long before,
@@ -51,4 +65,16 @@ public interface LifecycleMapper {
       @Param("afterAt") long afterAt,
       @Param("afterId") String afterId,
       @Param("limit") int limit);
+  /** 治理第一批：读取已归档且超过流水保留期的实例，删除其追加认定事件。 */
+  List<CaseRecord> governanceCases(@Param("before") long before, @Param("limit") int limit);
+  /** 删除认定事件中的数据侧引用，必须先于认定头删除。 */
+  int deleteOutcomeEvidence(@Param("ids") List<String> ids);
+  /** 删除认定事件中的任务快照，必须先于认定头删除。 */
+  int deleteOutcomeTask(@Param("ids") List<String> ids);
+  /** 删除认定事件头，返回本批清理的流水行数。 */
+  int deleteOutcomes(@Param("ids") List<String> ids);
+  /** 治理第二批：读取超过墓碑保留期的去重事件键。 */
+  List<TombstoneRow> expiredTombstones(@Param("before") long before, @Param("limit") int limit);
+  /** 删除到期墓碑，返回本批清理行数。 */
+  int deleteTombstones(@Param("keys") List<String> keys);
 }

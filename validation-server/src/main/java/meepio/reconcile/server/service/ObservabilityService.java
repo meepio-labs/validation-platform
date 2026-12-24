@@ -13,6 +13,7 @@ import meepio.reconcile.store.repository.RelationalStore;
 import meepio.reconcile.web.security.RoleAuthorization;
 import java.util.*;
 import java.util.concurrent.Semaphore;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
 
 /** 在线结果查询与分析。只使用现有事实表，不改变执行链路，不创建客户端消息表。 */
@@ -31,14 +32,28 @@ public final class ObservabilityService {
   private final Database db;
   /** 复用现有实例读取授权。 */
   private final ValidationService service;
-  /** 每服务进程最多同时处理两次统计；TODO OBS-02 加入租户配额和聚合查询路由。 */
-  private final Semaphore analysisSlots = new Semaphore(2);
+  /** 在线精确分析并发槽；复杂筛选和超大窗口会回退到该路径。 */
+  private final Semaphore analysisSlots;
+  /** 小时聚合查询并发槽；与在线分析隔离，避免看板请求互相挤占。 */
+  private final Semaphore statisticsSlots;
 
-  /** 构造只读服务；普通 Spring MVC 可显式导入此类和控制器。 */
+  /** 兼容手工装配和既有测试；使用默认并发配置。 */
   public ObservabilityService(
       @Qualifier("platformDatabase") Database db, ValidationService service) {
+    this(db, service, new ObservabilityProperties());
+  }
+
+  /** 构造只读服务并应用部署配置；Spring装配优先使用该构造方法。 */
+  @Autowired
+  public ObservabilityService(
+      @Qualifier("platformDatabase") Database db,
+      ValidationService service,
+      ObservabilityProperties properties) {
+    properties.validate();
     this.db = db;
     this.service = service;
+    this.analysisSlots = new Semaphore(properties.getAnalysisConcurrency());
+    this.statisticsSlots = new Semaphore(properties.getStatisticsConcurrency());
   }
 
   /** 查询有权限的一页实例；按二元游标翻页，避免 OFFSET 和额外 COUNT。 */
@@ -198,13 +213,14 @@ public final class ObservabilityService {
     Query q = validate(principal, input);
     q.beforeCreatedAt = null;
     q.beforeCaseId = null;
-    if (q.matchKey != null || q.stage != null || q.status != null || q.resolution != null
-        || q.findingsOnly || q.checkId != null || q.reasonCode != null || q.checkStatus != null
-        || q.reasonCodeMissing)
-      return overviewInternal(principal, q);
+    if (requiresPreciseFilter(q)) return preciseFallback(principal, q);
 
-    return db.read(
-        c -> {
+    if (!statisticsSlots.tryAcquire())
+      throw new ProtocolException(429, "统计查询繁忙，请稍后重试");
+
+    try {
+      return db.read(
+          c -> {
           StatisticsMapper mapper = db.mapper(StatisticsMapper.class);
           long requestedFromAt = q.fromAt;
           long requestedToAt = q.toAt;
@@ -239,6 +255,9 @@ public final class ObservabilityService {
           o.statisticsSource = "AGGREGATE";
           o.statisticsReady = job != null && toAt <= job.completedThrough + 1L;
           o.readyThrough = readyThrough;
+          o.statisticsWindowExpanded =
+              fromAt != requestedFromAt || toAt != requestedToAt;
+          if (!o.statisticsReady) o.statisticsCoverageNotice = "AGGREGATION_PENDING";
           o.fromAt = fromAt;
           o.toAt = toAt;
           o.requestedFromAt = requestedFromAt;
@@ -301,7 +320,31 @@ public final class ObservabilityService {
                   .thenComparing(g -> Objects.toString(g.reasonCode, ""))
                   .thenComparing(g -> g.status));
           return o;
-        });
+          });
+    } finally {
+      statisticsSlots.release();
+    }
+  }
+
+  /** 判断筛选条件是否无法由当前小时聚合表表达；这类请求必须回退在线精确统计。 */
+  private static boolean requiresPreciseFilter(Query q) {
+    return q.matchKey != null
+        || q.stage != null
+        || q.status != null
+        || q.resolution != null
+        || q.findingsOnly
+        || q.checkId != null
+        || q.reasonCode != null
+        || q.checkStatus != null
+        || q.reasonCodeMissing;
+  }
+
+  /** 执行有界在线统计，并在响应中明确标记聚合回退原因，避免用户误读数据来源。 */
+  private Overview preciseFallback(String principal, Query q) {
+    Overview overview = overviewInternal(principal, q);
+    overview.statisticsFallback = true;
+    overview.statisticsFallbackReason = "UNSUPPORTED_FILTER";
+    return overview;
   }
 
   /** 汇总覆盖聚合行；每个计划的数据侧在SQL层已按计划键过滤。 */

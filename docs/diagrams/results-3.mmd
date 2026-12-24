@@ -7,3 +7,5 @@ flowchart TD
     J[(stat_job_state)] --> Q
     J -->|completed_through| Q
     Q -->|复杂筛选| P[回退在线精确统计]
+    Q -->|统计池满| R429[返回429]
+    P -->|分析池满| A429[返回429]

@@ -117,6 +117,18 @@ CREATE TABLE IF NOT EXISTS evidence_inbox (
 
 CREATE INDEX IF NOT EXISTS idx_inbox_case ON evidence_inbox (case_id);
 
+CREATE TABLE IF NOT EXISTS evidence_tombstone (
+  event_key VARCHAR(64) NOT NULL,
+  digest VARCHAR(64) NOT NULL,
+  case_id VARCHAR(64) NOT NULL,
+  archived_at BIGINT NOT NULL,
+  PRIMARY KEY (event_key)
+);
+
+CREATE INDEX IF NOT EXISTS idx_tombstone_case ON evidence_tombstone (case_id);
+
+CREATE INDEX IF NOT EXISTS idx_tombstone_expiry ON evidence_tombstone (archived_at, event_key);
+
 CREATE TABLE IF NOT EXISTS validation_task (
   task_id VARCHAR(64) NOT NULL,
   case_id VARCHAR(64) NOT NULL,

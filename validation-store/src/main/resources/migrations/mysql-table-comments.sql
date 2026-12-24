@@ -217,6 +217,14 @@ ALTER TABLE `evidence_inbox`
   MODIFY COLUMN `received_at` bigint NOT NULL COMMENT '平台首次接受该记录的时间，Unix毫秒；传输重试不覆盖首次接收时间',
   COMMENT='上报事件去重表；一条已接受上报事件的身份及内容摘要；防止重投重复处理，并识别同事件编号不同内容的冲突。';
 
+-- 上报去重墓碑表：归档后保留幂等判定所需的最小身份与摘要，到期分批清理。
+ALTER TABLE `evidence_tombstone`
+  MODIFY COLUMN `event_key` varchar(64) COLLATE utf8mb4_bin NOT NULL COMMENT '去重主键；与原evidence_inbox.event_key一致，归档后仍用于识别重投',
+  MODIFY COLUMN `digest` varchar(64) COLLATE utf8mb4_bin NOT NULL COMMENT '原上报事件内容摘要；同event_key不同摘要仍按冲突拒绝',
+  MODIFY COLUMN `case_id` varchar(64) COLLATE utf8mb4_bin NOT NULL COMMENT '对账实例键；用于排查和按实例治理，不保存完整业务数据',
+  MODIFY COLUMN `archived_at` bigint NOT NULL COMMENT '收件箱行压缩为墓碑的时间，Unix毫秒；也是墓碑到期清理索引',
+  COMMENT='上报去重墓碑表；归档实例收件箱的轻量替代，只保留幂等身份与摘要，到期后分批清理。';
+
 -- 持久调度队列表：仅更新注释，保留字段完整定义、默认值和索引。
 -- 租户全局速率令牌桶：每个租户物理库最多WRITE/READ两行，服务实例按小块租约取用。
 ALTER TABLE `tenant_global_quota`

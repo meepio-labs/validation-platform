@@ -145,6 +145,56 @@ public class LifecycleProperties {
   public void setCompensationBatchSize(int value) {
     compensationBatchSize = value;
   }
+  /** 是否执行归档后的流水与去重墓碑到期清理；与归档开关独立，默认关闭。 */
+  private boolean governanceEnabled = false;
+  /** 获取是否执行归档后的流水与去重墓碑到期清理。 */
+  public boolean getGovernanceEnabled() {
+    return governanceEnabled;
+  }
+  /** 配置是否执行归档后的流水与去重墓碑到期清理。 */
+  public void setGovernanceEnabled(boolean value) {
+    governanceEnabled = value;
+  }
+  /** 每轮治理完成后的等待毫秒，最小1000，默认5分钟。 */
+  private long governanceIntervalMs = 300000L;
+  /** 获取每轮治理完成后的等待毫秒。 */
+  public long getGovernanceIntervalMs() {
+    return governanceIntervalMs;
+  }
+  /** 配置每轮治理完成后的等待毫秒。 */
+  public void setGovernanceIntervalMs(long value) {
+    governanceIntervalMs = value;
+  }
+  /** 每轮治理最多处理的已归档实例或墓碑数，范围1至1000，默认500。 */
+  private int governanceBatchSize = 500;
+  /** 获取每轮治理最多处理的已归档实例或墓碑数。 */
+  public int getGovernanceBatchSize() {
+    return governanceBatchSize;
+  }
+  /** 配置每轮治理最多处理的已归档实例或墓碑数。 */
+  public void setGovernanceBatchSize(int value) {
+    governanceBatchSize = value;
+  }
+  /** 已归档实例追加认定流水的保留毫秒，默认30天；0表示不清理。 */
+  private long outcomeRetentionMs = 2592000000L;
+  /** 获取已归档实例追加认定流水的保留毫秒。 */
+  public long getOutcomeRetentionMs() {
+    return outcomeRetentionMs;
+  }
+  /** 配置已归档实例追加认定流水的保留毫秒。 */
+  public void setOutcomeRetentionMs(long value) {
+    outcomeRetentionMs = value;
+  }
+  /** 去重墓碑保留毫秒，默认180天；墓碑到期后不再识别超长重投。 */
+  private long tombstoneRetentionMs = 15552000000L;
+  /** 获取去重墓碑保留毫秒。 */
+  public long getTombstoneRetentionMs() {
+    return tombstoneRetentionMs;
+  }
+  /** 配置去重墓碑保留毫秒。 */
+  public void setTombstoneRetentionMs(long value) {
+    tombstoneRetentionMs = value;
+  }
   /** 启动前校验容量、周期及保留期，防止负值造成误清理或忙轮询。 */
   public void validate() {
     if (directory == null
@@ -153,6 +203,7 @@ public class LifecycleProperties {
         || namespace.trim().isEmpty()
         || pollMs < 1000
         || compensationIntervalMs < 1000
+        || governanceIntervalMs < 1000
         || compensationGraceMs < 1000
         || successRetentionMs < 0
         || resolvedRetentionMs < 0
@@ -161,6 +212,10 @@ public class LifecycleProperties {
         || batchSize > 500
         || compensationBatchSize < 1
         || compensationBatchSize > 500
+        || governanceBatchSize < 1
+        || governanceBatchSize > 1000
+        || outcomeRetentionMs < 0
+        || tombstoneRetentionMs < 0
         || maxEntryBytes < 1024
         || maxEntryBytes > 67108864
         || maxBatchBytes < maxEntryBytes
