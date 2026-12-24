@@ -79,4 +79,34 @@ public interface LifecycleMapper {
   List<String> referencedArchiveKeys(@Param("keys") List<String> keys);
   /** 删除到期墓碑，返回本批清理行数。 */
   int deleteTombstones(@Param("keys") List<String> keys);
+  /** 冷数据到期：按归档时间和实例主键游标读取候选，避免头部阻塞或OFFSET扫表。 */
+  List<CaseRecord> expiredArchivedCases(
+      @Param("before") long before,
+      @Param("afterAt") long afterAt,
+      @Param("afterId") String afterId,
+      @Param("limit") int limit);
+  /** 当前存在OPEN人工异常时禁止冷数据删除，防止仍在处理的问题被清理。 */
+  boolean openFinding(@Param("caseId") String caseId);
+  /** 删除实例相关人工补投审计；必须先于durable_work删除，用其行推导work_id。 */
+  int deleteWorkOperations(@Param("caseId") String caseId);
+  /** 删除实例相关持久调度工作，兼容历史无case_id的实例到期工作键。 */
+  int deleteDurableWork(@Param("caseId") String caseId);
+  /** 删除可选远程执行任务的规则快照；必须先于远程任务头删除。 */
+  int deleteSdkRulesByCase(@Param("caseId") String caseId);
+  /** 删除可选远程执行任务的证据快照；必须先于远程任务头删除。 */
+  int deleteSdkEvidenceByCase(@Param("caseId") String caseId);
+  /** 删除可选远程执行任务的报告缓存；必须先于远程任务头删除。 */
+  int deleteSdkResultsByCase(@Param("caseId") String caseId);
+  /** 删除可选远程执行任务头；普通内置执行没有行，删除零行是正常结果。 */
+  int deleteSdkExecutionsByCase(@Param("caseId") String caseId);
+  /** 删除通知批次中的实例事件索引；已完成批次头保留为渠道投递审计。 */
+  int deleteNotificationEventsByCase(@Param("caseId") String caseId);
+  /** 删除异常当前状态；冷数据到期时必须已非OPEN。 */
+  int deleteFindingsByCase(@Param("caseId") String caseId);
+  /** 删除采集证据行；归档快照已超过冷保留期，不再支持详情回读。 */
+  int deleteEvidenceByCase(@Param("caseId") String caseId);
+  /** 删除逐规则结果行；归档快照已超过冷保留期，不再支持详情回读。 */
+  int deleteCheckResultsByCase(@Param("caseId") String caseId);
+  /** 删除实例主行，同时释放归档段引用；段文件由独立治理任务安全回收。 */
+  int deleteCase(@Param("caseId") String caseId);
 }

@@ -351,6 +351,79 @@ public class LifecycleTest {
     CaseView cold = p.service.queryCase(cv.appId, cv.caseId);
     assertFalse(cold.results.isEmpty());
   }
+  /** 冷数据到期删除实例全部明细并释放归档引用；段文件由独立治理任务延迟回收。 */
+  @Test
+  public void coldCaseExpiryDeletesRowsAndReleasesArchiveSegment() throws Exception {
+    Path folder = temporary.newFolder().toPath();
+    PlatformTest p = setup(new FileArchiveStorage(folder, 8388608, 104857600));
+    CaseView cv = p.submit("PASS");
+    p.all(cv, CheckStatus.PASS);
+    LifecycleProperties policy = policy();
+    policy.setCaseExpiryEnabled(true);
+    policy.setColdRetentionMs(86400000L);
+    policy.setOutcomeRetentionMs(1000L);
+    policy.setTombstoneRetentionMs(1000L);
+    policy.setSegmentCleanupEnabled(true);
+    policy.setOrphanSegmentGraceMs(60000L);
+    policy.validate();
+    LifecycleService archive = new LifecycleService(p.db, policy, PlatformMetrics.DISABLED);
+    long archivedAt = p.now.get() + 2000;
+    assertEquals(1, cycle(archive, archivedAt));
+    CaseRecord row = p.db.read(c -> p.db.mapper(CaseMapper.class).selectById(cv.caseId));
+    Path segment = folder.resolve(row.getArchiveKey());
+
+    assertEquals(0, archive.expireArchivedCases(archivedAt + 500));
+    assertEquals(1, archive.expireArchivedCases(archivedAt + 86400000L));
+    String[] tables = {
+      "validation_case", "validation_evidence", "evidence_inbox", "evidence_tombstone",
+      "validation_task", "validation_check_result", "validation_finding",
+      "validation_finding_history", "validation_outcome", "validation_outcome_evidence",
+      "validation_outcome_task", "durable_work", "work_operation", "notification_event",
+      "sdk_execution", "sdk_execution_rule", "sdk_execution_evidence", "sdk_check_result"
+    };
+    for (String table : tables) assertEquals(0, count(p.db, "SELECT COUNT(*) FROM " + table));
+
+    // 数据库引用已释放，但段文件仍受保护宽限期约束，不能和数据库删除混在同一事务。
+    assertTrue(Files.exists(segment));
+    Files.setLastModifiedTime(segment, FileTime.fromMillis(archivedAt));
+    assertEquals(1, archive.cleanupArchiveSegments(archivedAt + 86461000L));
+    assertFalse(Files.exists(segment));
+  }
+  /** 归档后重新打开的异常不能冷删除；关闭后同一轮到期候选可继续处理。 */
+  @Test
+  public void coldCaseExpiryProtectsReopenedFinding() throws Exception {
+    PlatformTest p = setup(files());
+    CaseView cv = p.submit("PASS");
+    p.all(cv, CheckStatus.FAIL);
+    Handling close = new Handling();
+    close.caseId = cv.caseId;
+    close.resolution = "EXPECTED";
+    close.note = "已核实差异";
+    p.service.handleFinding(cv.appId, close);
+    LifecycleProperties policy = policy();
+    policy.setCaseExpiryEnabled(true);
+    policy.setColdRetentionMs(86400000L);
+    policy.setOutcomeRetentionMs(1000L);
+    policy.setTombstoneRetentionMs(1000L);
+    policy.validate();
+    LifecycleService archive = new LifecycleService(p.db, policy, PlatformMetrics.DISABLED);
+    long archivedAt = p.now.get() + 2000;
+    assertEquals(1, cycle(archive, archivedAt));
+
+    Handling reopen = new Handling();
+    reopen.caseId = cv.caseId;
+    reopen.resolution = "OPEN";
+    reopen.note = "重新排查";
+    p.service.handleFinding(cv.appId, reopen);
+    assertEquals(0, archive.expireArchivedCases(archivedAt + 5000));
+    assertEquals(1, count(p.db, "SELECT COUNT(*) FROM validation_case"));
+    assertEquals("OPEN", p.service.queryFinding(cv.appId, cv.caseId).resolution);
+
+    close.note = "已最终处理";
+    p.service.handleFinding(cv.appId, close);
+    assertEquals(1, archive.expireArchivedCases(archivedAt + 86400000L));
+    assertEquals(0, count(p.db, "SELECT COUNT(*) FROM validation_case"));
+  }
   /** 未处理异常不归档，关闭后需再等待保留期；归档后仍可重新标记为OPEN且证据可读。 */
   @Test
   public void openFindingProtectedThenClosedAndReadable() throws Exception {

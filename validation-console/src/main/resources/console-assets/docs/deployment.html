@@ -46,4 +46,4 @@ java -jar validation-server-distribution/target/validation-server-distribution-1
 <h2 id="调度容量与存量数据库">调度容量与存量数据库</h2>
 <p>批量领取、固定分桶、并行度、续租及可选清理见<a href="work-scheduling.html">调度与超时扩展</a>。已有库启动新调度前须执行 <code>work-scheduling-mysql.sql</code>；该迁移不会由应用自动执行。</p>
 <h2 id="数据保留与归档">数据保留与归档</h2>
-<p>大字段归档、完成任务清理、详情透明回读、低频到期复核和孤立段安全清理见 <a href="data-lifecycle.html">数据生命周期与限速补偿</a>。已有库部署前先执行该文档列出的生命周期迁移；新能力默认关闭，未自动修改本地数据库。</p><nav class="reading-links" aria-label="继续阅读"><a href="local-mysql.html">下一篇：本地 MySQL</a></nav><footer>来源：docs/部署与运行.md · 随平台构建更新 · <a href="index.html">返回文档首页</a></footer></main></div></body></html>
+<p>大字段归档、完成任务清理、详情透明回读、低频到期复核、冷存储到期删除和孤立段安全清理见 <a href="data-lifecycle.html">数据生命周期与限速补偿</a>。已有库部署前先执行该文档列出的生命周期迁移；生命周期能力默认关闭，未自动修改本地数据库。冷存储到期删除会移除实例明细，启用前必须确认冷保留期、备份和回查要求。</p><nav class="reading-links" aria-label="继续阅读"><a href="local-mysql.html">下一篇：本地 MySQL</a></nav><footer>来源：docs/部署与运行.md · 随平台构建更新 · <a href="index.html">返回文档首页</a></footer></main></div></body></html>

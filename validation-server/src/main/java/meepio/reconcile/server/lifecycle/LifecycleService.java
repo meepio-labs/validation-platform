@@ -26,6 +26,8 @@ public final class LifecycleService {
   };
   /** 每种终态当前扫描位置；内存游标丢失仅重复候选，归档标记保证不会再次清空。 */
   private final Map<String, Cursor> cursors = new HashMap<>();
+  /** 冷数据到期扫描位置；按归档时间推进，OPEN异常或未完成通知只跳过不阻塞后续候选。 */
+  private final Cursor expiryCursor = new Cursor();
   /** 下一轮处理的终态序号。 */
   private int statusIndex;
   /** 索引游标，不使用OFFSET。 */
@@ -231,6 +233,100 @@ public final class LifecycleService {
       metrics.work(ARCHIVE_SEGMENT_CLEAN_ERROR);
       throw e;
     }
+  }
+  /**
+   * 冷数据最终到期：删除超过保留期的已归档实例和全部运行明细。
+   *
+   * <p>删除前在实例行锁内复核归档时间、OPEN异常、有效工作租约和未投递通知；
+   * 所有子表删除与主行删除保持同一事务。归档段文件不在本事务删除，只释放数据库引用，
+   * 后续由孤立段治理在保护宽限期后回收。
+   */
+  public synchronized int expireArchivedCases(long now) {
+    if (!policy.getCaseExpiryEnabled()) return 0;
+    long before = now - policy.getColdRetentionMs();
+    List<CaseRecord> rows =
+        db.read(
+            c ->
+                mapper()
+                    .expiredArchivedCases(
+                        before,
+                        expiryCursor.time,
+                        expiryCursor.id,
+                        policy.getCaseExpiryBatchSize()));
+    if (rows.isEmpty()) {
+      // 到达索引末尾后重置游标并立即补查一次；时钟推进产生的新到期数据不需要等待两轮。
+      if (expiryCursor.time != 0 || !expiryCursor.id.isEmpty()) {
+        expiryCursor.time = 0;
+        expiryCursor.id = "";
+        rows =
+            db.read(
+                c ->
+                    mapper()
+                        .expiredArchivedCases(
+                            before,
+                            expiryCursor.time,
+                            expiryCursor.id,
+                            policy.getCaseExpiryBatchSize()));
+      }
+      if (rows.isEmpty()) return 0;
+    }
+    int expired = 0;
+    try {
+      for (CaseRecord row : rows) {
+        final String caseId = row.getCaseId();
+        boolean done =
+            db.tx(
+                c -> {
+                  CaseRecord locked = db.mapper(CaseMapper.class).lockById(caseId);
+                  if (locked == null
+                      || locked.getArchivedAt() == 0
+                      || locked.getArchivedAt() > before
+                      || mapper().openFinding(caseId)
+                      || mapper().blockingWork(caseId, now)
+                      || mapper()
+                          .blockingLegacyWork(
+                              Collections.singletonList("case-deadline:" + caseId), now))
+                    return false;
+                  deleteCaseRows(caseId);
+                  return mapper().deleteCase(caseId) == 1;
+                });
+        if (done) {
+          expired++;
+          metrics.work(ARCHIVE_CASE_EXPIRED);
+        } else metrics.work(ARCHIVE_CASE_EXPIRE_SKIPPED);
+        expiryCursor.time = row.getArchivedAt();
+        expiryCursor.id = row.getCaseId();
+      }
+      metrics.work(ARCHIVE_CASE_EXPIRE_OK);
+      return expired;
+    } catch (RuntimeException e) {
+      metrics.work(ARCHIVE_CASE_EXPIRE_ERROR);
+      throw e;
+    }
+  }
+  /** 按依赖顺序删除一个实例的运行明细；调用方必须持有实例行锁并已完成阻塞复核。 */
+  private void deleteCaseRows(String caseId) {
+    List<String> ids = Collections.singletonList(caseId);
+    // 先删工作审计再删工作行，审计可用工作行推导work_id；随后清理可选远程执行缓存。
+    mapper().deleteWorkOperations(caseId);
+    mapper().deleteDurableWork(caseId);
+    mapper().deleteSdkRulesByCase(caseId);
+    mapper().deleteSdkEvidenceByCase(caseId);
+    mapper().deleteSdkResultsByCase(caseId);
+    mapper().deleteSdkExecutionsByCase(caseId);
+    // 通知事件是实例索引，批次头保留为渠道投递审计。
+    mapper().deleteNotificationEventsByCase(caseId);
+    // 认定流水、异常处理、任务与证据均为实例明细，随冷数据一起最终删除。
+    mapper().deleteOutcomeEvidence(ids);
+    mapper().deleteOutcomeTask(ids);
+    mapper().deleteOutcomes(ids);
+    mapper().deleteTombstonesByCase(caseId);
+    mapper().deleteInbox(caseId);
+    mapper().deleteHistory(caseId);
+    mapper().deleteCheckResultsByCase(caseId);
+    mapper().deleteTasks(caseId);
+    mapper().deleteEvidenceByCase(caseId);
+    mapper().deleteFindingsByCase(caseId);
   }
   /** 不同终态使用不同保留期，OPEN异常永远不会仅因时间经过而归档。 */
   private long retention(String status) {

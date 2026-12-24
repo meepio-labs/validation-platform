@@ -117,7 +117,15 @@ public final class PlatformMetrics implements AutoCloseable {
   /** 一个孤立冷存储段已通过引用核验并安全删除。 */
   ARCHIVE_SEGMENT_DELETED,
   /** 冷存储段列举、引用查询或删除失败，本轮停止并保留全部候选文件。 */
-  ARCHIVE_SEGMENT_CLEAN_ERROR
+  ARCHIVE_SEGMENT_CLEAN_ERROR,
+  /** 一轮冷数据实例到期删除完成，包含没有候选的空转。 */
+  ARCHIVE_CASE_EXPIRE_OK,
+  /** 一个已归档实例及其全部运行明细已通过锁内复核并安全删除。 */
+  ARCHIVE_CASE_EXPIRED,
+  /** 冷实例未到期、存在OPEN异常或仍有未完成工作通知，本轮跳过。 */
+  ARCHIVE_CASE_EXPIRE_SKIPPED,
+  /** 冷实例删除事务失败，全部子表和主行保持原子回滚。 */
+  ARCHIVE_CASE_EXPIRE_ERROR
   }
   /** 兼容手工装配与关闭监控时的空实现，不创建注册表或线程。 */
   public static final PlatformMetrics DISABLED = new PlatformMetrics(false);

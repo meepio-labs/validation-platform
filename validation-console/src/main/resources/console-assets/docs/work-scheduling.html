@@ -74,4 +74,4 @@ LIMIT :batchSize;</code></pre>
 <p>自动测试覆盖分桶无遗漏、并发批抢不重复持有、续租和旧 token 防护、有界并行、慢发送与到期隔离、固定租户上下文、清理范围、非法配置拒绝，以及已有通知/超时/迟到数据回归。测试使用隔离 H2；没有以本地数据库或模拟 Broker 的结果声称支持某个生产 QPS。</p>
 <p>真实放量前用实际 MySQL、连接池和 RocketMQ 测量：到期工作输入速率与完成速率、积压是否持续增长、截止时间到实际认定的 P95/P99 延迟、SQL 扫描行数与锁等待、CPU/IO、心跳失败与重投次数。已有 CASE_DEADLINE_LAG、TASK_DEADLINE_LAG 和调度成功/重试/死信指标可复用，队列年龄和线程池在途量的专项指标尚待补充。</p>
 <p>已增加完成实例退出待领取调度、证据大字段归档和可选低频到期补偿，配置与迁移见 <a href="data-lifecycle.html">数据生命周期与限速补偿</a>。</p>
-<p>仍待实现：租户内物理分库分表、动态桶归属、专用延迟调度大规模压测、元数据整行归档与冷存储回收。持续提高线程数不能替代这些能力。</p><nav class="reading-links" aria-label="继续阅读"><a href="business-notifications.html">上一篇：业务异常通知与处理</a><a href="data-lifecycle.html">下一篇：数据生命周期与限速补偿</a></nav><footer>来源：docs/调度与超时扩展.md · 随平台构建更新 · <a href="index.html">返回文档首页</a></footer></main></div></body></html>
+<p>仍待实现：租户内物理分库分表、动态桶归属、专用延迟调度大规模压测、冷删除审批与真实生产容量压测。实例级冷存储到期删除已实现并默认关闭。持续提高线程数不能替代这些能力。</p><nav class="reading-links" aria-label="继续阅读"><a href="business-notifications.html">上一篇：业务异常通知与处理</a><a href="data-lifecycle.html">下一篇：数据生命周期与限速补偿</a></nav><footer>来源：docs/调度与超时扩展.md · 随平台构建更新 · <a href="index.html">返回文档首页</a></footer></main></div></body></html>

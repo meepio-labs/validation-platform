@@ -122,6 +122,12 @@ public class LifecycleConfiguration {
               () -> job.archive.cleanupArchiveSegments(System.currentTimeMillis()),
               policy.getSegmentCleanupIntervalMs(),
               "archive-segment-cleanup");
+        if (policy.getCaseExpiryEnabled())
+          start(
+              job,
+              () -> job.archive.expireArchivedCases(System.currentTimeMillis()),
+              policy.getCaseExpiryIntervalMs(),
+              "archive-case-expiry");
       }
     }
     /** 固定延迟调度，每次显式建立租户上下文并恢复；异常不取消后续轮次。 */
