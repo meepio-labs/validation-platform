@@ -1,0 +1,28 @@
+README.md
+  h_3407f4a8b1f0e2 50
+docs/业务异常通知.md
+  h_3407f4a8b1f0e2 105
+docs/部署与运行.md
+  h_3407f4a8b1f0e2 89
+validation-console/src/main/resources/console-assets/docs/business-notifications.html
+  h_3407f4a8b1f0e2 75
+validation-console/src/main/resources/console-assets/docs/deployment.html
+  h_3407f4a8b1f0e2 38
+validation-console/src/main/resources/console-assets/docs/project-overview.html
+  h_3407f4a8b1f0e2 19
+validation-server/src/main/java/meepio/reconcile/server/service/ManagedDesignService.java
+  h_3407f4a8b1f0e2 689
+validation-server/src/main/java/meepio/reconcile/server/service/ValidationService.java
+  h_3407f4a8b1f0e2 158
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "67647cf79003f26c7430883a23ac2c7f52afb3c7",
+  "prompts": {},
+  "humans": {
+    "h_3407f4a8b1f0e2": {
+      "author": "linzixiang199141 <45085325+linzixiang199141@users.noreply.github.com>"
+    }
+  }
+}
