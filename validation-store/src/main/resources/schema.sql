@@ -205,6 +205,14 @@ CREATE INDEX IF NOT EXISTS idx_outcome_case ON validation_outcome (case_id, even
 
 CREATE INDEX IF NOT EXISTS idx_outcome_scene_status ON validation_outcome (app_id, scene_id, status, created_at);
 
+CREATE TABLE IF NOT EXISTS tenant_global_quota (
+  quota_key VARCHAR(16) NOT NULL,
+  tokens DOUBLE NOT NULL,
+  last_refill_ms BIGINT NOT NULL,
+  updated_at BIGINT NOT NULL DEFAULT 0,
+  PRIMARY KEY (quota_key)
+);
+
 CREATE TABLE IF NOT EXISTS validation_outcome_evidence (
   outcome_id VARCHAR(96) NOT NULL,
   case_id VARCHAR(64) NOT NULL,

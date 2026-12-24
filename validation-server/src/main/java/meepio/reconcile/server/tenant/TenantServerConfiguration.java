@@ -14,16 +14,17 @@ import org.springframework.context.annotation.*;
 @EnableConfigurationProperties(TenantProperties.class)
 public class TenantServerConfiguration {
   /** 启动校验身份归属和配额。 */
-  @Bean
+  @Bean(destroyMethod = "close")
   public TenantRegistry tenantRegistry(
-      TenantProperties p, meepio.reconcile.server.monitoring.PlatformMetrics metrics) {
-    return new TenantRegistry(p.getTenants(), metrics);
+      TenantProperties p,
+      meepio.reconcile.server.monitoring.PlatformMetrics metrics,
+      TenantGlobalQuota globalQuota) {
+    return new TenantRegistry(p.getTenants(), metrics, globalQuota);
   }
   /** 创建独立存储资源；容器关闭时统一回收。 */
   @Bean(destroyMethod = "close")
   public TenantResources tenantResources(
       TenantProperties p,
-      TenantRegistry registry,
       meepio.reconcile.server.config.ValidationServerProperties serverProperties,
       meepio.reconcile.server.notification.NotificationRegistry notificationRegistry,
       meepio.reconcile.server.monitoring.PlatformMetrics metrics,
@@ -35,6 +36,12 @@ public class TenantServerConfiguration {
     resources.setRetryPolicy(serverProperties.getWorkRetry().toPolicy());
     resources.setScheduling(serverProperties.getWorkScheduling());
     return resources;
+  }
+  /** 创建租户库全局令牌桶协调器；未配置全局限额时不建立数据库行。 */
+  @Bean(destroyMethod = "close")
+  public TenantGlobalQuota tenantGlobalQuota(
+      TenantProperties p, TenantResources resources) {
+    return new TenantGlobalQuota(p, resources);
   }
   /** 与原服务的 Qualifier 一致，已有业务及管理 Mapper 均经过可信租户路由。 */
   @Bean

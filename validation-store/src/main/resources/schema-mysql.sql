@@ -197,6 +197,14 @@ CREATE TABLE IF NOT EXISTS validation_outcome (
   KEY idx_outcome_scene_status (app_id, scene_id, status, created_at)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_bin COMMENT='对账认定流水表；一个实例某次认定的状态快照头；保留等待、缺边、成功或异常的演进，供历史读取和分析。';
 
+CREATE TABLE IF NOT EXISTS tenant_global_quota (
+  quota_key VARCHAR(16) NOT NULL COMMENT '全局配额方向：WRITE写路径，READ读路径；按租户物理库存放',
+  tokens DOUBLE NOT NULL COMMENT '当前全局可用令牌数；多实例通过行锁和短事务串行更新',
+  last_refill_ms BIGINT NOT NULL COMMENT '上次令牌补充时间，Unix毫秒；用于按配置QPS增量补充',
+  updated_at BIGINT NOT NULL DEFAULT 0 COMMENT '最近一次全局桶更新时间，Unix毫秒；用于运维观察',
+  PRIMARY KEY (quota_key)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_bin COMMENT='租户全局速率令牌桶；每个租户库按配置最多WRITE/READ两行，未单独配置读限额时读复用WRITE行，限制所有服务实例的合计速率。';
+
 CREATE TABLE IF NOT EXISTS validation_outcome_evidence (
   outcome_id VARCHAR(96) NOT NULL COMMENT '认定事件ID；格式为case_id加冒号加event_seq，关联validation_outcome',
   case_id VARCHAR(64) NOT NULL COMMENT '对账实例键；由应用、场景、方案、批次、阶段、业务关联键生成，关联validation_case',

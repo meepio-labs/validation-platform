@@ -1,0 +1,110 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2118.5249999999996 267.2875" width="2118.5249999999996" height="267.2875" style="--bg:#ffffff;--fg:#25334a;--line:#8190a5;--accent:#245bd4;--muted:#4c5d75;background:var(--bg)">
+<style>
+  500;600;700&amp;display=swap');
+  text { font-family: "PingFang SC", "Microsoft YaHei", system-ui, sans-serif; }
+  svg {
+    /* Derived from --bg and --fg (overridable via --line, --accent, etc.) */
+    --_text:          var(--fg);
+    --_text-sec:      var(--muted, color-mix(in srgb, var(--fg) 60%, var(--bg)));
+    --_text-muted:    var(--muted, color-mix(in srgb, var(--fg) 40%, var(--bg)));
+    --_text-faint:    color-mix(in srgb, var(--fg) 25%, var(--bg));
+    --_line:          var(--line, color-mix(in srgb, var(--fg) 50%, var(--bg)));
+    --_arrow:         var(--accent, color-mix(in srgb, var(--fg) 85%, var(--bg)));
+    --_node-fill:     var(--surface, color-mix(in srgb, var(--fg) 3%, var(--bg)));
+    --_node-stroke:   var(--border, color-mix(in srgb, var(--fg) 20%, var(--bg)));
+    --_group-fill:    var(--bg);
+    --_group-hdr:     color-mix(in srgb, var(--fg) 5%, var(--bg));
+    --_inner-stroke:  color-mix(in srgb, var(--fg) 12%, var(--bg));
+    --_key-badge:     color-mix(in srgb, var(--fg) 10%, var(--bg));
+  }
+</style>
+<defs>
+  <marker id="arrowhead" markerWidth="8" markerHeight="5" refX="7" refY="2.5" orient="auto">
+    <polygon points="0 0, 8 2.5, 0 5" fill="var(--_arrow)" stroke="var(--_arrow)" stroke-width="0.75" stroke-linejoin="round" />
+  </marker>
+  <marker id="arrowhead-start" markerWidth="8" markerHeight="5" refX="1" refY="2.5" orient="auto-start-reverse">
+    <polygon points="8 0, 0 2.5, 8 5" fill="var(--_arrow)" stroke="var(--_arrow)" stroke-width="0.75" stroke-linejoin="round" />
+  </marker>
+</defs>
+<polyline class="edge" data-from="B" data-to="T" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="204.95600000000016,79.03750000000001 252.95600000000016,79.03750000000001" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="T" data-to="I" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="434.95500000000015,79.03750000000001 482.95500000000015,79.03750000000001" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="I" data-to="D" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="791.6650000000001,79.03750000000001 839.6650000000001,79.03750000000001" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="D" data-to="E" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="1029.815,79.03750000000001 1077.815,79.03750000000001" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="E" data-to="R" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="1208.685,79.03750000000001 1256.685,79.03750000000001" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="R" data-to="Q" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="1446.835,66.3125 1482.835,66.3125 1482.835,58.45 1494.835,58.45" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="Q" data-to="H" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="1699.805,58.45 1735.805,58.45 1735.805,66.3125 1747.805,66.3125" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="H" data-to="R" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="1747.805,78.61250000000001 1735.805,78.61250000000001 1735.805,86.9 1482.835,86.9 1482.835,79.03750000000001 1446.835,79.03750000000001" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="M" data-to="P" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="100,184.25 124,184.25 124,143.9375 913.0250000000002,143.9375" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="M" data-to="S" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="100,184.25 124,184.25 124,208.83750000000003 148,208.83750000000003" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="P" data-to="A" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="1102.4340000000002,143.9375 1150.4340000000002,143.9375" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="R" data-to="N" data-style="solid" data-arrow-start="false" data-arrow-end="true" data-label="同事务登记通知任务" points="1446.835,91.76250000000002 1458.835,91.76250000000002 1458.835,137.3625 1635.405,137.3625" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="N" data-to="C" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="1855.195,137.3625 1903.195,137.3625" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<g class="edge-label" data-from="R" data-to="N" data-label="同事务登记通知任务">
+  <rect x="1466.835" y="121.36250000000001" width="124.57000000000001" height="30.3" rx="2" ry="2" fill="var(--bg)" stroke="var(--_inner-stroke)" stroke-width="1" />
+  <text x="1529.1200000000001" y="136.51250000000002" text-anchor="middle" font-size="11" font-weight="400" fill="var(--_text-sec)" dy="3.8499999999999996">同事务登记通知任务</text>
+</g>
+<g class="node" data-id="B" data-label="业务采集 SDK / AOP" data-shape="rectangle">
+  <rect x="40.00000000000017" y="60.587500000000006" width="164.956" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="122.47800000000016" y="79.03750000000001" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">业务采集 SDK / AOP</text>
+</g>
+<g class="node" data-id="T" data-label="RocketMQ / HTTP / RPC" data-shape="rectangle">
+  <rect x="252.95600000000016" y="60.587500000000006" width="181.99899999999997" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="343.95550000000014" y="79.03750000000001" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">RocketMQ / HTTP / RPC</text>
+</g>
+<g class="node" data-id="I" data-label="认证、本节点与全局租户配额、幂等接收" data-shape="rectangle">
+  <rect x="482.95500000000015" y="60.587500000000006" width="308.71" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="637.3100000000002" y="79.03750000000001" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">认证、本节点与全局租户配额、幂等接收</text>
+</g>
+<g class="node" data-id="D" data-label="证据、实例、持久任务" data-shape="cylinder">
+  <rect x="839.6650000000001" y="60.587500000000006" width="190.14999999999998" height="36.900000000000006" fill="var(--_node-fill)" stroke="none" />
+  <line x1="839.6650000000001" y1="60.587500000000006" x2="839.6650000000001" y2="97.48750000000001" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <line x1="1029.815" y1="60.587500000000006" x2="1029.815" y2="97.48750000000001" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <ellipse cx="934.74" cy="97.48750000000001" rx="95.07499999999999" ry="7" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <ellipse cx="934.74" cy="60.587500000000006" rx="95.07499999999999" ry="7" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="934.74" y="79.03750000000001" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">证据、实例、持久任务</text>
+</g>
+<g class="node" data-id="E" data-label="平台规则执行" data-shape="rectangle">
+  <rect x="1077.815" y="60.587500000000006" width="130.87" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="1143.25" y="79.03750000000001" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">平台规则执行</text>
+</g>
+<g class="node" data-id="R" data-label="结果、差异、变更流水" data-shape="cylinder">
+  <rect x="1256.685" y="60.587500000000006" width="190.14999999999998" height="36.900000000000006" fill="var(--_node-fill)" stroke="none" />
+  <line x1="1256.685" y1="60.587500000000006" x2="1256.685" y2="97.48750000000001" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <line x1="1446.835" y1="60.587500000000006" x2="1446.835" y2="97.48750000000001" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <ellipse cx="1351.76" cy="97.48750000000001" rx="95.07499999999999" ry="7" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <ellipse cx="1351.76" cy="60.587500000000006" rx="95.07499999999999" ry="7" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="1351.76" y="79.03750000000001" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">结果、差异、变更流水</text>
+</g>
+<g class="node" data-id="Q" data-label="有权限的结果查询与详情" data-shape="rectangle">
+  <rect x="1494.835" y="40" width="204.96999999999997" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="1597.32" y="58.45" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">有权限的结果查询与详情</text>
+</g>
+<g class="node" data-id="H" data-label="人工处理、关联重验" data-shape="rectangle">
+  <rect x="1747.805" y="54.0125" width="175.32999999999998" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="1835.47" y="72.4625" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">人工处理、关联重验</text>
+</g>
+<g class="node" data-id="M" data-label="M" data-shape="rectangle">
+  <rect x="40" y="165.8" width="60" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="70" y="184.25" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">M</text>
+</g>
+<g class="node" data-id="P" data-label="Prometheus 抓取与规则" data-shape="rectangle">
+  <rect x="913.0250000000002" y="125.48750000000001" width="189.409" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="1007.7295000000001" y="143.9375" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">Prometheus 抓取与规则</text>
+</g>
+<g class="node" data-id="S" data-label="SkyWalking Agent 上报 OAP" data-shape="rectangle">
+  <rect x="148" y="190.38750000000002" width="209.41599999999997" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="252.70799999999997" y="208.83750000000003" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">SkyWalking Agent 上报 OAP</text>
+</g>
+<g class="node" data-id="A" data-label="Alertmanager 路由与通知：部署对接" data-shape="rectangle">
+  <rect x="1150.4340000000002" y="125.48750000000001" width="272.40099999999995" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="1286.6345000000001" y="143.9375" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">Alertmanager 路由与通知：部署对接</text>
+</g>
+<g class="node" data-id="N" data-label="通知工作线程、合并、重试" data-shape="rectangle">
+  <rect x="1635.405" y="118.91250000000002" width="219.78999999999996" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="1745.3" y="137.3625" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">通知工作线程、合并、重试</text>
+</g>
+<g class="node" data-id="C" data-label="业务负责人通知渠道" data-shape="rectangle">
+  <rect x="1903.195" y="118.91250000000002" width="175.32999999999998" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="1990.86" y="137.3625" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">业务负责人通知渠道</text>
+</g>
+</svg>
