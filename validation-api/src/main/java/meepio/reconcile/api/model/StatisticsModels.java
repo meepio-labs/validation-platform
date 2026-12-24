@@ -21,6 +21,10 @@ public final class StatisticsModels {
     public long lastRunAt;
     /** 最近一次状态更新时间。 */
     public long updatedAt;
+    /** 当前持有统计任务租约的服务实例标识；空闲时为null。 */
+    public String leaseOwner;
+    /** 统计任务租约到期时间，Unix毫秒；0表示没有实例持有。 */
+    public long leaseExpiresAt;
   }
 
   /** 实例小时聚合行。 */

@@ -49,5 +49,6 @@ bash scripts/run-server.sh --spring.profiles.active=example \
 - SDK 采样只控制上报，不负责切换灰度、运行新老业务逻辑或隔离影子写。
 - 已有租户独立库、资源池与本节点配额；分表、自动归档、增量业务看板、SSO 和发布审批仍待实施。
 - Prometheus/Grafana/Alertmanager 与 SkyWalking 适配已提供，真实监控部署需要环境联调。
+- 结果看板优先读取小时级预聚合，复杂筛选自动回退在线精确统计；多实例统计任务通过数据库租约避免重复写入。
 
 完整当前状态与演进顺序见 [可靠性与能力边界](docs/可靠上报与问题处理路线.md)。文档维护方式见 [文档维护](docs/文档维护.md)。

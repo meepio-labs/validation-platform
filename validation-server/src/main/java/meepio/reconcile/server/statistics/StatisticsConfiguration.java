@@ -92,6 +92,8 @@ public class StatisticsConfiguration {
     public void close() {
       pools.forEach(ScheduledExecutorService::shutdownNow);
       pools.clear();
+      long now = System.currentTimeMillis();
+      jobs.forEach(job -> job.service.releaseLease(now));
     }
 
     /** 单个物理库的统计任务。 */

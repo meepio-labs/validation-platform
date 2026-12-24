@@ -152,7 +152,7 @@ export const searchIndex = [
     "summary": "查看证据和规则明细，标记处理并关联修复后的实例。",
     "group": "查询结果与排查",
     "href": "results.html",
-    "terms": "DIFF FIXED 查询 一、当前可以使用的能力 二、数据和页面如何串起来 三、对账结果与异常处理 四、看板口径 五、接口与代码 六、查询边界与权限 七、扩展方案与 TODO 八、本地验证 数据保留与归档"
+    "terms": "DIFF FIXED 查询 一、当前可以使用的能力 二、数据和页面如何串起来 三、对账结果与异常处理 四、看板口径与小时聚合 小时聚合如何降低查询压力 五、接口与代码 六、查询边界与权限 七、扩展方案与 TODO 八、本地验证 数据保留与归档"
   },
   {
     "title": "事件协议与联调",
@@ -194,7 +194,7 @@ export const searchIndex = [
     "summary": "Prometheus/Grafana/Alertmanager 和 SkyWalking 的接入配置。",
     "group": "部署与运维",
     "href": "monitoring.html",
-    "terms": " 一、能力与数据流 Prometheus 拉取时序 平台主动推送时序 当前采集内容 二、启用与组合 Spring Boot 平台配置 Maven 打包与 IDEA 普通 Spring / Spring MVC 主动推送到 Prometheus / Collector 通道选择、故障与存活检测 三、Prometheus、Grafana、Alertmanager 抓取配置 指标名称与统计口径 对账业务指标 计数流程与幂等口径 看板业务口径 看板配置 告警与通知 四、Apache SkyWalking Agent 与平台启动 OAP 聚合与告警 五、验证与边界"
+    "terms": " 一、能力与数据流 Prometheus 拉取时序 平台主动推送时序 当前采集内容 小时级统计聚合的观测边界 二、启用与组合 Spring Boot 平台配置 Maven 打包与 IDEA 普通 Spring / Spring MVC 主动推送到 Prometheus / Collector 通道选择、故障与存活检测 三、Prometheus、Grafana、Alertmanager 抓取配置 指标名称与统计口径 对账业务指标 计数流程与幂等口径 看板业务口径 看板配置 告警与通知 四、Apache SkyWalking Agent 与平台启动 OAP 聚合与告警 五、验证与边界"
   },
   {
     "title": "容量与隔离",
@@ -278,14 +278,14 @@ export const searchIndex = [
     "summary": "各表的用途、写入时机、事务与数据流。",
     "group": "架构与开发",
     "href": "storage.html",
-    "terms": " 一、整体架构 从配置到结果 30张表如何分类 二、每张表的作用 配置管理：页面保存的内容 已发布运行方案：真正执行的规则 采集与实例：实际执行的数据 调度与校验：谁来算、算出了什么 异常处理：哪些问题还需要处理 历史认定：当时为什么这样判定 可选远程执行：默认链路不写的4张表 三、配置保存与发布流程 四、采集、比对与超时流程 双侧如何关联 数据齐全后由平台执行 缺边和执行超时分别处理 五、结果、处理和历史之间的关系 三层状态分开理解 关系图：如何还原一次对账 六、限额限次一次请求写哪些表 七、查询、展示和容量边界 页面及接口读取哪里 存储与扩展约束 八、SQL注释与实现定位 业务通知存储补充 数据生命周期与补偿"
+    "terms": " 一、整体架构 从配置到结果 34张表如何分类 二、每张表的作用 配置管理：页面保存的内容 已发布运行方案：真正执行的规则 采集与实例：实际执行的数据 调度与校验：谁来算、算出了什么 异常处理：哪些问题还需要处理 历史认定：当时为什么这样判定 统计聚合：看板读小时表，不扫全量事实表 可选远程执行：默认链路不写的4张表 三、配置保存与发布流程 四、采集、比对与超时流程 双侧如何关联 数据齐全后由平台执行 缺边和执行超时分别处理 五、结果、处理和历史之间的关系 三层状态分开理解 关系图：如何还原一次对账 六、限额限次一次请求写哪些表 七、查询、展示和容量边界 页面及接口读取哪里 存储与扩展约束 八、SQL注释与实现定位 业务通知存储补充 数据生命周期与补偿"
   },
   {
     "title": "数据库字段字典",
     "summary": "表和字段的语义、键与查询说明。",
     "group": "架构与开发",
     "href": "schema.html",
-    "terms": "MyBatis SQL managed_scene（场景管理主表） managed_design（配置设计快照表） managed_capture（采集点配置表） managed_rule（设计规则配置表） managed_executor（设计执行器配置表） managed_history（场景操作历史表） scene_plan（已发布对账方案表） scene_plan_source（方案数据侧定义表） validation_rule（已发布规则定义表） scene_plan_rule（方案规则关联表） validation_executor（已发布执行器配置表） validation_case（对账实例主表） validation_evidence（采集结果证据表） evidence_inbox（上报事件去重表） durable_work（持久调度队列表） validation_task（规则执行任务表） validation_check_result（逐规则校验结果表） validation_finding（异常处理主表） validation_finding_history（异常处理历史表） validation_outcome（对账认定流水表） validation_outcome_evidence（认定证据关联表） validation_outcome_task（认定任务快照表） sdk_execution（可选远程执行任务表） sdk_execution_rule（可选远程任务规则表） sdk_execution_evidence（可选远程任务证据表） sdk_check_result（可选远程校验报告表） work_operation（平台任务人工补投审计表） notification_subscription（场景通知订阅配置） notification_delivery（冻结的窗口通知批次） notification_event（通知源事件幂等索引）"
+    "terms": "MyBatis SQL managed_scene（场景管理主表） managed_design（配置设计快照表） managed_capture（采集点配置表） managed_rule（设计规则配置表） managed_executor（设计执行器配置表） managed_history（场景操作历史表） scene_plan（已发布对账方案表） scene_plan_source（方案数据侧定义表） validation_rule（已发布规则定义表） scene_plan_rule（方案规则关联表） validation_executor（已发布执行器配置表） validation_case（对账实例主表） validation_evidence（采集结果证据表） evidence_inbox（上报事件去重表） durable_work（持久调度队列表） validation_task（规则执行任务表） validation_check_result（逐规则校验结果表） validation_finding（异常处理主表） validation_finding_history（异常处理历史表） validation_outcome（对账认定流水表） validation_outcome_evidence（认定证据关联表） validation_outcome_task（认定任务快照表） sdk_execution（可选远程执行任务表） sdk_execution_rule（可选远程任务规则表） sdk_execution_evidence（可选远程任务证据表） sdk_check_result（可选远程校验报告表） work_operation（平台任务人工补投审计表） notification_subscription（场景通知订阅配置） notification_delivery（冻结的窗口通知批次） notification_event（通知源事件幂等索引） stat_job_state（统计任务水位与租约表） stat_case_hour（实例小时聚合表） stat_check_hour（异常规则小时聚合表） stat_coverage_hour（采集覆盖小时聚合表）"
   },
   {
     "title": "算子扩展",

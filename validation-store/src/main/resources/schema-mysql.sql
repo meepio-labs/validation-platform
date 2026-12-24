@@ -491,6 +491,8 @@ CREATE TABLE IF NOT EXISTS stat_job_state (
   completed_through BIGINT NOT NULL COMMENT '已完成聚合的数据时间上界，Unix毫秒，包含该值',
   last_run_at BIGINT NOT NULL COMMENT '最近一次成功运行时间',
   updated_at BIGINT NOT NULL COMMENT '水位最近更新时间',
+  lease_owner VARCHAR(128) COMMENT '当前持有统计任务租约的服务实例标识，空闲时为NULL',
+  lease_expires_at BIGINT NOT NULL DEFAULT 0 COMMENT '统计任务租约到期时间，Unix毫秒；0表示没有实例持有',
   PRIMARY KEY (job_id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_bin COMMENT='统计聚合任务水位；记录增量扫描游标和已完成数据时间上界';
 

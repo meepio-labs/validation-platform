@@ -10,13 +10,31 @@ public interface StatisticsMapper {
   JobState job(@Param("jobId") String jobId);
   /** 首次运行时创建任务状态；重复执行不会覆盖现有游标。 */
   int insertJob(@Param("jobId") String jobId, @Param("now") long now);
+  /** 原子获取统计任务租约；只有空闲或租约过期的实例可以成功。 */
+  int acquireJobLease(
+      @Param("jobId") String jobId,
+      @Param("leaseOwner") String leaseOwner,
+      @Param("leaseExpiresAt") long leaseExpiresAt,
+      @Param("now") long now);
+  /** 当前持有者续租；租约已被抢占或过期时返回0。 */
+  int renewJobLease(
+      @Param("jobId") String jobId,
+      @Param("leaseOwner") String leaseOwner,
+      @Param("leaseExpiresAt") long leaseExpiresAt,
+      @Param("now") long now);
+  /** 当前持有者主动释放租约；仅释放自己持有的租约。 */
+  int releaseJobLease(
+      @Param("jobId") String jobId,
+      @Param("leaseOwner") String leaseOwner,
+      @Param("now") long now);
   /** 单个数据库内推进增量扫描游标；失败时整轮聚合回滚。 */
   int updateJob(
       @Param("jobId") String jobId,
       @Param("cursorAt") long cursorAt,
       @Param("cursorId") String cursorId,
       @Param("completedThrough") long completedThrough,
-      @Param("now") long now);
+      @Param("now") long now,
+      @Param("leaseOwner") String leaseOwner);
   /** 按 updated_at/case_id 二元游标扫描实例轻量字段。 */
   List<UpdatedCaseRow> updatedCases(
       @Param("afterAt") long afterAt,
