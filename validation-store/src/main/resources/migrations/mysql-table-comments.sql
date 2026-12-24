@@ -20,6 +20,9 @@ ALTER TABLE `managed_scene`
   MODIFY COLUMN `sample_rate` double NOT NULL COMMENT '当前草稿采样比例，0至1；编辑此值不代表已发布或业务SDK已加载',
   MODIFY COLUMN `created_at` bigint NOT NULL COMMENT '首次保存时刻，Unix毫秒',
   MODIFY COLUMN `updated_at` bigint NOT NULL COMMENT '最后修改时刻，Unix毫秒',
+  MODIFY COLUMN `success_retention_ms` bigint NULL COMMENT '成功类在线保留毫秒；NULL继承部署配置，0表示本场景不归档',
+  MODIFY COLUMN `resolved_retention_ms` bigint NULL COMMENT '已关闭异常类在线保留毫秒；NULL继承部署配置，0表示本场景不归档',
+  MODIFY COLUMN `missing_retention_ms` bigint NULL COMMENT '已关闭缺边类在线保留毫秒；NULL继承部署配置，0表示本场景不归档',
   COMMENT='场景管理主表；一个应用的一个接入场景；供页面列表展示，并保存当前草稿、已发布快照指针和启停状态。';
 
 -- 配置设计快照表：仅更新注释，保留字段完整定义、默认值和索引。
@@ -104,7 +107,7 @@ ALTER TABLE `managed_executor`
 ALTER TABLE `managed_history`
   MODIFY COLUMN `scene_key` varchar(64) COLLATE utf8mb4_bin NOT NULL COMMENT '管理场景摘要键；由app_id和scene_id生成，关联managed_scene.scene_key',
   MODIFY COLUMN `revision` bigint NOT NULL COMMENT '该次操作完成后的场景并发序号；与scene_key组成主键，可按此选择历史快照',
-  MODIFY COLUMN `operation` varchar(32) COLLATE utf8mb4_bin DEFAULT NULL COMMENT '管理动作：SAVE保存、COPY复制、PUBLISH发布、PAUSE暂停、RESUME恢复、OFFLINE下线、RESTORE恢复历史',
+  MODIFY COLUMN `operation` varchar(32) COLLATE utf8mb4_bin DEFAULT NULL COMMENT '管理动作：SAVE保存、COPY复制、PUBLISH发布、PAUSE暂停、RESUME恢复、OFFLINE下线、RESTORE恢复历史、LIFECYCLE修改保留策略',
   MODIFY COLUMN `status` varchar(16) COLLATE utf8mb4_bin DEFAULT NULL COMMENT '该次操作完成后的场景状态：DRAFT、ACTIVE、PAUSED或OFFLINE',
   MODIFY COLUMN `design_key` varchar(64) COLLATE utf8mb4_bin DEFAULT NULL COMMENT '不可变设计快照键；关联managed_design.design_key',
   MODIFY COLUMN `actor` varchar(128) COLLATE utf8mb4_bin DEFAULT NULL COMMENT '本次操作通过认证的主体；不采用页面负责人owner作为权限依据',

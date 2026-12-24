@@ -13,8 +13,11 @@ import meepio.reconcile.server.service.ValidationService;
 import meepio.reconcile.store.*;
 import meepio.reconcile.store.archive.*;
 import meepio.reconcile.store.entity.CaseRecord;
+import meepio.reconcile.store.entity.LifecycleCandidate;
 import meepio.reconcile.store.mapper.CaseMapper;
+import meepio.reconcile.store.mapper.LifecycleMapper;
 import meepio.reconcile.store.queue.DurableQueue;
+import java.sql.PreparedStatement;
 import java.nio.file.*;
 import java.util.*;
 import java.util.concurrent.atomic.AtomicLong;
@@ -61,6 +64,172 @@ public class LifecycleTest {
             return r.getInt(1);
           }
         });
+  }
+
+  /** 为固定示例场景插入管理行，并设置三类终态的场景级保留期覆盖值。 */
+  private void policy(PlatformTest p, Long success, Long resolved, Long missing) {
+    p.db.tx(
+        c -> {
+          try (PreparedStatement ps =
+              c.prepareStatement(
+                  "INSERT INTO managed_scene(scene_key,app_id,scene_id,status,revision,"
+                      + "point_count,sample_rate,created_at,updated_at,success_retention_ms,"
+                      + "resolved_retention_ms,missing_retention_ms) VALUES(?,?,?,?,?,?,?,?,?,?,?,?)")) {
+            ps.setString(1, "lifecycle-policy-scene");
+            ps.setString(2, "trade-source");
+            ps.setString(3, "LIMIT_CHECK");
+            ps.setString(4, "ACTIVE");
+            ps.setLong(5, 1);
+            ps.setInt(6, 1);
+            ps.setDouble(7, 1);
+            ps.setLong(8, p.now.get());
+            ps.setLong(9, p.now.get());
+            if (success == null) ps.setNull(10, java.sql.Types.BIGINT);
+            else ps.setLong(10, success);
+            if (resolved == null) ps.setNull(11, java.sql.Types.BIGINT);
+            else ps.setLong(11, resolved);
+            if (missing == null) ps.setNull(12, java.sql.Types.BIGINT);
+            else ps.setLong(12, missing);
+            assertEquals(1, ps.executeUpdate());
+            return null;
+          }
+        });
+  }
+
+  /** 归档写入冷存储后、提交清空前，模拟管理员延长本场景成功类保留期。 */
+  private void extendSuccessPolicy(PlatformTest p, long retention) {
+    p.db.tx(
+        c -> {
+          try (PreparedStatement ps =
+              c.prepareStatement(
+                  "UPDATE managed_scene SET success_retention_ms=? "
+                      + "WHERE app_id='trade-source' AND scene_id='LIMIT_CHECK'")) {
+            ps.setLong(1, retention);
+            assertEquals(1, ps.executeUpdate());
+            return null;
+          }
+        });
+  }
+
+  /** 场景覆盖值优先于部署默认；0关闭本场景归档，空值继承部署默认。 */
+  @Test
+  public void scenePolicyOverridesDeploymentRetention() throws Exception {
+    PlatformTest shorter = setup(files());
+    policy(shorter, 500L, null, null);
+    CaseView cv = shorter.submit("PASS");
+    shorter.all(cv, CheckStatus.PASS);
+    final String shorterCaseId = cv.caseId;
+    LifecycleCandidate mapped =
+        shorter.db.read(
+            c -> shorter.db.mapper(LifecycleMapper.class).candidateById(shorterCaseId));
+    assertEquals(500L, mapped.getSuccessRetentionMs().longValue());
+    assertEquals(
+        1,
+        cycle(
+            new LifecycleService(shorter.db, policy(), PlatformMetrics.DISABLED),
+            shorter.now.get() + 600));
+
+    PlatformTest longer = setup(files());
+    policy(longer, 5000L, null, null);
+    cv = longer.submit("PASS");
+    longer.all(cv, CheckStatus.PASS);
+    LifecycleService archive =
+        new LifecycleService(longer.db, policy(), PlatformMetrics.DISABLED);
+    assertEquals(0, cycle(archive, longer.now.get() + 2000));
+    assertEquals(1, cycle(archive, longer.now.get() + 6000));
+
+    PlatformTest disabled = setup(files());
+    policy(disabled, 0L, null, null);
+    cv = disabled.submit("PASS");
+    disabled.all(cv, CheckStatus.PASS);
+    assertEquals(
+        0,
+        cycle(
+            new LifecycleService(disabled.db, policy(), PlatformMetrics.DISABLED),
+            disabled.now.get() + 100000));
+
+    PlatformTest inherited = setup(files());
+    policy(inherited, null, null, null);
+    cv = inherited.submit("PASS");
+    inherited.all(cv, CheckStatus.PASS);
+    assertEquals(
+        1,
+        cycle(
+            new LifecycleService(inherited.db, policy(), PlatformMetrics.DISABLED),
+            inherited.now.get() + 2000));
+  }
+
+  /** 三类终态分别使用场景策略；关闭后的异常和缺边也可按类别禁止归档。 */
+  @Test
+  public void scenePolicySeparatesTerminalStatuses() throws Exception {
+    PlatformTest resolved = setup(files());
+    policy(resolved, null, 0L, null);
+    CaseView cv = resolved.submit("PASS");
+    resolved.all(cv, CheckStatus.FAIL);
+    Handling close = new Handling();
+    close.caseId = cv.caseId;
+    close.resolution = "EXPECTED";
+    close.note = "已确认差异";
+    resolved.service.handleFinding(cv.appId, close);
+    assertEquals(
+        0,
+        cycle(
+            new LifecycleService(resolved.db, policy(), PlatformMetrics.DISABLED),
+            resolved.now.get() + 100000));
+
+    PlatformTest missing = setup(files());
+    ScenePlan pair = LimitExample.plan("http://127.0.0.1:9999");
+    pair.planId = "pair";
+    pair.validationType = ValidationType.PAIR_COMPARE;
+    pair.sources.put("BASELINE", "trade-source");
+    missing.service.registerScene("admin", pair);
+    policy(missing, null, null, 0L);
+    EvidenceEvent event = LimitExample.evidence("missing-policy", "PASS");
+    event.planId = "pair";
+    Receipt receipt = missing.service.submitEvidence(event.appId, event);
+    cv = missing.service.queryCase(event.appId, receipt.id);
+    missing.service.expireCase(cv.caseId, cv.deadlineAt);
+    close = new Handling();
+    close.caseId = cv.caseId;
+    close.resolution = "IGNORED";
+    close.note = "已确认不再等待";
+    missing.service.handleFinding(cv.appId, close);
+    assertEquals(
+        0,
+        cycle(
+            new LifecycleService(missing.db, policy(), PlatformMetrics.DISABLED),
+            missing.now.get() + 100000));
+  }
+
+  /** 候选生成后策略被延长时，提交前复核必须取消清空，避免误归档。 */
+  @Test
+  public void policyChangeDuringArchiveIsRecheckedBeforeCommit() throws Exception {
+    FileArchiveStorage delegate = files();
+    PlatformTest[] holder = new PlatformTest[1];
+    AtomicLong changed = new AtomicLong(0);
+    ArchiveStorage racing =
+        new ArchiveStorage() {
+          public List<ArchivePointer> writeBatch(String n, List<byte[]> b) {
+            List<ArchivePointer> result = delegate.writeBatch(n, b);
+            if (changed.incrementAndGet() == 1) extendSuccessPolicy(holder[0], 5000);
+            return result;
+          }
+
+          public byte[] read(String n, ArchivePointer p) {
+            return delegate.read(n, p);
+          }
+        };
+    PlatformTest p = setup(racing);
+    holder[0] = p;
+    policy(p, 1000L, null, null);
+    CaseView cv = p.submit("PASS");
+    p.all(cv, CheckStatus.PASS);
+    LifecycleService archive = new LifecycleService(p.db, policy(), PlatformMetrics.DISABLED);
+    assertEquals(0, cycle(archive, p.now.get() + 2000));
+    assertEquals(0, p.service.queryCase(cv.appId, cv.caseId).archivedAt);
+    assertEquals(
+        1, count(p.db, "SELECT COUNT(*) FROM validation_evidence WHERE result_json IS NOT NULL"));
+    assertEquals(1, cycle(archive, p.now.get() + 6000));
   }
   /** 多实例按段归档，查询和历史不丢值；重复采集和报告继续返回DUPLICATE。 */
   @Test

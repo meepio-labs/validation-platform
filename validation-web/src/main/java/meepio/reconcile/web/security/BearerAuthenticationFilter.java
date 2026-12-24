@@ -38,18 +38,15 @@ public final class BearerAuthenticationFilter extends OncePerRequestFilter {
   /** HTTP 路径级权限策略。 */
   private final HttpAccessPolicy accessPolicy;
 
-  /** 兼容旧装配：只认证主体，不启用管理路径隔离。 */
+  /** 兼容旧装配：只认证主体，不启用管理路径隔离；字面量admin仍按旧语义视为管理员。 */
   public BearerAuthenticationFilter(Map<String, String> tokens) {
-    this(
-        new StaticTokenAuthenticationProvider(tokens, Collections.emptyMap()),
-        Collections.emptySet(),
-        HttpAccessPolicy.legacy(Collections.emptySet()));
+    this(tokens, Collections.emptySet());
   }
 
-  /** 兼容旧装配：公开静态 GET 资源，但不启用管理路径隔离。 */
+  /** 兼容旧装配：公开静态 GET 资源，但不启用管理路径隔离；admin保持旧管理员语义。 */
   public BearerAuthenticationFilter(Map<String, String> tokens, Set<String> publicGetPaths) {
     this(
-        new StaticTokenAuthenticationProvider(tokens, Collections.emptyMap()),
+        new StaticTokenAuthenticationProvider(tokens, legacyRoles(tokens)),
         publicGetPaths,
         HttpAccessPolicy.legacy(Collections.emptySet()));
   }
@@ -80,13 +77,21 @@ public final class BearerAuthenticationFilter extends OncePerRequestFilter {
     }
   }
 
+  /** 旧构造没有显式角色表时，仅保留历史admin约定，其余主体按业务应用处理。 */
+  private static Map<String, Role> legacyRoles(Map<String, String> tokens) {
+    Map<String, Role> roles = new HashMap<>();
+    if (tokens.containsKey("admin")) roles.put("admin", Role.ADMIN);
+    return roles;
+  }
+
   /** 精确白名单只跳过静态 GET；查询参数不能改变目标资源，其他方法仍需认证。 */
   @Override
   protected boolean shouldNotFilter(HttpServletRequest request) {
-    return "GET".equals(request.getMethod()) && publicGetPaths.contains(request.getServletPath());
+    String path = routePath(request);
+    return "GET".equals(request.getMethod()) && path != null && publicGetPaths.contains(path);
   }
 
-  /** 执行认证、路径授权、方法校验和请求体大小限制；鉴权失败不进入业务控制器。 */
+  /** 执行认证、方法校验、路径授权和请求体大小限制；鉴权失败不进入业务控制器。 */
   @Override
   protected void doFilterInternal(
       HttpServletRequest request, HttpServletResponse response, FilterChain chain)
@@ -102,12 +107,12 @@ public final class BearerAuthenticationFilter extends OncePerRequestFilter {
       reject(response, 401, "Authentication required");
       return;
     }
-    if (!accessPolicy.allows(identity.role, request.getServletPath())) {
-      reject(response, 403, "Access denied for role");
-      return;
-    }
     if (!"POST".equals(request.getMethod())) {
       reject(response, 405, "POST required");
+      return;
+    }
+    if (!accessPolicy.allows(identity.role, routePath(request))) {
+      reject(response, 403, "Access denied for role");
       return;
     }
     ByteArrayOutputStream body = new ByteArrayOutputStream();
@@ -173,5 +178,22 @@ public final class BearerAuthenticationFilter extends OncePerRequestFilter {
     response.setStatus(status);
     response.setContentType("application/json;charset=UTF-8");
     response.getWriter().write(Json.write(Collections.singletonMap("error", message)));
+  }
+
+  /** 取认证与授权使用的路由路径；兼容MockMvc未设置servletPath和带contextPath的真实容器。 */
+  private static String routePath(HttpServletRequest request) {
+    String requestUri = request.getRequestURI();
+    String contextPath = request.getContextPath();
+    if (requestUri != null
+        && contextPath != null
+        && !contextPath.isEmpty()
+        && requestUri.startsWith(contextPath)) {
+      requestUri = requestUri.substring(contextPath.length());
+    }
+    if (requestUri != null && !requestUri.isEmpty()) return requestUri;
+    String servletPath = request.getServletPath();
+    String pathInfo = request.getPathInfo();
+    if (servletPath == null && pathInfo == null) return null;
+    return (servletPath == null ? "" : servletPath) + (pathInfo == null ? "" : pathInfo);
   }
 }

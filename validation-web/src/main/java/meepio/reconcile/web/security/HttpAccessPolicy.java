@@ -70,11 +70,13 @@ public final class HttpAccessPolicy {
     policy.exact("/designer/publish", Action.CONFIG_WRITE);
     for (String path : Arrays.asList(
         "/designer/scenes/list", "/designer/scenes/get", "/designer/scenes/history",
-        "/designer/scenes/historical", "/designer/scenes/download", "/designer/scenes/plan"))
+        "/designer/scenes/historical", "/designer/scenes/download", "/designer/scenes/plan",
+        "/designer/scenes/lifecycle/get"))
       policy.exact(path, Action.CONFIG_READ);
     for (String path : Arrays.asList(
         "/designer/scenes/save", "/designer/scenes/copy", "/designer/scenes/state",
-        "/designer/scenes/restore", "/designer/scenes/publish"))
+        "/designer/scenes/restore", "/designer/scenes/publish",
+        "/designer/scenes/lifecycle/save"))
       policy.exact(path, Action.CONFIG_WRITE);
     for (String path : Arrays.asList(
         "/notifications/catalog", "/notifications/subscriptions", "/notifications/list",

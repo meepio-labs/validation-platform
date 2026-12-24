@@ -2,6 +2,7 @@ package meepio.reconcile.store.mapper;
 
 import meepio.reconcile.store.archive.ArchivePointer;
 import meepio.reconcile.store.entity.CaseRecord;
+import meepio.reconcile.store.entity.LifecycleCandidate;
 import meepio.reconcile.store.entity.StorageRows.TaskRow;
 import java.util.List;
 import org.apache.ibatis.annotations.Param;
@@ -15,6 +16,11 @@ public interface LifecycleMapper {
       @Param("afterAt") long afterAt,
       @Param("afterId") String afterId,
       @Param("limit") int limit);
+  /** 计算部署默认值与当前终态场景覆盖值中的最小保留期，得到最晚候选截止时间。 */
+  long minimumRetention(
+      @Param("status") String status, @Param("retention") long retention);
+  /** 按实例读取当前状态及所属场景覆盖值，归档提交前用它复核最终保留期。 */
+  LifecycleCandidate candidateById(@Param("caseId") String caseId);
   /** 估算证据/报告字符串UTF-8上界；超大实例跳过归档并发出指标，不一次装入整库。 */
   long payloadCharacters(@Param("caseId") String caseId);
   /** 是否存在仍在等待报告的任务，TIMEOUT仅在异常处理关闭后才能归档。 */

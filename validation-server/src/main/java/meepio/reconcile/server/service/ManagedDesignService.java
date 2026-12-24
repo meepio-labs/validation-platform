@@ -227,6 +227,31 @@ public class ManagedDesignService {
           return detail(row);
         });
   }
+  /** 读取场景当前生命周期策略；返回值与场景列表保持同一结构。 */
+  public SceneRow lifecycle(String principal, Key key) {
+    admin(principal);
+    String id = key(key);
+    return db.read(c -> require(mapper.selectById(id)));
+  }
+  /** 保存场景级保留期并递增场景版本；只影响后续归档，不修改已归档数据。 */
+  public SceneRow saveLifecycle(String principal, LifecycleSave request) {
+    admin(principal);
+    Json.require(request != null, "缺少生命周期策略");
+    String id = key(request);
+    checkRetention(request.successRetentionMs, "成功类保留期");
+    checkRetention(request.resolvedRetentionMs, "异常类保留期");
+    checkRetention(request.missingRetentionMs, "缺边类保留期");
+    return db.tx(
+        c -> {
+          SceneRow row = require(mapper.lockScene(id));
+          checkRevision(row, request.expectedRevision);
+          row.successRetentionMs = request.successRetentionMs;
+          row.resolvedRetentionMs = request.resolvedRetentionMs;
+          row.missingRetentionMs = request.missingRetentionMs;
+          finish(row, false, "LIFECYCLE", principal, request.note);
+          return row;
+        });
+  }
   /** 按并发序号倒序查看操作历史，不加载大样例。 */
   public List<HistoryRow> history(String principal, History request) {
     admin(principal);
@@ -497,5 +522,9 @@ public class ManagedDesignService {
     ManagedDesignStore.length(request.title, 256, "title");
     ManagedDesignStore.length(request.owner, 128, "owner");
     ManagedDesignStore.length(request.description, 2048, "description");
+  }
+  /** 保留期只能为空、0或正毫秒；空值代表继续使用部署配置。 */
+  private void checkRetention(Long value, String name) {
+    Json.require(value == null || value >= 0, name + "必须为空、0或正毫秒数");
   }
 }

@@ -1,0 +1,78 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 593.0419999999999 375" width="593.0419999999999" height="375" style="--bg:#ffffff;--fg:#25334a;--line:#8190a5;--accent:#245bd4;--muted:#4c5d75;background:var(--bg)">
+<style>
+  500;600;700&amp;display=swap');
+  text { font-family: "PingFang SC", "Microsoft YaHei", system-ui, sans-serif; }
+  svg {
+    /* Derived from --bg and --fg (overridable via --line, --accent, etc.) */
+    --_text:          var(--fg);
+    --_text-sec:      var(--muted, color-mix(in srgb, var(--fg) 60%, var(--bg)));
+    --_text-muted:    var(--muted, color-mix(in srgb, var(--fg) 40%, var(--bg)));
+    --_text-faint:    color-mix(in srgb, var(--fg) 25%, var(--bg));
+    --_line:          var(--line, color-mix(in srgb, var(--fg) 50%, var(--bg)));
+    --_arrow:         var(--accent, color-mix(in srgb, var(--fg) 85%, var(--bg)));
+    --_node-fill:     var(--surface, color-mix(in srgb, var(--fg) 3%, var(--bg)));
+    --_node-stroke:   var(--border, color-mix(in srgb, var(--fg) 20%, var(--bg)));
+    --_group-fill:    var(--bg);
+    --_group-hdr:     color-mix(in srgb, var(--fg) 5%, var(--bg));
+    --_inner-stroke:  color-mix(in srgb, var(--fg) 12%, var(--bg));
+    --_key-badge:     color-mix(in srgb, var(--fg) 10%, var(--bg));
+  }
+</style>
+<defs>
+  <marker id="seq-arrow" markerWidth="8" markerHeight="5" refX="8" refY="2.5" orient="auto-start-reverse">
+    <polygon points="0 0, 8 2.5, 0 5" fill="var(--_arrow)" />
+  </marker>
+  <marker id="seq-arrow-open" markerWidth="8" markerHeight="5" refX="8" refY="2.5" orient="auto-start-reverse">
+    <polyline points="0 0, 8 2.5, 0 5" fill="none" stroke="var(--_arrow)" stroke-width="1" />
+  </marker>
+</defs>
+<line class="lifeline" data-actor="UI" x1="81.061" y1="70" x2="81.061" y2="345" stroke="var(--_line)" stroke-width="0.75" stroke-dasharray="6 4" />
+<line class="lifeline" data-actor="DB" x1="226.14700000000002" y1="70" x2="226.14700000000002" y2="345" stroke="var(--_line)" stroke-width="0.75" stroke-dasharray="6 4" />
+<line class="lifeline" data-actor="W" x1="381.60699999999997" y1="70" x2="381.60699999999997" y2="345" stroke="var(--_line)" stroke-width="0.75" stroke-dasharray="6 4" />
+<line class="lifeline" data-actor="FS" x1="523.0419999999999" y1="70" x2="523.0419999999999" y2="345" stroke="var(--_line)" stroke-width="0.75" stroke-dasharray="6 4" />
+<g class="message" data-from="UI" data-to="DB" data-label="expectedRevision + 三类保留期" data-line-style="solid" data-arrow-head="filled" data-self="false">
+  <line x1="81.061" y1="90" x2="226.14700000000002" y2="90" stroke="var(--_line)" stroke-width="1" marker-end="url(#seq-arrow)" />
+  <text x="153.604" y="80" font-size="11" text-anchor="middle" font-weight="400" fill="var(--_text-muted)" dy="3.8499999999999996">expectedRevision + 三类保留期</text>
+</g>
+<g class="message" data-from="DB" data-to="UI" data-label="revision递增并追加LIFECYCLE历史" data-line-style="dashed" data-arrow-head="filled" data-self="false">
+  <line x1="226.14700000000002" y1="130" x2="81.061" y2="130" stroke="var(--_line)" stroke-width="1" stroke-dasharray="6 4" marker-end="url(#seq-arrow)" />
+  <text x="153.604" y="120" font-size="11" text-anchor="middle" font-weight="400" fill="var(--_text-muted)" dy="3.8499999999999996">revision递增并追加LIFECYCLE历史</text>
+</g>
+<g class="message" data-from="W" data-to="DB" data-label="取部署默认与场景覆盖中的最小保留期" data-line-style="solid" data-arrow-head="filled" data-self="false">
+  <line x1="381.60699999999997" y1="170" x2="226.14700000000002" y2="170" stroke="var(--_line)" stroke-width="1" marker-end="url(#seq-arrow)" />
+  <text x="303.877" y="160" font-size="11" text-anchor="middle" font-weight="400" fill="var(--_text-muted)" dy="3.8499999999999996">取部署默认与场景覆盖中的最小保留期</text>
+</g>
+<g class="message" data-from="W" data-to="DB" data-label="按最晚截止时间扫描终态候选" data-line-style="solid" data-arrow-head="filled" data-self="false">
+  <line x1="381.60699999999997" y1="210" x2="226.14700000000002" y2="210" stroke="var(--_line)" stroke-width="1" marker-end="url(#seq-arrow)" />
+  <text x="303.877" y="200" font-size="11" text-anchor="middle" font-weight="400" fill="var(--_text-muted)" dy="3.8499999999999996">按最晚截止时间扫描终态候选</text>
+</g>
+<g class="message" data-from="W" data-to="DB" data-label="按实例场景策略复核保留期与异常状态" data-line-style="solid" data-arrow-head="filled" data-self="false">
+  <line x1="381.60699999999997" y1="250" x2="226.14700000000002" y2="250" stroke="var(--_line)" stroke-width="1" marker-end="url(#seq-arrow)" />
+  <text x="303.877" y="240" font-size="11" text-anchor="middle" font-weight="400" fill="var(--_text-muted)" dy="3.8499999999999996">按实例场景策略复核保留期与异常状态</text>
+</g>
+<g class="message" data-from="W" data-to="FS" data-label="归档并保存指针" data-line-style="solid" data-arrow-head="filled" data-self="false">
+  <line x1="381.60699999999997" y1="305" x2="523.0419999999999" y2="305" stroke="var(--_line)" stroke-width="1" marker-end="url(#seq-arrow)" />
+  <text x="452.32449999999994" y="295" font-size="11" text-anchor="middle" font-weight="400" fill="var(--_text-muted)" dy="3.8499999999999996">归档并保存指针</text>
+</g>
+<g class="note" data-position="over" data-actors="W,DB">
+  <polygon points="201.952,258 399.802,258 405.802,264 405.802,281 201.952,281" fill="var(--bg)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <polygon points="399.802,258 405.802,264 399.802,264" fill="var(--_inner-stroke)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="303.877" y="269.5" font-size="11" text-anchor="middle" font-weight="400" fill="var(--_text-muted)" dy="3.8499999999999996">策略在扫描后被延长则跳过本实例</text>
+</g>
+<g class="actor" data-id="UI" data-label="Vue工作台" data-type="participant">
+  <rect x="30.000000000000007" y="30" width="102.122" height="40" rx="4" ry="4" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="1" />
+  <text x="81.061" y="50" font-size="13" text-anchor="middle" font-weight="500" fill="var(--_text)" dy="4.55">Vue工作台</text>
+</g>
+<g class="actor" data-id="DB" data-label="平台数据库" data-type="participant">
+  <rect x="172.122" y="30" width="108.05" height="40" rx="4" ry="4" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="1" />
+  <text x="226.14700000000002" y="50" font-size="13" text-anchor="middle" font-weight="500" fill="var(--_text)" dy="4.55">平台数据库</text>
+</g>
+<g class="actor" data-id="W" data-label="生命周期线程" data-type="participant">
+  <rect x="320.17199999999997" y="30" width="122.86999999999999" height="40" rx="4" ry="4" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="1" />
+  <text x="381.60699999999997" y="50" font-size="13" text-anchor="middle" font-weight="500" fill="var(--_text)" dy="4.55">生命周期线程</text>
+</g>
+<g class="actor" data-id="FS" data-label="FS" data-type="participant">
+  <rect x="483.0419999999999" y="30" width="80" height="40" rx="4" ry="4" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="1" />
+  <text x="523.0419999999999" y="50" font-size="13" text-anchor="middle" font-weight="500" fill="var(--_text)" dy="4.55">FS</text>
+</g>
+</svg>
