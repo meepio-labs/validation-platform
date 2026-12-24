@@ -1,0 +1,22 @@
+.github/workflows/ci.yml
+  h_3407f4a8b1f0e2 10-40
+docs/本地MySQL运行.md
+  h_3407f4a8b1f0e2 50-71
+validation-console/src/main/resources/console-assets/docs/local-mysql.html
+  h_3407f4a8b1f0e2 2,29-37
+validation-console/src/main/resources/console-assets/docs/search-index.js
+  h_3407f4a8b1f0e2 183
+validation-examples/src/test/java/meepio/reconcile/MySqlE2EIT.java
+  h_3407f4a8b1f0e2 1-226
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "4a7366e56f7ff7185f3858c5b7f511c5e690ae61",
+  "prompts": {},
+  "humans": {
+    "h_3407f4a8b1f0e2": {
+      "author": "linzixiang199141 <45085325+linzixiang199141@users.noreply.github.com>"
+    }
+  }
+}
