@@ -1,0 +1,46 @@
+deploy/monitoring/grafana-dashboard.json
+  h_3407f4a8b1f0e2 1041-1042,1075-1076
+deploy/monitoring/grafana/dashboard-provisioned.json
+  h_3407f4a8b1f0e2 1032-1033,1066-1067
+deploy/monitoring/platform-alerts-push.yml
+  h_3407f4a8b1f0e2 27,32
+deploy/monitoring/platform-alerts.yml
+  h_3407f4a8b1f0e2 27,32
+deploy/monitoring/skywalking/reconcile-platform.yaml
+  h_3407f4a8b1f0e2 17,19,30
+docs/可靠上报与问题处理路线.md
+  h_3407f4a8b1f0e2 19
+docs/多协议接入与租户隔离.md
+  h_3407f4a8b1f0e2 419
+docs/容量与隔离.md
+  h_3407f4a8b1f0e2 16
+docs/监控平台接入.md
+  h_3407f4a8b1f0e2 266-267,274-275,448,460
+validation-console/src/main/resources/console-assets/docs/capacity.html
+  h_3407f4a8b1f0e2 5
+validation-console/src/main/resources/console-assets/docs/monitoring.html
+  h_3407f4a8b1f0e2 154,157,229,233
+validation-console/src/main/resources/console-assets/docs/reliability.html
+  h_3407f4a8b1f0e2 6
+validation-console/src/main/resources/console-assets/docs/transports-tenancy.html
+  h_3407f4a8b1f0e2 285
+validation-server/src/main/java/meepio/reconcile/server/monitoring/PlatformMetrics.java
+  h_3407f4a8b1f0e2 185-199,410-465
+validation-server/src/main/java/meepio/reconcile/server/schedule/PlatformWorker.java
+  h_3407f4a8b1f0e2 101,113
+validation-server/src/main/java/meepio/reconcile/server/tenant/TenantResources.java
+  h_3407f4a8b1f0e2 131
+validation-server/src/test/java/meepio/reconcile/server/monitoring/PlatformMetricsTest.java
+  h_3407f4a8b1f0e2 70-130
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "9ee7f45e460667025e8f3a8622338a854fded144",
+  "prompts": {},
+  "humans": {
+    "h_3407f4a8b1f0e2": {
+      "author": "linzixiang199141 <45085325+linzixiang199141@users.noreply.github.com>"
+    }
+  }
+}
