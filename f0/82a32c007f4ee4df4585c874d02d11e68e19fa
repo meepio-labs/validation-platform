@@ -1,0 +1,70 @@
+docs/diagrams/capacity-1.mmd
+  h_3407f4a8b1f0e2 1-9
+docs/diagrams/reliability-1.mmd
+  h_3407f4a8b1f0e2 3
+docs/diagrams/transports-tenancy-2.mmd
+  h_3407f4a8b1f0e2 6,14-16
+docs/可靠上报与问题处理路线.md
+  h_3407f4a8b1f0e2 15,27,81,83
+docs/多协议接入与租户隔离.md
+  h_3407f4a8b1f0e2 219,227-229,260,291-294,329-330,404,420-421
+docs/存储设计.md
+  h_3407f4a8b1f0e2 91,310,320-321
+docs/容量与隔离.md
+  h_3407f4a8b1f0e2 12-13,33-50,66
+docs/数据库字段字典.md
+  h_3407f4a8b1f0e2 362-376
+validation-api/src/main/java/meepio/reconcile/api/exception/ProtocolException.java
+  h_3407f4a8b1f0e2 13-18
+validation-console/src/main/resources/console-assets/docs/capacity.html
+  h_3407f4a8b1f0e2 5,12-23,29
+validation-console/src/main/resources/console-assets/docs/diagram-capacity-1-613d8a47d0a4.svg
+  h_3407f4a8b1f0e2 1-92
+validation-console/src/main/resources/console-assets/docs/diagram-reliability-1-b9f0bf87b7f0.svg
+  h_3407f4a8b1f0e2 1,29-37,39-41,43-44,47-48,51-52,54-56,59-64,67-68,71-76,79-80,83-84,91-92,99-100,103-104,107-108
+validation-console/src/main/resources/console-assets/docs/diagram-transports-tenancy-2-bc855986b620.svg
+  h_3407f4a8b1f0e2 1,29-34,59,61-69,72-73,76-77,80-81,99-102,104-105
+validation-console/src/main/resources/console-assets/docs/reliability.html
+  h_3407f4a8b1f0e2 6,8,10,38-39
+validation-console/src/main/resources/console-assets/docs/schema.html
+  h_3407f4a8b1f0e2 2,83-87
+validation-console/src/main/resources/console-assets/docs/search-index.js
+  h_3407f4a8b1f0e2 295
+validation-console/src/main/resources/console-assets/docs/storage.html
+  h_3407f4a8b1f0e2 39,162,167
+validation-console/src/main/resources/console-assets/docs/transports-tenancy.html
+  h_3407f4a8b1f0e2 141,146,154-156,164,190-193,221,277,280
+validation-console/src/main/resources/console-assets/public-assets.txt
+  h_3407f4a8b1f0e2 19,48,68
+validation-server/src/main/java/meepio/reconcile/server/monitoring/PlatformMetrics.java
+  h_3407f4a8b1f0e2 293,305
+validation-server/src/main/java/meepio/reconcile/server/tenant/TenantDefinition.java
+  h_3407f4a8b1f0e2 94-145
+validation-server/src/main/java/meepio/reconcile/server/tenant/TenantGlobalQuota.java
+  h_3407f4a8b1f0e2 1-281
+validation-server/src/main/java/meepio/reconcile/server/tenant/TenantRegistry.java
+  h_3407f4a8b1f0e2 10,27-28,45,51-64,161-175,179-184
+validation-server/src/main/java/meepio/reconcile/server/tenant/TenantServerConfiguration.java
+  h_3407f4a8b1f0e2 17,19-22,40-45
+validation-server/src/test/java/meepio/reconcile/server/tenant/TenantGlobalQuotaTest.java
+  h_3407f4a8b1f0e2 1-231
+validation-store/src/main/resources/migrations/global-tenant-quota-mysql.sql
+  h_3407f4a8b1f0e2 1-9
+validation-store/src/main/resources/migrations/mysql-table-comments.sql
+  h_3407f4a8b1f0e2 221-228
+validation-store/src/main/resources/schema-mysql.sql
+  h_3407f4a8b1f0e2 200-207
+validation-store/src/main/resources/schema.sql
+  h_3407f4a8b1f0e2 208-215
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "f082a32c007f4ee4df4585c874d02d11e68e19fa",
+  "prompts": {},
+  "humans": {
+    "h_3407f4a8b1f0e2": {
+      "author": "linzixiang199141 <45085325+linzixiang199141@users.noreply.github.com>"
+    }
+  }
+}
