@@ -55,3 +55,21 @@ rules:
     silence-period: 10
     tags: {level: WARNING}
     message: '对账平台 {name} 出现已完成对账差异，请进入结果页按时间和状态排查'
+  reconcile_rocketmq_backlog_rule:
+    expression: sum(meter_reconcile_rocketmq_backlog > 10000) >= 2
+    period: 10
+    silence-period: 20
+    tags: {level: WARNING}
+    message: '对账平台 {name} RocketMQ 消费位点差持续超过一万，请检查消费者线程、Broker 与下游存储'
+  reconcile_rocketmq_collection_stale_rule:
+    expression: sum(meter_reconcile_rocketmq_stale > 0) >= 2
+    period: 5
+    silence-period: 10
+    tags: {level: WARNING}
+    message: '对账平台 {name} RocketMQ 位点差采集连续失败，当前值可能是最后一次成功快照'
+  reconcile_rocketmq_collection_age_rule:
+    expression: sum(meter_reconcile_rocketmq_last_success_age > 300) >= 2
+    period: 5
+    silence-period: 10
+    tags: {level: WARNING}
+    message: '对账平台 {name} RocketMQ 位点差采集超过五分钟未成功，请检查监控账号、NameServer 与网络'

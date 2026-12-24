@@ -49,6 +49,22 @@ groups:
         labels: {severity: warning}
         annotations: {summary: '问题催办任务出现重试或死信，请检查处理链路与通知配置'}
 
+      - alert: ReconcileRocketMqBacklog
+        expr: max by (job, instance, tenant, channel, topic, group) (reconcile_rocketmq_consumer_backlog{job="reconcile-platform",monitoring_transport=~"PULL|^$"}) > 10000
+        for: 10m
+        labels: {severity: warning}
+        annotations: {summary: 'RocketMQ 消费位点差持续超过一万，请检查消费者线程、Broker 与下游存储'}
+      - alert: ReconcileRocketMqBacklogCollectionStale
+        expr: max by (job, instance, tenant, channel, topic, group) (reconcile_rocketmq_consumer_stale{job="reconcile-platform",monitoring_transport=~"PULL|^$"}) > 0
+        for: 5m
+        labels: {severity: warning}
+        annotations: {summary: 'RocketMQ 位点差采集连续失败，当前值可能是最后一次成功快照'}
+      - alert: ReconcileRocketMqBacklogCollectionAge
+        expr: max by (job, instance, tenant, channel, topic, group) (reconcile_rocketmq_consumer_last_success_age_seconds{job="reconcile-platform",monitoring_transport=~"PULL|^$"}) > 300
+        for: 5m
+        labels: {severity: warning}
+        annotations: {summary: 'RocketMQ 位点差采集超过五分钟未成功，请检查监控账号、NameServer 与网络'}
+
   - name: reconcile-platform-business
     rules:
       - alert: ReconcileEvidenceMissing

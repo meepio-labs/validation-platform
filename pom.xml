@@ -30,6 +30,7 @@
     <module>validation-monitoring-prometheus</module>
     <module>validation-monitoring-otlp</module>
     <module>validation-monitoring-skywalking</module>
+    <module>validation-monitoring-rocketmq</module>
     <module>validation-contract</module>
     <module>validation-store</module>
     <module>validation-rule-operators</module>

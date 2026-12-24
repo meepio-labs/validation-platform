@@ -12,10 +12,6 @@ import org.junit.Test;
 public class NativeRoundTripTest {
   @Test(timeout = 30000)
   public void signedRoundTrip() throws Exception {
-    int port;
-    try (java.net.ServerSocket socket = new java.net.ServerSocket(0)) {
-      port = socket.getLocalPort();
-    }
     EvidenceRpc endpoint =
         new AuthenticatedEvidenceEndpoint(
             Collections.singletonMap("source", "0123456789abcdef"),
@@ -24,8 +20,25 @@ public class NativeRoundTripTest {
               assertEquals("e1", event.eventId);
               return new Receipt("c1", "ACCEPTED");
             });
-    BrpcEvidenceServer server = new BrpcEvidenceServer(endpoint, port);
-    server.start();
+    // macOS 和本机其他测试进程可能在预留端口释放后立即抢占。最多尝试5个临时端口；
+    // 每次绑定失败都关闭可能半启动的 RpcServer，避免泄漏 Netty 线程。
+    BrpcEvidenceServer server = null;
+    RuntimeException bindFailure = null;
+    int port = -1;
+    for (int attempt = 0; attempt < 5 && server == null; attempt++) {
+      try (java.net.ServerSocket socket = new java.net.ServerSocket(0)) {
+        port = socket.getLocalPort();
+      }
+      BrpcEvidenceServer candidate = new BrpcEvidenceServer(endpoint, port);
+      try {
+        candidate.start();
+        server = candidate;
+      } catch (RuntimeException failure) {
+        bindFailure = failure;
+      }
+    }
+    if (server == null)
+      throw bindFailure == null ? new IllegalStateException("No ephemeral port available") : bindFailure;
     try {
       verifyDiscovery("127.0.0.1", port, "Reconcile.Evidence.Service");
       BrpcEvidenceClient client = new BrpcEvidenceClient("list://127.0.0.1:" + port, 3000);

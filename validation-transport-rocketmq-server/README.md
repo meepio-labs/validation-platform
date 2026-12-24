@@ -42,6 +42,8 @@ validation:
     consume-thread-max: 8
     max-reconsume-times: 16
     max-delay-ms: 86400000
+    backlog-monitor-enabled: true
+    backlog-monitor-interval-ms: 30000
 ```
 
 该片段合并到现有平台数据库、HTTP 管理和应用 token 配置。自动装配同时启用证据消费和消息调度；开关是 validation.server.scheduling-mode=ROCKETMQ。没有独立的 evidence.enabled 开关，不能承诺现有配置支持只开消费而保持全部 MYSQL 调度。
@@ -58,6 +60,7 @@ validation:
 | consume-thread-min / max | 有界消费者线程配置 |
 | max-reconsume-times | 消费失败重试上限，耗尽后需要监控死信 |
 | send-timeout-ms / max-delay-ms | Broker 发送预算 / 最大定时时长 |
+| backlog-monitor-enabled / backlog-monitor-interval-ms | Evidence、Dispatch、Deadline 位点差监控开关与采集间隔 |
 
 ## 四、普通 Spring 平台
 
