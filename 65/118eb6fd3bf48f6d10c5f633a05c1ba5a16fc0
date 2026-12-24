@@ -1,0 +1,62 @@
+docs/diagrams/capacity-1.mmd
+  h_3407f4a8b1f0e2 3-10,12-14
+docs/diagrams/transports-tenancy-2.mmd
+  h_3407f4a8b1f0e2 6,16-17
+docs/可靠上报与问题处理路线.md
+  h_3407f4a8b1f0e2 15,81
+docs/多协议接入与租户隔离.md
+  h_3407f4a8b1f0e2 219,229-230,264,299-302,339-340,414,431-432
+docs/存储设计.md
+  h_3407f4a8b1f0e2 92,311,323-324
+docs/容量与隔离.md
+  h_3407f4a8b1f0e2 13-14,34-36,41-48,50-52,55-56,59
+docs/数据库字段字典.md
+  h_3407f4a8b1f0e2 377-393
+validation-console/src/main/resources/console-assets/docs/capacity.html
+  h_3407f4a8b1f0e2 5,12-14,16-23,25-28,30
+validation-console/src/main/resources/console-assets/docs/diagram-capacity-1-ce0af00a2b1d.svg
+  h_3407f4a8b1f0e2 1,29-70,73-74,77-78,81-82,84-86,88-94,97-98,101-114,117-118,120-122
+validation-console/src/main/resources/console-assets/docs/diagram-transports-tenancy-2-612d832484d7.svg
+  h_3407f4a8b1f0e2 1,29-35,64,66,68,72-79,81-82,85-86,89-90,108,110-114,117-118
+validation-console/src/main/resources/console-assets/docs/reliability.html
+  h_3407f4a8b1f0e2 6,38
+validation-console/src/main/resources/console-assets/docs/schema.html
+  h_3407f4a8b1f0e2 2,88-92
+validation-console/src/main/resources/console-assets/docs/search-index.js
+  h_3407f4a8b1f0e2 295
+validation-console/src/main/resources/console-assets/docs/storage.html
+  h_3407f4a8b1f0e2 39,162,168
+validation-console/src/main/resources/console-assets/docs/transports-tenancy.html
+  h_3407f4a8b1f0e2 141,146,156-157,167,197-200,229,285,288
+validation-console/src/main/resources/console-assets/public-assets.txt
+  h_3407f4a8b1f0e2 19,68
+validation-server/src/main/java/meepio/reconcile/server/tenant/TenantDefinition.java
+  h_3407f4a8b1f0e2 146-198
+validation-server/src/main/java/meepio/reconcile/server/tenant/TenantGlobalConcurrency.java
+  h_3407f4a8b1f0e2 1-329
+validation-server/src/main/java/meepio/reconcile/server/tenant/TenantRegistry.java
+  h_3407f4a8b1f0e2 29-30,66-79,81,178-197,204,210,215,222-244,274-275,279-280,283,289
+validation-server/src/main/java/meepio/reconcile/server/tenant/TenantServerConfiguration.java
+  h_3407f4a8b1f0e2 21-23,47-52
+validation-server/src/test/java/meepio/reconcile/server/tenant/TenantGlobalConcurrencyTest.java
+  h_3407f4a8b1f0e2 1-203
+validation-store/src/main/resources/migrations/global-tenant-concurrency-mysql.sql
+  h_3407f4a8b1f0e2 1-11
+validation-store/src/main/resources/migrations/mysql-table-comments.sql
+  h_3407f4a8b1f0e2 229-238
+validation-store/src/main/resources/schema-mysql.sql
+  h_3407f4a8b1f0e2 208-217
+validation-store/src/main/resources/schema.sql
+  h_3407f4a8b1f0e2 216-225
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "65118eb6fd3bf48f6d10c5f633a05c1ba5a16fc0",
+  "prompts": {},
+  "humans": {
+    "h_3407f4a8b1f0e2": {
+      "author": "linzixiang199141 <45085325+linzixiang199141@users.noreply.github.com>"
+    }
+  }
+}
